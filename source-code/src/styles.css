@@ -662,6 +662,31 @@ textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
 .em-line small{font:600 9.5px/1.4 var(--fl);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 .em-line a{overflow-wrap:normal;word-break:normal}
 .c-card .em-line a{font-size:clamp(14.5px,1.12vw,16.5px)}
+/* contact hub: two separate routes */
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.route-cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.route-card{position:relative;display:grid;align-content:start;gap:14px;padding:clamp(26px,3.4vw,40px);border-radius:24px;border:1px solid var(--line2);color:inherit;text-decoration:none;transition:border-color .4s,transform .5s var(--ease)}
+.route-card p{color:var(--muted);line-height:1.65;max-width:46ch}
+.route-card .btn{justify-self:start;margin-top:6px;pointer-events:none}
+.route-card:hover{border-color:rgba(214,178,110,.55)}
+.route-card:focus-visible{outline:2px solid var(--gold2);outline-offset:4px}
+.route-card--cmp .label{color:#e3a08a}
+.route-card--cmp:hover{border-color:rgba(227,138,108,.5)}
+.crumb a{color:inherit;text-decoration:none;opacity:.75}
+.crumb a:hover{opacity:1;color:var(--gold2)}
+.f-note{font-size:13px}
+/* form pages: how it works + direct contact */
+.how-steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:hs}
+.how-steps li{position:relative;display:grid;gap:5px;padding:18px 18px 18px 64px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.02);counter-increment:hs}
+.how-steps li::before{content:counter(hs,decimal-leading-zero);position:absolute;left:18px;top:17px;font:600 15px/1 var(--fh);color:var(--gold)}
+.how-steps b{font:600 16px/1.35 var(--fh);color:#f1ead9}
+.how-steps span{color:var(--muted);font-size:14.5px;line-height:1.6}
+.how-contact{display:grid;gap:14px;margin-top:22px;padding:18px 20px;border-radius:16px;border:1px dashed var(--line3)}
+.how-contact .label{display:block;margin-bottom:4px}
+.how-contact a{color:#efe9dc;text-decoration:none;overflow-wrap:normal}
+.how-contact a:hover{color:var(--gold2)}
+#page-complaint .how-steps li::before{color:#e3a08a}
+@media (max-width:860px){.route-cards{grid-template-columns:1fr}}
 .c-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .c-card{padding:28px;border-radius:22px;display:grid;gap:12px;align-content:start;background:linear-gradient(180deg,rgba(24,23,21,.86),rgba(10,10,12,.92));border:1px solid var(--line2)}
 .c-card:hover{border-color:rgba(214,178,110,.45)}

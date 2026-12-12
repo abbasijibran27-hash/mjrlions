@@ -31,6 +31,8 @@
     home: { shape: 'lion', title: 'MJR LION AGENCY — Premium Digital Agency | Your Success Our Pride' },
     services: { shape: 'geodesic', title: 'Services — MJR LION AGENCY', tilt: .25 },
     team: { shape: 'vault', title: 'Meet Our Team — Verification — MJR LION AGENCY', tilt: .1 },
+    project: { shape: 'orbits', title: 'Start a Project — MJR LION AGENCY', tilt: .2, nav: 'contact' },
+    complaint: { shape: 'galaxy', title: 'Complaints — MJR LION AGENCY', tilt: .15, nav: 'contact' },
     updates: { shape: 'knot', title: 'Updates — MJR LION AGENCY', tilt: .3 },
     portal: { shape: 'helix', title: 'Admin Portal — MJR LION AGENCY', tilt: .12 },
     pricing: { shape: 'bars', title: 'Pricing — MJR LION AGENCY', tilt: .22 },
@@ -205,7 +207,7 @@
           s.wins && s.wins.length ? ['Client Success Highlights', `<div class="wins">${s.wins.map(([b, t]) => `<div class="win"><b class="gold">${esc(b)}</b>${esc(t)}</div>`).join('')}</div>`] : null,
           ['Frequently Asked Questions', faqs]
         ].filter(Boolean).map(([t, h], i) => accItem(String(i + 1).padStart(2, '0'), t, h, i === 0)).join('')}
-        <div class="sd-cta"><div><div class="label">Ready?</div><div class="h-md" style="margin-top:8px">Start your ${esc(s.name)} project.</div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-ghost" href="#pricing" data-close>View Pricing</a><a class="btn btn-gold" href="#contact" data-svc="${s.id}" data-close data-mag>Start This Project <span class="arr">→</span></a></div></div>
+        <div class="sd-cta"><div><div class="label">Ready?</div><div class="h-md" style="margin-top:8px">Start your ${esc(s.name)} project.</div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-ghost" href="#pricing" data-close>View Pricing</a><a class="btn btn-gold" href="#project" data-svc="${s.id}" data-close data-mag>Start This Project <span class="arr">→</span></a></div></div>
       </div>`;
     sheetPanel.scrollTop = 0;
     $('.timeline-pill svg', sheetPanel) && ($('.timeline-pill svg', sheetPanel).style.width = '22px');
@@ -214,7 +216,7 @@
     setTimeout(() => $('.sheet-close', sheetPanel).focus({ preventScroll: true }), 50);
   }
   function closeOverlays(only) {
-    [sheet, $('#adminModal'), $('#leadModal')].filter(Boolean).forEach(o => { if (!only || o === only) o.classList.remove('open'); });
+    [sheet, $('#adminModal')].filter(Boolean).forEach(o => { if (!only || o === only) o.classList.remove('open'); });
     if (!$('.sheet.open,.modal.open') && !document.body.classList.contains('menu-open')) document.body.classList.remove('locked');
     if (lastFocus && lastFocus.focus && !only) lastFocus.focus({ preventScroll: true });
   }
@@ -235,7 +237,7 @@
       <div class="pd z1">${esc(p.d)}</div>
       <div class="pr gold z2">${esc(p.p)}${p.unit ? `<small>${esc(p.unit)}</small>` : ''}</div>
       ${p.note ? `<div class="note z1"><b>Note:</b> ${esc(p.note)}</div>` : ''}
-      <a class="btn btn-ghost btn-sm z2" href="#contact" data-svc="${p.svc}" data-mag>Start Project <span class="arr">→</span></a>
+      <a class="btn btn-ghost btn-sm z2" href="#project" data-svc="${p.svc}" data-mag>Start Project <span class="arr">→</span></a>
     </article>`).join('');
 
   /* ------------------------------------------------------------ CONTACT */
@@ -248,7 +250,13 @@
     { i: 'mail', l: 'Email', v: C.emails.map(emLine).join('') },
     { i: 'phone', l: 'Helpline', v: C.helpline.map(tel).join('<br>') },
     { i: 'alert', l: 'Complaints', v: C.complaints.map(tel).join('<br>') }
-  ].map((c, i) => `<div class="c-card tilt" data-r style="--d:${i * .08}s"><div class="c-ico z2">${VIS.icon(c.i)}</div><div class="label z1">${c.l}</div><div class="v z2">${c.v}</div>${c.i === 'alert' ? '<button class="btn btn-ghost btn-sm c-act z2" type="button" data-complaint>File a Complaint <span class="arr">→</span></button>' : ''}</div>`).join('');
+  ].map((c, i) => `<div class="c-card tilt" data-r style="--d:${i * .08}s"><div class="c-ico z2">${VIS.icon(c.i)}</div><div class="label z1">${c.l}</div><div class="v z2">${c.v}</div>${c.i === 'alert' ? '<a class="btn btn-ghost btn-sm c-act z2" href="#complaint">File a Complaint <span class="arr">→</span></a>' : ''}</div>`).join('');
+  { // direct contact under each form: services email on the project page, complaints email/number on the complaint page
+    const em = k => { const e = C.emails.find(x => typeof x === 'object' && x.l.toLowerCase().includes(k)); return e ? e.v : ''; };
+    const sv = em('service'), cp = em('complaint');
+    $('#projContact').innerHTML = `${sv ? `<div><span class="label">Prefer email?</span>${mailW(sv)}</div>` : ''}<div><span class="label">Helpline</span>${C.helpline.map(tel).join('<br>')}</div>`;
+    $('#cmpContact').innerHTML = `${cp ? `<div><span class="label">Complaints email</span>${mailW(cp)}</div>` : ''}<div><span class="label">Complaints line</span>${C.complaints.map(tel).join('<br>')}</div>`;
+  }
   $('#ftrContact').innerHTML = `<div><span>Helpline</span>${C.helpline.map(tel).join('<br>')}</div><div><span>Complaints</span>${tel(C.complaints[0])}</div><div><span>Email</span>${C.emails.map(emLine).join('')}</div>`;
   const SOC = (C.social || []).filter(s => s && /^https:\/\//.test(s.url));
   const socPill = s => `<a class="soc-pill" href="${esc(s.url)}" target="_blank" rel="noopener me" aria-label="${esc(s.name)} ${esc(s.handle || '')} (opens in a new tab)"><span class="soc-n">${esc(s.name)}</span>${s.handle ? `<span class="soc-h">${esc(s.handle)}</span>` : ''}<span class="arr" aria-hidden="true">↗</span></a>`;
@@ -258,25 +266,35 @@
     $('#ftrSoc').innerHTML = SOC.map(socPill).join('');
   }
   $('#vLockIco').innerHTML = VIS.icon('lock'); $('#tLockIco').innerHTML = VIS.icon('key');
-  /* ---------- project / complaint form (contact page + popup everywhere) */
+  /* ---------- two separate forms: Start a Project (#project) and Complaints (#complaint) */
   const SVC_OPTS = SERVICES.map(s => s.name).concat(['All-in-One Standard Brand Program', 'All-in-One Premium Brand Program', 'Not sure yet — advise me']);
-  function formHTML(px) {
-    return `
-      <fieldset class="qtype full"><legend class="sr">What is this about?</legend>
-        <label><input type="radio" name="type" value="inquiry" checked><span>New project / Inquiry</span></label>
-        <label><input type="radio" name="type" value="complaint"><span>Complaint</span></label>
-      </fieldset>
-      <div class="fld"><label for="${px}-name">Name</label><input id="${px}-name" name="name" autocomplete="name" maxlength="100" required><span class="err"></span></div>
+  const svcSelect = (id, label, first) => `<div class="fld full"><label for="${id}">${label}</label><select id="${id}" name="service"><option value="">${first}</option>${SVC_OPTS.map(o => `<option>${esc(o)}</option>`).join('')}</select><span class="err"></span></div>`;
+  const hp = px => `<div class="hp" aria-hidden="true"><label for="${px}-web">Website</label><input id="${px}-web" name="website" tabindex="-1" autocomplete="off"></div>`;
+  const FORMS = {
+    inquiry: px => `
+      <div class="fld"><label for="${px}-name">Full name</label><input id="${px}-name" name="name" autocomplete="name" maxlength="100" required><span class="err"></span></div>
       <div class="fld"><label for="${px}-email">Email</label><input id="${px}-email" name="email" type="email" autocomplete="email" maxlength="160" required><span class="err"></span></div>
-      <div class="fld"><label for="${px}-phone">Phone / WhatsApp</label><input id="${px}-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"><span class="err"></span></div>
-      <div class="fld"><label for="${px}-company">Company</label><input id="${px}-company" name="company" autocomplete="organization" maxlength="120"><span class="err"></span></div>
-      <div class="fld full"><label for="${px}-svc" data-svc-label>Service interested in</label><select id="${px}-svc" name="service"><option value="">Select a service…</option>${SVC_OPTS.map(o => `<option>${esc(o)}</option>`).join('')}</select><span class="err"></span></div>
-      <div class="fld full only-complaint" hidden><label for="${px}-proj">Project / Tracking ID (optional)</label><input id="${px}-proj" name="project" maxlength="40" placeholder="e.g. MJR-PRJ-7K4P-Q9XD"><span class="err"></span></div>
-      <div class="fld full"><label for="${px}-msg" data-msg-label>Message</label><textarea id="${px}-msg" name="message" maxlength="4000" required placeholder="Your goals, timeline and budget range…"></textarea><span class="err"></span></div>
-      <div class="hp" aria-hidden="true"><label for="${px}-web">Website</label><input id="${px}-web" name="website" tabindex="-1" autocomplete="off"></div>
-      <div class="actions"><button class="btn btn-gold" type="submit">Submit <span class="arr">→</span></button><span class="muted f-note" style="font-size:13px">We reply to every message within 24 hours.</span></div>
-      <div class="f-alert" role="alert" hidden></div>`;
-  }
+      <div class="fld"><label for="${px}-phone">Phone / WhatsApp</label><input id="${px}-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Optional"><span class="err"></span></div>
+      <div class="fld"><label for="${px}-company">Company / Brand</label><input id="${px}-company" name="company" autocomplete="organization" maxlength="120" placeholder="Optional"><span class="err"></span></div>
+      ${svcSelect(px + '-svc', 'Service you need', 'Select a service…')}
+      <div class="fld full"><label for="${px}-msg">Project details / your question</label><textarea id="${px}-msg" name="message" maxlength="4000" required placeholder="Your goals, timeline and budget range…"></textarea><span class="err"></span></div>
+      ${hp(px)}
+      <div class="actions"><button class="btn btn-gold" type="submit">Send Project Brief <span class="arr">→</span></button><span class="muted f-note">We reply within 24 hours.</span></div>
+      <div class="f-alert" role="alert" hidden></div>`,
+    complaint: px => `
+      <div class="fld"><label for="${px}-name">Full name</label><input id="${px}-name" name="name" autocomplete="name" maxlength="100" required><span class="err"></span></div>
+      <div class="fld"><label for="${px}-phone">WhatsApp number</label><input id="${px}-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required placeholder="The number you used with us"><span class="err"></span></div>
+      <div class="fld full"><label for="${px}-addr">Address</label><input id="${px}-addr" name="address" autocomplete="street-address" maxlength="200" required placeholder="City, country"><span class="err"></span></div>
+      ${svcSelect(px + '-svc', 'Service you took', 'Select the service…')}
+      <div class="fld full"><label for="${px}-msg">What is the problem?</label><textarea id="${px}-msg" name="message" maxlength="4000" required placeholder="Tell us what went wrong and when. We take every complaint seriously."></textarea><span class="err"></span></div>
+      ${hp(px)}
+      <div class="actions"><button class="btn btn-gold" type="submit">Submit Complaint <span class="arr">→</span></button><span class="muted f-note">We contact you on WhatsApp within 24 hours.</span></div>
+      <div class="f-alert" role="alert" hidden></div>`
+  };
+  const RULES = {
+    inquiry: v => ({ name: v('name').length > 1 || 'Please enter your name.', email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')) || 'Please enter a valid email address.', service: !!v('service') || 'Please choose a service.', message: v('message').length >= 10 || 'Please write a little more (at least 10 characters).' }),
+    complaint: v => ({ name: v('name').length > 1 || 'Please enter your name.', phone: v('phone').replace(/\D/g, '').length >= 7 || 'Please enter your WhatsApp number with country code.', address: v('address').length > 2 || 'Please enter your address.', service: !!v('service') || 'Please choose the service you took.', message: v('message').length >= 10 || 'Please describe the problem (at least 10 characters).' })
+  };
   let formCfg = null;
   async function getFormCfg() {
     if (formCfg) return formCfg;
@@ -287,89 +305,68 @@
     // email copy straight to the right MJR inbox (services vs complaints) — the visitor never sees where it goes
     const cfg = await getFormCfg(), key = type === 'complaint' ? cfg.complaints : cfg.services;
     if (!key) return false;
-    const subject = type === 'complaint' ? `Complaint ${ref} — ${d.name}` : `New inquiry ${ref} — ${d.service || 'General'} — ${d.name}`;
+    const c = type === 'complaint';
+    const subject = c ? `Complaint ${ref} — ${d.service || 'Service'} — ${d.name}` : `New inquiry ${ref} — ${d.service || 'General'} — ${d.name}`;
+    const fields = c ? { 'Reference': ref, 'Type': 'Complaint', 'Name': d.name, 'WhatsApp': d.phone, 'Address': d.address, 'Service taken': d.service, 'Problem': d.message }
+      : { 'Reference': ref, 'Type': 'New project / Inquiry', 'Name': d.name, 'Email': d.email, 'Phone / WhatsApp': d.phone || '—', 'Company': d.company || '—', 'Service': d.service || '—', 'Message': d.message };
     try {
       const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ access_key: key, subject, from_name: 'MJR LION AGENCY Website', replyto: d.email, 'Reference': ref, 'Type': type === 'complaint' ? 'Complaint' : 'New project / Inquiry', 'Name': d.name, 'Email': d.email, 'Phone': d.phone || '—', 'Company': d.company || '—', 'Service': d.service || '—', 'Project ID': d.project || '—', 'Message': d.message, botcheck: '' }) });
+        body: JSON.stringify({ access_key: key, subject, from_name: 'MJR LION AGENCY Website', ...(d.email ? { replyto: d.email } : {}), ...fields, botcheck: '' }) });
       const j = await r.json().catch(() => ({}));
       return !!j.success;
     } catch (e) { return false; }
   }
-  function setType(form, type) {
-    const c = type === 'complaint';
-    $('[data-svc-label]', form).textContent = c ? 'Related service (optional)' : 'Service interested in';
-    $('[data-msg-label]', form).textContent = c ? 'Describe the issue' : 'Message';
-    form.elements.message.placeholder = c ? 'What went wrong, and when? We take every complaint seriously.' : 'Your goals, timeline and budget range…';
-    $('.only-complaint', form).hidden = !c;
-    form.classList.toggle('is-complaint', c);
-  }
-  function bindForm(form, px) {
-    form.innerHTML = formHTML(px);
-    form.addEventListener('change', e => { if (e.target.name === 'type') setType(form, e.target.value); });
+  function bindForm(form, type, px) {
+    form.innerHTML = FORMS[type](px);
+    if (form.dataset.bound) return;
+    form.dataset.bound = '1';
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      if (form.dataset.busy) return;
+      if (form.dataset.busy || !form.elements.name) return;
       const v = n => (form.elements[n] ? form.elements[n].value.trim() : '');
-      const type = (form.querySelector('input[name=type]:checked') || {}).value === 'complaint' ? 'complaint' : 'inquiry';
-      const rules = { name: v('name').length > 1 || 'Please enter your name.', email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')) || 'Please enter a valid email address.', service: type === 'complaint' || !!v('service') || 'Please choose a service.', message: v('message').length >= 10 || 'Please write a little more (at least 10 characters).' };
       let ok = true, first = null;
-      Object.entries(rules).forEach(([k, r]) => { const f = form.elements[k].closest('.fld'); f.classList.toggle('bad', r !== true); $('.err', f).textContent = r === true ? '' : r; if (r !== true) { ok = false; first = first || form.elements[k]; } });
+      Object.entries(RULES[type](v)).forEach(([k, r]) => { const f = form.elements[k].closest('.fld'); f.classList.toggle('bad', r !== true); $('.err', f).textContent = r === true ? '' : r; if (r !== true) { ok = false; first = first || form.elements[k]; } });
       if (!ok) { form.classList.add('shake'); setTimeout(() => form.classList.remove('shake'), 500); first.focus(); return; }
-      const d = { type, name: v('name'), email: v('email'), phone: v('phone'), company: v('company'), service: v('service'), project: v('project'), message: v('message'), website: v('website'), page: current || '' };
-      const btn = $('button[type=submit]', form), alertEl = $('.f-alert', form);
+      const d = { type, name: v('name'), email: v('email'), phone: v('phone'), company: v('company'), address: v('address'), service: v('service'), message: v('message'), website: v('website'), page: current || '' };
+      const btn = $('button[type=submit]', form), alertEl = $('.f-alert', form), label = btn.innerHTML;
       form.dataset.busy = '1'; btn.disabled = true; btn.innerHTML = 'Sending… <span class="spin"></span>'; alertEl.hidden = true;
       let res = null;
       try { const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }); res = { status: r.status, data: await r.json().catch(() => ({})) }; } catch (err) { res = { status: 0, data: {} }; }
       let ref = res.data && res.data.ok ? res.data.ref : null;
       const mailed = d.website ? true : await deliverEmail(type, d, ref || 'MJR-WEB');
-      delete form.dataset.busy; btn.disabled = false; btn.innerHTML = 'Submit <span class="arr">→</span>';
+      delete form.dataset.busy; btn.disabled = false; btn.innerHTML = label;
       if (!ref && !mailed) {
         alertEl.hidden = false;
         alertEl.textContent = res.status === 429 ? 'You have sent several messages in a short time. Please wait a few minutes and try again.' : 'We couldn’t send your message right now. Please check your internet connection and try again.';
         return;
       }
       ref = ref || 'Received';
-      const first2 = esc(d.name.split(' ')[0]);
+      const fn = esc(d.name.split(' ')[0]), c = type === 'complaint';
       form.innerHTML = `<div class="f-done full" role="status">
         <div class="f-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <h3>${type === 'complaint' ? `Thank you, ${first2}. Your complaint has been received.` : `Thank you, ${first2}! Your message has been received.`}</h3>
-        <p>${type === 'complaint' ? 'We’re sorry for the trouble. Our complaints team will review it and contact you' : 'Our team will review your request and get back to you'} at <b>${esc(d.email)}</b> within 24 hours.</p>
-        <div class="f-ref">Reference: <b>${esc(ref)}</b></div>
-        <button class="btn btn-ghost btn-sm" type="button" data-again>Send another message</button></div>`;
-      $('[data-again]', form).onclick = () => { bindForm(form, px); const f = form.elements.name; f && f.focus(); };
-      if (!form.closest('.modal')) form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        <h3>${c ? `Thank you, ${fn}. Your complaint has been received.` : `Thank you, ${fn}! Your project brief has been received.`}</h3>
+        <p>${c ? `We’re sorry for the trouble. Our complaints team will review it and contact you on WhatsApp at <b>${esc(d.phone)}</b> within 24 hours.` : `Our team will review your request and get back to you at <b>${esc(d.email)}</b> within 24 hours.`}</p>
+        <div class="f-ref">${c ? 'Complaint reference' : 'Reference'}: <b>${esc(ref)}</b></div>
+        <button class="btn btn-ghost btn-sm" type="button" data-again>${c ? 'Submit another complaint' : 'Send another message'}</button></div>`;
+      $('[data-again]', form).onclick = () => { bindForm(form, type, px); const f = form.elements.name; f && f.focus(); };
+      form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
     });
   }
-  const pageForm = $('#brief'), leadForm = $('#leadForm'), leadModal = $('#leadModal');
-  bindForm(pageForm, 'f'); bindForm(leadForm, 'lm');
-  function presetForm(form, opts) {
-    if (!form.elements.name) bindForm(form, form === leadForm ? 'lm' : 'f');      // fresh form after a previous success
-    const t = opts.type || 'inquiry';
-    const r = form.querySelector(`input[name=type][value=${t}]`); if (r) { r.checked = true; setType(form, t); }
-    if (opts.service) form.elements.service.value = opts.service;
+  const projectForm = $('#projectForm'), complaintForm = $('#complaintForm');
+  bindForm(projectForm, 'inquiry', 'pf'); bindForm(complaintForm, 'complaint', 'cf');
+  let projectPreset = null;
+  function applyProjectPreset() {
+    if (projectPreset === null) return;
+    if (!projectForm.elements.name) bindForm(projectForm, 'inquiry', 'pf');          // fresh form after a previous success
+    if (projectPreset) projectForm.elements.service.value = projectPreset;
+    projectPreset = null;
   }
-  function openLead(opts) {
-    lastFocus = document.activeElement;
-    presetForm(leadForm, opts);
-    const c = opts.type === 'complaint';
-    $('#leadKicker').textContent = c ? 'Complaints' : (opts.service ? opts.service : 'Start your project');
-    $('#leadTitle').textContent = c ? 'Tell us what went wrong' : 'Tell us about your project';
-    $('#leadSub').textContent = c ? 'Your complaint goes straight to our complaints team. We reply within 24 hours.' : 'Share a few details. Our team replies within 24 hours.';
-    leadModal.classList.add('open'); document.body.classList.add('locked');
-    setTimeout(() => { const f = leadForm.elements.name; f && f.focus({ preventScroll: true }); }, 80);
-  }
+  // every "Start Project" button (pricing, plans, service details, posts) opens the project page with that service chosen
   document.addEventListener('click', e => {
-    const a = e.target.closest('[data-svc],[data-plan],[data-complaint]');
-    if (a && (a.getAttribute('href') === '#contact' || a.hasAttribute('data-complaint'))) {
-      e.preventDefault();
-      if (a.closest('.sheet')) closeOverlays($('#sheet'));
-      openLead({ service: a.dataset.plan || (SVC[a.dataset.svc] || {}).name || '', type: a.hasAttribute('data-complaint') ? 'complaint' : 'inquiry' });
-      return;
-    }
+    const a = e.target.closest('a[href="#project"][data-svc], a[href="#project"][data-plan]');
+    if (a) { projectPreset = a.dataset.plan || (SVC[a.dataset.svc] || {}).name || ''; if (current === 'project') applyProjectPreset(); }
     const m = e.target.closest('[data-member]');
     if (m) pendingMember = m.dataset.member;
-    const sc = e.target.closest('[data-scrollto]');
-    if (sc && current === 'contact') { e.preventDefault(); $('#' + sc.dataset.scrollto).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); }
   });
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2600); }
 
@@ -538,7 +535,7 @@
       ${p.img ? `<div class="post-img"><img src="/api/media/${esc(p.img)}" alt="${esc(p.title || UT[p.type] || 'Update')}" loading="lazy" decoding="async"${p.w && p.h ? ` width="${+p.w}" height="${+p.h}"` : ''}></div>` : ''}
       ${p.video && /^\/(api\/video|media)\/[\w.-]+$/.test(p.video) ? `<div class="post-vid"><video src="${esc(p.video)}"${p.poster ? ` poster="${esc(p.poster)}"` : ''} controls muted playsinline loop preload="none"${p.w && p.h ? ` width="${+p.w}" height="${+p.h}"` : ''} aria-label="${esc(p.title || 'Video')}"></video></div>` : ''}
       ${Array.isArray(p.quotes) && p.quotes.length ? `<div class="post-quotes">${p.quotes.map(q => `<blockquote><p>${esc(q)}</p><cite>MJR LION AGENCY</cite></blockquote>`).join('')}</div>` : ''}
-      ${p.cta ? `<div class="post-cta"><a class="btn btn-gold btn-sm" href="#contact" data-plan="">${esc(p.cta)} <span class="arr">→</span></a></div>` : ''}
+      ${p.cta ? `<div class="post-cta"><a class="btn btn-gold btn-sm" href="#project" data-plan="">${esc(p.cta)} <span class="arr">→</span></a></div>` : ''}
       <footer class="post-f"><button type="button" data-share="${esc(p.id)}">${ICO_SHARE}Share</button>${US.me ? `<button type="button" class="del" data-del="${esc(p.id)}">${ICO_DEL}Delete</button>` : ''}</footer>
     </article>`;
   }
@@ -800,7 +797,7 @@
     const L = PJ.inbox, q = PJ.q.trim().toLowerCase(), f = PJ.ibf, el = $('#ibList'); if (!el) return;
     const cnt = t => L.filter(m => t === 'all' || (t === 'unread' ? !m.read : m.type === t)).length;
     $('#ibF').innerHTML = [['all', 'All'], ['unread', 'Unread'], ['inquiry', 'Inquiries'], ['complaint', 'Complaints']].map(([k, l]) => `<button type="button" aria-pressed="${f === k}" data-ibf="${k}">${l} (${cnt(k)})</button>`).join('');
-    const rows = L.filter(m => (f === 'all' || (f === 'unread' ? !m.read : m.type === f)) && (!q || [m.ref, m.name, m.email, m.service, m.preview].join(' ').toLowerCase().includes(q)));
+    const rows = L.filter(m => (f === 'all' || (f === 'unread' ? !m.read : m.type === f)) && (!q || [m.ref, m.name, m.email, m.phone, m.service, m.preview].join(' ').toLowerCase().includes(q)));
     el.innerHTML = rows.length ? rows.map(m => `<div class="ib${m.read ? '' : ' unread'}" data-ib="${esc(m.id)}">
         <button class="ib-h" type="button" aria-expanded="false"><span class="dot" aria-label="${m.read ? 'Read' : 'Unread'}"></span>
           <div><b>${esc(m.name)} <span class="badge ${m.type === 'complaint' ? 'cmp' : 'stat'}" style="margin-left:6px;padding:.45em .75em;font-size:9px">${m.type === 'complaint' ? 'Complaint' : 'Inquiry'}</span></b><small>${m.service ? esc(m.service) + ' · ' : ''}${esc(m.preview)}</small></div>
@@ -827,10 +824,10 @@
     if (!r.data.ok) { body.innerHTML = `<div class="cm-msg err">${esc(errText(r))}</div>`; return; }
     const m = r.data.message; body.dataset.loaded = '1';
     const subj = encodeURIComponent((m.type === 'complaint' ? 'Re: your complaint ' : 'Re: your inquiry ') + m.ref + ' — MJR LION AGENCY');
-    body.innerHTML = `<div class="ib-meta">${[['Reference', m.ref], ['Email', `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`, 1], ['Phone', m.phone ? `<a href="tel:${esc(m.phone.replace(/[^\d+]/g, ''))}">${esc(m.phone)}</a>` : '—', 1], ['Company', m.company || '—'], [m.type === 'complaint' ? 'Related service' : 'Service', m.service || '—'], m.project ? ['Project ID', m.project] : null, ['Received', new Date(m.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })], m.country ? ['Country', m.country] : null]
+    body.innerHTML = `<div class="ib-meta">${[['Reference', m.ref], m.email ? ['Email', `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`, 1] : null, [m.type === 'complaint' ? 'WhatsApp' : 'Phone', m.phone ? `<a href="tel:${esc(m.phone.replace(/[^\d+]/g, ''))}">${esc(m.phone)}</a>` : '—', 1], m.address ? ['Address', m.address] : null, m.type === 'complaint' ? null : ['Company', m.company || '—'], [m.type === 'complaint' ? 'Service taken' : 'Service', m.service || '—'], m.project ? ['Project ID', m.project] : null, ['Received', new Date(m.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })], m.country ? ['Country', m.country] : null]
         .filter(Boolean).map(([k, v, raw]) => `<div><span>${k}</span>${raw ? v : esc(v)}</div>`).join('')}</div>
       <div class="ib-msg">${esc(m.message)}</div>
-      <div class="ib-act"><a class="btn btn-gold btn-sm" href="mailto:${esc(m.email)}?subject=${subj}">Reply by Email <span class="arr">→</span></a>${m.phone ? `<a class="btn btn-ghost btn-sm" href="https://wa.me/${esc(m.phone.replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="btn btn-ghost btn-sm" type="button" data-ibdel="${esc(m.id)}">Delete</button></div>`;
+      <div class="ib-act">${m.phone ? `<a class="btn ${m.email ? 'btn-ghost' : 'btn-gold'} btn-sm" href="https://wa.me/${esc(m.phone.replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp${m.email ? '' : ' <span class="arr">→</span>'}</a>` : ''}${m.email ? `<a class="btn btn-gold btn-sm" href="mailto:${esc(m.email)}?subject=${subj}">Reply by Email <span class="arr">→</span></a>` : ''}<button class="btn btn-ghost btn-sm" type="button" data-ibdel="${esc(m.id)}">Delete</button></div>`;
     if (!m.read) {
       uapi('/api/admin/inbox/' + encodeURIComponent(id), 'PUT', { read: true });
       const s = PJ.inbox.find(x => x.id === id); if (s) s.read = true;
@@ -966,7 +963,7 @@
     if (name === current) { if (!pendingScroll) scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); afterRoute(); return; }
     const prev = current ? $('#page-' + current) : null, next = $('#page-' + name);
     current = name;
-    $$('[data-nav]').forEach(a => { const on = a.dataset.nav === name; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+    $$('[data-nav]').forEach(a => { const on = a.dataset.nav === (PAGES[name].nav || name); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     document.title = PAGES[name].title;
     revealActiveNav();
     if (gl3d) gl3d.go(shapeFor(name), placement(name), { duration: name === 'home' ? 2.3 : 1.9 });
@@ -988,6 +985,7 @@
   function afterRoute() {
     if (current === 'updates') loadUpdates();
     if (current === 'portal') renderPortal();
+    if (current === 'project') applyProjectPreset();
     if (pendingScroll && current === 'contact') { const id = pendingScroll; pendingScroll = null; setTimeout(() => $('#' + id).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }), 500); }
     if (pendingMember && current === 'team') { const m = pendingMember; pendingMember = null; const msg = $('#vMsg'); msg.className = 'v-msg'; msg.textContent = `Enter ${m}’s verification code to view the full verified profile.`; setTimeout(() => $('#vCode').focus({ preventScroll: true }), 700); }
   }
