@@ -39,6 +39,7 @@
     track: { shape: 'helix', title: 'Track Your Project — MJR LION AGENCY', tilt: .12 },
     contact: { shape: 'globe', title: 'Contact Us — MJR LION AGENCY', tilt: .35 }
   };
+  Object.keys(PAGES).forEach(n => { if (window.SEO && SEO.pages[n]) PAGES[n].title = SEO.pages[n].title; });   // tab titles match each page's SEO title
   function placement(name) {
     const aspect = window.innerWidth / window.innerHeight, halfW = 2.41 * aspect, P = PAGES[name];
     if (isMobile()) {
@@ -174,16 +175,22 @@
         <div class="top z2"><span class="outline-num">${s.no}</span><span class="tag">Service ${s.no}</span></div>
         <h3 class="z2">${esc(s.name)}</h3>
         <p class="z1">${esc(half(s.desc))}</p>
-        <div class="foot z2"><button class="btn btn-ghost btn-sm" type="button" data-explore="${s.id}" data-mag>Explore Now <span class="arr">→</span></button><span class="tag">${esc(s.tech.length)} tools</span></div>
+        <div class="foot z2"><a class="btn btn-ghost btn-sm" href="/services/${s.id}" data-explore="${s.id}" data-mag>Explore Now <span class="arr">→</span></a><span class="tag">${esc(s.tech.length)} tools</span></div>
       </div>
     </article>`).join('');
-  document.addEventListener('click', e => { const b = e.target.closest('[data-explore]'); if (b) openService(b.dataset.explore); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-explore]'); if (!b || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
+    e.preventDefault(); openService(b.dataset.explore, { push: true });
+  });
 
   const sheet = $('#sheet'), sheetPanel = $('#sheetPanel');
   let lastFocus = null;
   const accItem = (ix, title, body, open) => `<div class="acc${open ? ' open' : ''}"><button class="acc-h" type="button" aria-expanded="${!!open}"><span class="ix">${ix}</span><span class="t">${title}</span><span class="pm" aria-hidden="true"></span></button><div class="acc-b"><div><div class="inner">${body}</div></div></div></div>`;
-  function openService(id) {
+  function openService(id, o) {
     const s = SVC[id]; if (!s) return;
+    o = o || {};
+    if (o.push && location.pathname !== '/services/' + id) history.pushState({ sheet: 1 }, '', '/services/' + id);
+    document.title = (window.SEO && SEO.services[id] ? SEO.services[id].title : s.name + ' | MJR Lion Agency');
     lastFocus = document.activeElement;
     const faqs = `<div class="faq">${s.faqs.map(f => accItem('Q', esc(f.q), esc(f.a))).join('')}</div>`;
     sheetPanel.innerHTML = `
@@ -207,7 +214,7 @@
           s.wins && s.wins.length ? ['Client Success Highlights', `<div class="wins">${s.wins.map(([b, t]) => `<div class="win"><b class="gold">${esc(b)}</b>${esc(t)}</div>`).join('')}</div>`] : null,
           ['Frequently Asked Questions', faqs]
         ].filter(Boolean).map(([t, h], i) => accItem(String(i + 1).padStart(2, '0'), t, h, i === 0)).join('')}
-        <div class="sd-cta"><div><div class="label">Ready?</div><div class="h-md" style="margin-top:8px">Start your ${esc(s.name)} project.</div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-ghost" href="#pricing" data-close>View Pricing</a><a class="btn btn-gold" href="#project" data-svc="${s.id}" data-close data-mag>Start This Project <span class="arr">→</span></a></div></div>
+        <div class="sd-cta"><div><div class="label">Ready?</div><div class="h-md" style="margin-top:8px">Start your ${esc(s.name)} project.</div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-ghost" href="/pricing" data-close>View Pricing</a><a class="btn btn-gold" href="/project" data-svc="${s.id}" data-close data-mag>Start This Project <span class="arr">→</span></a></div></div>
       </div>`;
     sheetPanel.scrollTop = 0;
     $('.timeline-pill svg', sheetPanel) && ($('.timeline-pill svg', sheetPanel).style.width = '22px');
@@ -215,8 +222,13 @@
     bindMag(sheetPanel);
     setTimeout(() => $('.sheet-close', sheetPanel).focus({ preventScroll: true }), 50);
   }
-  function closeOverlays(only) {
+  function closeOverlays(only, o) {
+    const sheetWasOpen = sheet.classList.contains('open') && (!only || only === sheet);
     [sheet, $('#adminModal')].filter(Boolean).forEach(o => { if (!only || o === only) o.classList.remove('open'); });
+    if (sheetWasOpen && !(o && o.silent) && /^\/services\/./.test(location.pathname)) {   // service detail closed → URL back to /services
+      if (history.state && history.state.sheet) history.back(); else history.replaceState({}, '', '/services');
+      if (current) document.title = PAGES[current].title;
+    }
     if (!$('.sheet.open,.modal.open') && !document.body.classList.contains('menu-open')) document.body.classList.remove('locked');
     if (lastFocus && lastFocus.focus && !only) lastFocus.focus({ preventScroll: true });
   }
@@ -224,7 +236,7 @@
     const h = e.target.closest('.acc-h');
     if (h) { const a = h.parentElement; a.classList.toggle('open'); h.setAttribute('aria-expanded', a.classList.contains('open')); }
     const ov = e.target.closest('[data-close]') && e.target.closest('.sheet,.modal');
-    if (ov && !(ov.id === 'modal' && e.target.closest('[data-explore]'))) closeOverlays(ov);
+    if (ov && !(ov.id === 'modal' && e.target.closest('[data-explore]'))) closeOverlays(ov, { silent: !!e.target.closest('a[href^="/"]') });
     else if (ov) { ov.classList.remove('open'); }
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') { closeOverlays(); setMenu(false); } });
@@ -237,7 +249,7 @@
       <div class="pd z1">${esc(p.d)}</div>
       <div class="pr gold z2">${esc(p.p)}${p.unit ? `<small>${esc(p.unit)}</small>` : ''}</div>
       ${p.note ? `<div class="note z1"><b>Note:</b> ${esc(p.note)}</div>` : ''}
-      <a class="btn btn-ghost btn-sm z2" href="#project" data-svc="${p.svc}" data-mag>Start Project <span class="arr">→</span></a>
+      <a class="btn btn-ghost btn-sm z2" href="/project" data-svc="${p.svc}" data-mag>Start Project <span class="arr">→</span></a>
     </article>`).join('');
 
   /* ------------------------------------------------------------ CONTACT */
@@ -250,7 +262,7 @@
     { i: 'mail', l: 'Email', v: C.emails.map(emLine).join('') },
     { i: 'phone', l: 'Helpline', v: C.helpline.map(tel).join('<br>') },
     { i: 'alert', l: 'Complaints', v: C.complaints.map(tel).join('<br>') }
-  ].map((c, i) => `<div class="c-card tilt" data-r style="--d:${i * .08}s"><div class="c-ico z2">${VIS.icon(c.i)}</div><div class="label z1">${c.l}</div><div class="v z2">${c.v}</div>${c.i === 'alert' ? '<a class="btn btn-ghost btn-sm c-act z2" href="#complaint">File a Complaint <span class="arr">→</span></a>' : ''}</div>`).join('');
+  ].map((c, i) => `<div class="c-card tilt" data-r style="--d:${i * .08}s"><div class="c-ico z2">${VIS.icon(c.i)}</div><div class="label z1">${c.l}</div><div class="v z2">${c.v}</div>${c.i === 'alert' ? '<a class="btn btn-ghost btn-sm c-act z2" href="/complaint">File a Complaint <span class="arr">→</span></a>' : ''}</div>`).join('');
   { // direct contact under each form: services email on the project page, complaints email/number on the complaint page
     const em = k => { const e = C.emails.find(x => typeof x === 'object' && x.l.toLowerCase().includes(k)); return e ? e.v : ''; };
     const sv = em('service'), cp = em('complaint');
@@ -363,7 +375,7 @@
   }
   // every "Start Project" button (pricing, plans, service details, posts) opens the project page with that service chosen
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href="#project"][data-svc], a[href="#project"][data-plan]');
+    const a = e.target.closest('a[href="/project"][data-svc], a[href="/project"][data-plan]');
     if (a) { projectPreset = a.dataset.plan || (SVC[a.dataset.svc] || {}).name || ''; if (current === 'project') applyProjectPreset(); }
     const m = e.target.closest('[data-member]');
     if (m) pendingMember = m.dataset.member;
@@ -489,7 +501,7 @@
         <aside class="side-card glass"><div class="label">Remaining time</div><div class="remain gold">${esc(remain)}</div><div class="muted" style="font-size:13px">Until ${fmt(p.expiry)}</div>
           ${ms.length ? `<div class="label" style="margin-top:14px">Milestones</div><ul class="ms">${ms.map(m => `<li class="${m.done ? 'done' : ''}">${esc(m.t)}<small>${m.d ? fmt(m.d) : ''}${m.done ? (m.d ? ' · ' : '') + 'done' : ''}</small></li>`).join('')}</ul>` : ''}
           ${p.notes ? `<div class="label">Important notes</div><div class="notes-box">${esc(p.notes)}</div>` : ''}
-          <a class="btn btn-ghost btn-sm" href="#contact">Contact your team</a></aside>
+          <a class="btn btn-ghost btn-sm" href="/contact">Contact your team</a></aside>
       </div>`;
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     requestAnimationFrame(() => setTimeout(() => {
@@ -535,7 +547,7 @@
       ${p.img ? `<div class="post-img"><img src="/api/media/${esc(p.img)}" alt="${esc(p.title || UT[p.type] || 'Update')}" loading="lazy" decoding="async"${p.w && p.h ? ` width="${+p.w}" height="${+p.h}"` : ''}></div>` : ''}
       ${p.video && /^\/(api\/video|media)\/[\w.-]+$/.test(p.video) ? `<div class="post-vid"><video src="${esc(p.video)}"${p.poster ? ` poster="${esc(p.poster)}"` : ''} controls muted playsinline loop preload="none"${p.w && p.h ? ` width="${+p.w}" height="${+p.h}"` : ''} aria-label="${esc(p.title || 'Video')}"></video></div>` : ''}
       ${Array.isArray(p.quotes) && p.quotes.length ? `<div class="post-quotes">${p.quotes.map(q => `<blockquote><p>${esc(q)}</p><cite>MJR LION AGENCY</cite></blockquote>`).join('')}</div>` : ''}
-      ${p.cta ? `<div class="post-cta"><a class="btn btn-gold btn-sm" href="#project" data-plan="">${esc(p.cta)} <span class="arr">→</span></a></div>` : ''}
+      ${p.cta ? `<div class="post-cta"><a class="btn btn-gold btn-sm" href="/project" data-plan="">${esc(p.cta)} <span class="arr">→</span></a></div>` : ''}
       <footer class="post-f"><button type="button" data-share="${esc(p.id)}">${ICO_SHARE}Share</button>${US.me ? `<button type="button" class="del" data-del="${esc(p.id)}">${ICO_DEL}Delete</button>` : ''}</footer>
     </article>`;
   }
@@ -646,7 +658,7 @@
   feedEl.addEventListener('click', async e => {
     const sh = e.target.closest('[data-share]');
     if (sh) {
-      const p = US.posts.find(x => x.id === sh.dataset.share), url = location.origin + location.pathname + '#updates';
+      const p = US.posts.find(x => x.id === sh.dataset.share), url = location.origin + '/updates';
       try { if (navigator.share) { await navigator.share({ title: (p && p.title) || 'MJR LION AGENCY — Update', text: p ? (p.title || p.body || '').slice(0, 140) : '', url }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
       try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (err) { toast(url); }
       return;
@@ -675,7 +687,7 @@
     }
     const owner = US.me.role === 'owner';
     adminPanel.innerHTML = `${close}<div class="admin-body"><div class="label">${owner ? 'Owner' : 'Admin'} panel</div><h3>${esc(US.me.name)}</h3>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold btn-sm" href="#updates" data-close>Write a Post</a><a class="btn btn-ghost btn-sm" href="#portal" data-close>Project Portal</a><a class="btn btn-ghost btn-sm" href="#portal" data-close data-inbox>Inbox</a><button class="btn btn-ghost btn-sm" type="button" id="lgOut">Log Out</button></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold btn-sm" href="/updates" data-close>Write a Post</a><a class="btn btn-ghost btn-sm" href="/portal" data-close>Project Portal</a><a class="btn btn-ghost btn-sm" href="/portal" data-close data-inbox>Inbox</a><button class="btn btn-ghost btn-sm" type="button" id="lgOut">Log Out</button></div>
       ${owner ? `<hr><div class="label">Admins who can post</div><div class="ad-list" id="adList"><div class="muted" style="font-size:14px">Loading…</div></div>
         <form id="adForm"><div class="cm-row" style="grid-template-columns:1fr 1fr"><label class="sr" for="adN">Name</label><input class="fi" id="adN" placeholder="Member name" maxlength="60"><label class="sr" for="adT">Role</label><input class="fi" id="adT" placeholder="Role, e.g. Marketing Manager" maxlength="60"></div>
         <button class="btn btn-ghost btn-sm" type="submit">Make Admin</button><div id="adMsg"></div></form>
@@ -737,7 +749,7 @@
   const portalEl = $('#portal');
   const PJ = { list: [], q: '', tab: 'projects', inbox: [], ibf: 'all' };
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href="#portal"]'); if (!a) return;
+    const a = e.target.closest('a[href="/portal"]'); if (!a) return;
     PJ.tab = a.hasAttribute('data-inbox') ? 'inbox' : 'projects';
     if (current === 'portal') setTimeout(renderPortal, 0);
   }, true);
@@ -925,7 +937,7 @@
       PJ.list = [{ id: saved.id, client: saved.client, service: saved.service, status: saved.status, progress: saved.progress, payment: saved.payment, country: saved.country, expiry: saved.expiry, lastUpdate: saved.lastUpdate }].concat(PJ.list.filter(x => x.id !== saved.id));
       renderProjects();
       if (id) { closeOverlays(sheet); toast('Project updated — the client sees it now'); return; }
-      const link = location.origin + location.pathname + '#track';
+      const link = location.origin + '/track';
       const note = `Hello ${saved.client},\nThank you for choosing MJR LION AGENCY. Your project${saved.service ? ' (' + saved.service + ')' : ''} is booked.\n\nTracking ID: ${saved.id}\nTrack your project anytime: ${link}\n\nMJR LION AGENCY — Your Success Our Pride`;
       form.remove();
       $('#pjDone').innerHTML = `<div class="pj-done"><div class="label" style="color:var(--ok)">Project created</div><div>Share this tracking ID with <b>${esc(saved.client)}</b>:</div><div class="big">${esc(saved.id)}</div>
@@ -989,12 +1001,39 @@
     if (pendingScroll && current === 'contact') { const id = pendingScroll; pendingScroll = null; setTimeout(() => $('#' + id).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }), 500); }
     if (pendingMember && current === 'team') { const m = pendingMember; pendingMember = null; const msg = $('#vMsg'); msg.className = 'v-msg'; msg.textContent = `Enter ${m}’s verification code to view the full verified profile.`; setTimeout(() => $('#vCode').focus({ preventScroll: true }), 700); }
   }
-  addEventListener('hashchange', () => { closeOverlays(); route(location.hash.slice(1)); });
+  /* real page URLs: /, /services, /services/<service>, /pricing, /team, /updates, /contact, /project, /complaint, /track, /portal */
+  const PATH = Object.fromEntries(Object.keys(PAGES).map(n => [n, n === 'home' ? '/' : '/' + n]));
+  function parsePath(pathname) {
+    const p = (pathname || '/').replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/+$/, '') || '/';
+    if (p === '/') return { page: 'home' };
+    const m = /^\/services\/([a-z0-9-]+)$/.exec(p);
+    if (m && SVC[m[1]]) return { page: 'services', svc: m[1] };
+    const n = p.slice(1);
+    return PAGES[n] && n !== 'home' ? { page: n } : { page: 'home', unknown: true };
+  }
+  function applyRoute(r, first) {
+    if (r.svc) {
+      if (current !== 'services') route('services', first);
+      const h = sheet.classList.contains('open') && sheetPanel.querySelector('h2');
+      if (!h || h.textContent !== SVC[r.svc].name) openService(r.svc);
+      return;
+    }
+    if (sheet.classList.contains('open')) { closeOverlays(sheet, { silent: true }); if (current) document.title = PAGES[current].title; }
+    if (r.page !== current) route(r.page, first);
+  }
+  addEventListener('popstate', () => { closeOverlays($('#adminModal')); setMenu(false); applyRoute(parsePath(location.pathname)); });
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (PAGES[h]) { history.replaceState({}, '', PATH[h]); applyRoute({ page: h }); } });
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a || a.dataset.scrollto && current === 'contact') return;
-    const h = a.getAttribute('href').slice(1);
-    if (PAGES[h] && h === current) { e.preventDefault(); closeOverlays(); route(h); }
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button > 0) return;
+    const a = e.target.closest('a[href^="/"]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download') || /^\/(\/|api\/|media\/|images\/)/.test(a.getAttribute('href'))) return;
+    const r = parsePath(new URL(a.href).pathname);
+    if (r.unknown) return;
+    e.preventDefault();
+    closeOverlays(null, { silent: true }); setMenu(false);
+    const target = r.svc ? '/services/' + r.svc : PATH[r.page];
+    if (location.pathname !== target) history.pushState(r.svc ? { sheet: 1 } : {}, '', target);
+    if (!r.svc && r.page === current) route(r.page); else applyRoute(r);
   });
 
   /* ------------------------------------------------------------ scroll */
@@ -1018,7 +1057,8 @@
     intro.classList.add('leave', 'out');
     document.body.classList.remove('intro-on');
     hdr.classList.remove('pre');
-    route(location.hash.slice(1) || 'home', true);
+    { const h = location.hash.slice(1); if (PAGES[h]) history.replaceState({}, '', PATH[h]); }   // old #page links still work
+    { const r = parsePath(location.pathname); applyRoute(r, true); if (r.unknown) { history.replaceState({}, '', '/'); setTimeout(() => toast('That page doesn’t exist — here’s our home page.'), 1600); } }
     setTimeout(() => intro.remove(), 650);
   }
   $('#skipIntro').addEventListener('click', endIntro);

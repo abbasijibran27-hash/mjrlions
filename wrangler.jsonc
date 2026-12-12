@@ -5,7 +5,10 @@
   "compatibility_date": "2026-11-15",
   "assets": {
     "directory": "./website",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // /services → services.html (clean page addresses); unknown pages get website/404.html with status 404
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
   },
   // Storage for the Updates page (posts, photos, admins).
   // Wrangler creates this KV namespace automatically on the first deploy.

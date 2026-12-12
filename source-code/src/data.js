@@ -209,3 +209,32 @@ window.CONTACT = {
     { name: 'Instagram', handle: '@mjrlionofficial', url: 'https://www.instagram.com/mjrlionofficial/' }
   ]
 };
+
+// ---------------------------------------------------------------- SEO: one title + description per page (used by the build for each page's <head> and by the app for the tab title)
+window.SEO = {
+  site: 'https://mjrlionagency.com',
+  pages: {
+    home: { title: 'MJR Lion Agency | Digital Marketing Agency for UK & US Brands', desc: 'Social media, paid ads, websites, video editing, AI content and lead generation for startups, e-commerce brands and small businesses in the UK and US.' },
+    services: { title: 'Our Services: Social Media, Ads, Web & Video | MJR Lion Agency', desc: 'Ten services under one roof: web development, social media, paid ads, graphic design, video editing, AI videos, UGC, content writing and lead generation.' },
+    pricing: { title: 'Pricing & Packages | MJR Lion Agency', desc: 'Clear prices for single services, from video editing to social media management, plus All-in-One programs for businesses that want everything handled.' },
+    team: { title: 'Meet the Team & Verify a Member | MJR Lion Agency', desc: 'Meet the people behind MJR Lion Agency and verify any team member with their official employee code before you share details or make a payment.' },
+    updates: { title: 'News, Offers & Updates | MJR Lion Agency', desc: 'Latest news, offers and announcements from MJR Lion Agency, including our official portfolio.' },
+    contact: { title: 'Contact MJR Lion Agency | Start a Project or Get Help', desc: 'Get in touch with MJR Lion Agency. Start a new project, ask a question or file a complaint — our team replies within 24 hours.' },
+    project: { title: 'Start a Project | Get a Quote from MJR Lion Agency', desc: 'Tell us about your brand and the service you need — web, social media, ads, video or AI content — and get a plan and a clear quote within 24 hours.' },
+    complaint: { title: 'File a Complaint | MJR Lion Agency Customer Care', desc: 'Had a problem with our service? Send a complaint with your WhatsApp number and our complaints team will contact you within 24 hours.' },
+    track: { title: 'Track Your Project | MJR Lion Agency', desc: 'Enter your project tracking ID to see live progress on your MJR Lion Agency project.', noindex: true },
+    portal: { title: 'Admin Portal | MJR Lion Agency', desc: 'Admin portal.', noindex: true }
+  },
+  services: {
+    'web-development': { title: 'Website Development for UK & US Brands | MJR Lion Agency', desc: 'Fast, responsive websites with SEO foundations, built to turn visitors into customers. Website projects from $499. Get a quote within 24 hours.' },
+    'social-media-management': { title: 'Social Media Management for UK & US Brands | MJR Lion', desc: 'Strategy, 20–30 premium posts a month, community management and monthly reports. Social media management from $499 per month.' },
+    'performance-marketing': { title: 'Paid Ads Management: Meta, TikTok & Google | MJR Lion', desc: 'Facebook, Instagram, TikTok and Google Ads with full-funnel campaigns and creative testing. Paid ads management from $300 per month.' },
+    'graphic-design': { title: 'Graphic Design & Branding Services | MJR Lion Agency', desc: 'Logos, brand identity, social and ad creative, decks and packaging that look premium everywhere. Graphic design projects from $120.' },
+    'video-editing': { title: 'Professional Video Editing for Ads & Reels | MJR Lion', desc: 'Cinematic edits for ads, reels and long-form: colour grading, sound design and motion graphics. Video editing from $120 per project.' },
+    'ai-videos': { title: 'AI Video Creation for Ads & Social Media | MJR Lion Agency', desc: 'AI-generated product demos, explainers and avatar videos for ads and social media, produced fast. AI videos from $150 per video.' },
+    'ugc-production': { title: 'UGC Video Ads Production | MJR Lion Agency', desc: 'Creator-led UGC ads that feel native and convert: briefs, vetted creators and platform-ready variants. UGC ads from $200 per batch.' },
+    'content-writing': { title: 'Content Writing & Copywriting Services | MJR Lion Agency', desc: 'SEO blog posts, website copy and campaign content in your brand voice. Content writing from $499 per month.' },
+    'lead-generation': { title: 'Lead Generation Services for B2B & B2C | MJR Lion Agency', desc: 'Outbound sequences, landing pages, CRM automation and lead scoring that bring qualified leads. Lead generation from $100 per month.' },
+    'ai-content-creation': { title: 'AI Content Creation Services | MJR Lion Agency', desc: 'Brand-trained AI content for posts, scripts, hooks and blog copy, refined by human editors and published at scale.' }
+  }
+};

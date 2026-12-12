@@ -17,9 +17,14 @@
 /media/*
   Cache-Control: public, max-age=31536000, immutable
 
-# always check for the newest version of the page (updates show immediately)
-/
-  Cache-Control: no-cache
+/icons/*
+  Cache-Control: public, max-age=604800
 
-/index.html
-  Cache-Control: no-cache
+/og/*
+  Cache-Control: public, max-age=604800
+
+/favicon.svg
+  Cache-Control: public, max-age=604800
+
+/site.webmanifest
+  Cache-Control: public, max-age=86400
