@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mjrlion.studio/sitemap.xml
+Sitemap: https://mjrlionagency.com/sitemap.xml
