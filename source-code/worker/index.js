@@ -132,6 +132,11 @@ async function admins(env) { return (await env.UPDATES.get('admins', 'json')) ||
 async function feed(env) { return (await env.UPDATES.get('feed', 'json')) || []; }
 /* official posts that ship with the site (video files live in ./website/media). Owner/admins can delete them like any post. */
 const SEED_POSTS = [{
+  id: 'official-launch-2026', type: 'news', title: 'We\u2019re Officially Live \u2014 MJR Lion\u2019s Is Now Open for Business',
+  body: 'Today is a proud day for us. MJR Lion\u2019s is officially launched, and our team is ready to take on your projects.\n\nWe help startups, e-commerce brands and small-to-mid businesses in the United Kingdom, the United States and beyond grow online \u2014 with websites, social media management, paid ads on Meta, TikTok and Google, video editing, UGC and AI videos, graphic design, content writing and lead generation.\n\nHow to get started:\n1. Visit our Pricing page and choose the service \u2014 or the All-in-One program \u2014 that fits your goals.\n2. Tap \u201cStart Project\u201d, pick one or more services and tell us about your business.\n3. Our team replies within 24 hours with a clear plan and quote.\n\nEvery member of our team carries an official employee code, so you can verify who you are speaking to on our Team page before you share any details or make a payment.\n\nThank you to everyone who has supported us on the way here. Your success is our pride \u2014 let\u2019s build something worth remembering.',
+  photo: '/media/mjr-lions-launch-b69fa964.jpg', w: 1200, h: 675,
+  cta: 'See Pricing & Book', ctaHref: '/pricing', author: 'MJR (Mr. Jibran)', atitle: 'Founder', role: 'owner', at: Date.UTC(2026, 11, 13, 10, 20)
+}, {
   id: 'official-portfolio-2026', type: 'news', title: 'MJR Lion\u2019s Official Portfolio \u2014 Edition 2026',
   body: 'Our official portfolio is here. Watch it to see who we are, the five ways we move brands forward, the five steps every project follows, and the team behind MJR Lion\u2019s.\n\nWe work with startups, e-commerce brands and small-to-mid businesses across the United Kingdom, the United States and beyond. Have a project in mind? Tap \u201cStart Your Project\u201d and our team will reply within 24 hours.',
   quotes: [

@@ -38,8 +38,8 @@ async def main():
         await pg.add_script_tag(content=data_js)
         await pg.add_script_tag(content=vis_js)
         info = await pg.evaluate("""() => ({ mark: VIS.lionMark('ogm'), services: SERVICES.map(s => ({ id: s.id, name: s.name, price: s.price || '' })), img: SITE_CONFIG.IMAGES, pos: SITE_CONFIG.IMAGE_POS || {} })""")
-        fav = (ROOT / 'public/favicon.svg').read_text()
-        mark = fav.replace('<svg ', '<svg width="64" height="64" ')
+        import subprocess
+        mark = subprocess.run(['node', str(ROOT / 'tools/lion_mark.mjs')], capture_output=True, text=True, check=True).stdout.replace('<svg ', '<svg width="66" height="69" ')
         out = ROOT / 'public/og'
         async def shot(name, html):
             await pg.set_content(html, wait_until='load')
