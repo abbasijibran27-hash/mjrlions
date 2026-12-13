@@ -372,15 +372,20 @@ async function contact(request, env) {
   const type = b.type === 'complaint' ? 'complaint' : 'inquiry';
   if (b.website) return json({ ok: true, ref: refCode(type) });          // honeypot filled → bot: pretend success, store nothing
   const m = {
-    name: str(b.name, 100), email: str(b.email, 160).toLowerCase(), phone: str(b.phone, 40), company: str(b.company, 120), address: str(b.address, 200),
-    service: str(b.service, 120), project: str(b.project, 40), message: str(b.message, 4000), page: str(b.page, 40)
+    name: str(b.name, 100), email: str(b.email, 160).toLowerCase(), phone: str(b.phone, 40), whatsapp: str(b.whatsapp, 40), company: str(b.company, 120), brand: str(b.brand, 120), address: str(b.address, 200),
+    service: Array.isArray(b.services) && b.services.length ? b.services.slice(0, 15).map(x => str(x, 120)).filter(Boolean).join(', ').slice(0, 600) : str(b.service, 120), project: str(b.project, 40), message: str(b.message, 4000), page: str(b.page, 40)
   };
   if (m.name.length < 2) return json({ ok: false, error: 'name' }, 400);
   if (type === 'complaint') {                                            // complaint form: name, WhatsApp, address, service taken, problem
     if (m.phone.replace(/\D/g, '').length < 7) return json({ ok: false, error: 'phone' }, 400);
     if (m.address.length < 3) return json({ ok: false, error: 'address' }, 400);
     if (m.email && !EMAIL_RE.test(m.email)) return json({ ok: false, error: 'email' }, 400);
-  } else if (!EMAIL_RE.test(m.email)) return json({ ok: false, error: 'email' }, 400);
+  } else {                                                               // project form: full name, email, phone, WhatsApp, at least one service
+    if (!EMAIL_RE.test(m.email)) return json({ ok: false, error: 'email' }, 400);
+    if (m.phone.replace(/\D/g, '').length < 7) return json({ ok: false, error: 'phone' }, 400);
+    if (m.whatsapp.replace(/\D/g, '').length < 7) return json({ ok: false, error: 'whatsapp' }, 400);
+    if (!m.service) return json({ ok: false, error: 'service' }, 400);
+  }
   if (m.message.length < 10) return json({ ok: false, error: 'message' }, 400);
   failed('c:' + ip);                                                     // max 6 messages per 10 minutes per connection
   const id = Date.now().toString(36) + b64url(rand(4));

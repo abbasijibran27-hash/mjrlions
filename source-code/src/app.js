@@ -220,7 +220,7 @@
           ['Frequently Asked Questions', faqs],
           insightsFor(s.id) ? ['Related Insights', insightsFor(s.id)] : null
         ].filter(Boolean).map(([t, h], i) => accItem(String(i + 1).padStart(2, '0'), t, h, i === 0)).join('')}
-        <div class="sd-cta"><div><div class="label">Ready?</div><div class="h-md" style="margin-top:8px">Start your ${esc(s.name)} project.</div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-ghost" href="/pricing" data-close>View Pricing</a><a class="btn btn-gold" href="/project" data-svc="${s.id}" data-close data-mag>Start This Project <span class="arr">→</span></a></div></div>
+        <div class="sd-cta"><div><div class="label">Ready?</div><div class="h-md" style="margin-top:8px">Start your ${esc(s.name)} project.</div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-ghost" href="/pricing" data-close>View Pricing</a><a class="btn btn-gold" href="/project" data-svc="${s.id}" data-mag>Start This Project <span class="arr">→</span></a></div></div>
       </div>`;
     sheetPanel.scrollTop = 0;
     $('.timeline-pill svg', sheetPanel) && ($('.timeline-pill svg', sheetPanel).style.width = '22px');
@@ -230,7 +230,7 @@
   }
   function closeOverlays(only, o) {
     const sheetWasOpen = sheet.classList.contains('open') && (!only || only === sheet);
-    [sheet, $('#adminModal')].filter(Boolean).forEach(o => { if (!only || o === only) o.classList.remove('open'); });
+    [sheet, $('#adminModal'), $('#bookModal')].filter(Boolean).forEach(o => { if (!only || o === only) o.classList.remove('open'); });
     if (sheetWasOpen && !(o && o.silent) && /^\/services\/./.test(location.pathname)) {   // service detail closed → URL back to /services
       if (history.state && history.state.sheet) history.back(); else history.replaceState({}, '', '/services');
       if (current) document.title = PAGES[current].title;
@@ -290,11 +290,14 @@
   const hp = px => `<div class="hp" aria-hidden="true"><label for="${px}-web">Website</label><input id="${px}-web" name="website" tabindex="-1" autocomplete="off"></div>`;
   const FORMS = {
     inquiry: px => `
-      <div class="fld"><label for="${px}-name">Full name</label><input id="${px}-name" name="name" autocomplete="name" maxlength="100" required><span class="err"></span></div>
-      <div class="fld"><label for="${px}-email">Email</label><input id="${px}-email" name="email" type="email" autocomplete="email" maxlength="160" required><span class="err"></span></div>
-      <div class="fld"><label for="${px}-phone">Phone / WhatsApp</label><input id="${px}-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Optional"><span class="err"></span></div>
-      <div class="fld"><label for="${px}-company">Company / Brand</label><input id="${px}-company" name="company" autocomplete="organization" maxlength="120" placeholder="Optional"><span class="err"></span></div>
-      ${svcSelect(px + '-svc', 'Service you need', 'Select a service…')}
+      <div class="fld full"><label for="${px}-name">Full name</label><input id="${px}-name" name="name" autocomplete="name" maxlength="100" required><span class="err"></span></div>
+      <div class="fld full"><label for="${px}-email">Email</label><input id="${px}-email" name="email" type="email" autocomplete="email" maxlength="160" required><span class="err"></span></div>
+      <div class="fld"><label for="${px}-phone">Phone number</label><input id="${px}-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required placeholder="With country code, e.g. +44…"><span class="err"></span></div>
+      <div class="fld"><label for="${px}-wa">WhatsApp number</label><input id="${px}-wa" name="whatsapp" type="tel" maxlength="40" required placeholder="With country code"><label class="same"><input type="checkbox" data-same> Same as phone number</label><span class="err"></span></div>
+      <div class="fld"><label for="${px}-company">Company <em class="opt">(optional)</em></label><input id="${px}-company" name="company" autocomplete="organization" maxlength="120"><span class="err"></span></div>
+      <div class="fld"><label for="${px}-brand">Brand <em class="opt">(optional)</em></label><input id="${px}-brand" name="brand" maxlength="120"><span class="err"></span></div>
+      <fieldset class="fld full svc-pick"><legend>Services you need <em class="opt">— choose one or more</em></legend>
+        <div class="picks">${SVC_OPTS.map(o => `<label class="pick"><input type="checkbox" name="services" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div><span class="err"></span></fieldset>
       <div class="fld full"><label for="${px}-msg">Project details / your question</label><textarea id="${px}-msg" name="message" maxlength="4000" required placeholder="Your goals, timeline and budget range…"></textarea><span class="err"></span></div>
       ${hp(px)}
       <div class="actions"><button class="btn btn-gold" type="submit">Send Project Brief <span class="arr">→</span></button><span class="muted f-note">We reply within 24 hours.</span></div>
@@ -310,8 +313,8 @@
       <div class="f-alert" role="alert" hidden></div>`
   };
   const RULES = {
-    inquiry: v => ({ name: v('name').length > 1 || 'Please enter your name.', email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')) || 'Please enter a valid email address.', service: !!v('service') || 'Please choose a service.', message: v('message').length >= 10 || 'Please write a little more (at least 10 characters).' }),
-    complaint: v => ({ name: v('name').length > 1 || 'Please enter your name.', phone: v('phone').replace(/\D/g, '').length >= 7 || 'Please enter your WhatsApp number with country code.', address: v('address').length > 2 || 'Please enter your address.', service: !!v('service') || 'Please choose the service you took.', message: v('message').length >= 10 || 'Please describe the problem (at least 10 characters).' })
+    inquiry: (v, f) => ({ name: v('name').length > 1 || 'Please enter your full name.', email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')) || 'Please enter a valid email address.', phone: v('phone').replace(/\D/g, '').length >= 7 || 'Please enter your phone number with country code.', whatsapp: v('whatsapp').replace(/\D/g, '').length >= 7 || 'Please enter your WhatsApp number with country code.', services: f.querySelectorAll('input[name=services]:checked').length > 0 || 'Please choose at least one service.', message: v('message').length >= 10 || 'Please write a little more (at least 10 characters).' }),
+    complaint: (v, f) => ({ name: v('name').length > 1 || 'Please enter your name.', phone: v('phone').replace(/\D/g, '').length >= 7 || 'Please enter your WhatsApp number with country code.', address: v('address').length > 2 || 'Please enter your address.', service: !!v('service') || 'Please choose the service you took.', message: v('message').length >= 10 || 'Please describe the problem (at least 10 characters).' })
   };
   let formCfg = null;
   async function getFormCfg() {
@@ -326,7 +329,7 @@
     const c = type === 'complaint';
     const subject = c ? `Complaint ${ref} — ${d.service || 'Service'} — ${d.name}` : `New inquiry ${ref} — ${d.service || 'General'} — ${d.name}`;
     const fields = c ? { 'Reference': ref, 'Type': 'Complaint', 'Name': d.name, 'WhatsApp': d.phone, 'Address': d.address, 'Service taken': d.service, 'Problem': d.message }
-      : { 'Reference': ref, 'Type': 'New project / Inquiry', 'Name': d.name, 'Email': d.email, 'Phone / WhatsApp': d.phone || '—', 'Company': d.company || '—', 'Service': d.service || '—', 'Message': d.message };
+      : { 'Reference': ref, 'Type': 'New project / Inquiry', 'Name': d.name, 'Email': d.email, 'Phone': d.phone || '—', 'WhatsApp': d.whatsapp || '—', 'Company': d.company || '—', 'Brand': d.brand || '—', 'Services': d.service || '—', 'Message': d.message };
     try {
       const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify({ access_key: key, subject, from_name: 'MJR LION AGENCY Website', ...(d.email ? { replyto: d.email } : {}), ...fields, botcheck: '' }) });
@@ -338,14 +341,23 @@
     form.innerHTML = FORMS[type](px);
     if (form.dataset.bound) return;
     form.dataset.bound = '1';
+    const clearErr = f => { if (f && f.classList.contains('bad')) { f.classList.remove('bad'); const er = $('.err', f); if (er) er.textContent = ''; } };
+    const syncWa = () => { const c = $('[data-same]', form); if (c && c.checked && form.elements.whatsapp) { form.elements.whatsapp.value = form.elements.phone.value; clearErr(form.elements.whatsapp.closest('.fld')); } };
+    form.addEventListener('input', e => { clearErr(e.target.closest('.fld:not(.svc-pick)')); if (e.target.name === 'phone') syncWa(); });
+    form.addEventListener('change', e => {
+      if (e.target.matches('[data-same]')) { form.elements.whatsapp.readOnly = e.target.checked; syncWa(); }
+      if (e.target.name === 'services') { const f = $('.svc-pick', form); if (f && f.classList.contains('bad') && $('input[name=services]:checked', form)) { f.classList.remove('bad'); $('.err', f).textContent = ''; } }
+    });
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (form.dataset.busy || !form.elements.name) return;
       const v = n => (form.elements[n] ? form.elements[n].value.trim() : '');
       let ok = true, first = null;
-      Object.entries(RULES[type](v)).forEach(([k, r]) => { const f = form.elements[k].closest('.fld'); f.classList.toggle('bad', r !== true); $('.err', f).textContent = r === true ? '' : r; if (r !== true) { ok = false; first = first || form.elements[k]; } });
+      const fieldOf = k => k === 'services' ? $('.svc-pick', form) : form.elements[k].closest('.fld');
+      Object.entries(RULES[type](v, form)).forEach(([k, r]) => { const f = fieldOf(k); f.classList.toggle('bad', r !== true); $('.err', f).textContent = r === true ? '' : r; if (r !== true) { ok = false; first = first || (k === 'services' ? $('input[name=services]', form) : form.elements[k]); } });
       if (!ok) { form.classList.add('shake'); setTimeout(() => form.classList.remove('shake'), 500); first.focus(); return; }
-      const d = { type, name: v('name'), email: v('email'), phone: v('phone'), company: v('company'), address: v('address'), service: v('service'), message: v('message'), website: v('website'), page: current || '' };
+      const services = $$('input[name=services]:checked', form).map(x => x.value);
+      const d = { type, name: v('name'), email: v('email'), phone: v('phone'), whatsapp: v('whatsapp'), company: v('company'), brand: v('brand'), address: v('address'), services, service: services.length ? services.join(', ') : v('service'), message: v('message'), website: v('website'), page: current || '' };
       const btn = $('button[type=submit]', form), alertEl = $('.f-alert', form), label = btn.innerHTML;
       form.dataset.busy = '1'; btn.disabled = true; btn.innerHTML = 'Sending… <span class="spin"></span>'; alertEl.hidden = true;
       let res = null;
@@ -372,17 +384,20 @@
   }
   const projectForm = $('#projectForm'), complaintForm = $('#complaintForm');
   bindForm(projectForm, 'inquiry', 'pf'); bindForm(complaintForm, 'complaint', 'cf');
-  let projectPreset = null;
-  function applyProjectPreset() {
-    if (projectPreset === null) return;
-    if (!projectForm.elements.name) bindForm(projectForm, 'inquiry', 'pf');          // fresh form after a previous success
-    if (projectPreset) projectForm.elements.service.value = projectPreset;
-    projectPreset = null;
+  // booking popup: every "Start Project" button (pricing, plans, service details, posts) opens the form right where the visitor is
+  const bookModal = $('#bookModal'), bookForm = $('#bookForm');
+  bindForm(bookForm, 'inquiry', 'bk');
+  function openBook(name) {
+    if (!bookForm.elements.name) bindForm(bookForm, 'inquiry', 'bk');            // fresh form after a previous success
+    $$('input[name=services]', bookForm).forEach(c => { c.checked = !!name && c.value === name; });
+    $('#bookKicker').textContent = name || 'Book a service';
+    lastFocus = document.activeElement;
+    bookModal.classList.add('open'); document.body.classList.add('locked');
+    setTimeout(() => { const f = bookForm.elements.name; f && f.focus({ preventScroll: true }); }, 80);
   }
-  // every "Start Project" button (pricing, plans, service details, posts) opens the project page with that service chosen
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href="/project"][data-svc], a[href="/project"][data-plan]');
-    if (a) { projectPreset = a.dataset.plan || (SVC[a.dataset.svc] || {}).name || ''; if (current === 'project') applyProjectPreset(); }
+    if (a && !(e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0)) { e.preventDefault(); openBook(a.dataset.plan || (SVC[a.dataset.svc] || {}).name || ''); }
     const m = e.target.closest('[data-member]');
     if (m) pendingMember = m.dataset.member;
   });
@@ -842,10 +857,10 @@
     if (!r.data.ok) { body.innerHTML = `<div class="cm-msg err">${esc(errText(r))}</div>`; return; }
     const m = r.data.message; body.dataset.loaded = '1';
     const subj = encodeURIComponent((m.type === 'complaint' ? 'Re: your complaint ' : 'Re: your inquiry ') + m.ref + ' — MJR LION AGENCY');
-    body.innerHTML = `<div class="ib-meta">${[['Reference', m.ref], m.email ? ['Email', `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`, 1] : null, [m.type === 'complaint' ? 'WhatsApp' : 'Phone', m.phone ? `<a href="tel:${esc(m.phone.replace(/[^\d+]/g, ''))}">${esc(m.phone)}</a>` : '—', 1], m.address ? ['Address', m.address] : null, m.type === 'complaint' ? null : ['Company', m.company || '—'], [m.type === 'complaint' ? 'Service taken' : 'Service', m.service || '—'], m.project ? ['Project ID', m.project] : null, ['Received', new Date(m.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })], m.country ? ['Country', m.country] : null]
+    body.innerHTML = `<div class="ib-meta">${[['Reference', m.ref], m.email ? ['Email', `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`, 1] : null, [m.type === 'complaint' ? 'WhatsApp' : 'Phone', m.phone ? `<a href="tel:${esc(m.phone.replace(/[^\d+]/g, ''))}">${esc(m.phone)}</a>` : '—', 1], m.whatsapp ? ['WhatsApp', `<a href="https://wa.me/${esc(m.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(m.whatsapp)}</a>`, 1] : null, m.address ? ['Address', m.address] : null, m.type === 'complaint' ? null : ['Company', m.company || '—'], m.brand ? ['Brand', m.brand] : null, [m.type === 'complaint' ? 'Service taken' : 'Services', m.service || '—'], m.project ? ['Project ID', m.project] : null, ['Received', new Date(m.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })], m.country ? ['Country', m.country] : null]
         .filter(Boolean).map(([k, v, raw]) => `<div><span>${k}</span>${raw ? v : esc(v)}</div>`).join('')}</div>
       <div class="ib-msg">${esc(m.message)}</div>
-      <div class="ib-act">${m.phone ? `<a class="btn ${m.email ? 'btn-ghost' : 'btn-gold'} btn-sm" href="https://wa.me/${esc(m.phone.replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp${m.email ? '' : ' <span class="arr">→</span>'}</a>` : ''}${m.email ? `<a class="btn btn-gold btn-sm" href="mailto:${esc(m.email)}?subject=${subj}">Reply by Email <span class="arr">→</span></a>` : ''}<button class="btn btn-ghost btn-sm" type="button" data-ibdel="${esc(m.id)}">Delete</button></div>`;
+      <div class="ib-act">${(m.whatsapp || m.phone) ? `<a class="btn ${m.email ? 'btn-ghost' : 'btn-gold'} btn-sm" href="https://wa.me/${esc((m.whatsapp || m.phone).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp${m.email ? '' : ' <span class="arr">→</span>'}</a>` : ''}${m.email ? `<a class="btn btn-gold btn-sm" href="mailto:${esc(m.email)}?subject=${subj}">Reply by Email <span class="arr">→</span></a>` : ''}<button class="btn btn-ghost btn-sm" type="button" data-ibdel="${esc(m.id)}">Delete</button></div>`;
     if (!m.read) {
       uapi('/api/admin/inbox/' + encodeURIComponent(id), 'PUT', { read: true });
       const s = PJ.inbox.find(x => x.id === id); if (s) s.read = true;
@@ -1003,7 +1018,6 @@
   function afterRoute() {
     if (current === 'updates') loadUpdates();
     if (current === 'portal') renderPortal();
-    if (current === 'project') applyProjectPreset();
     if (pendingScroll && current === 'contact') { const id = pendingScroll; pendingScroll = null; setTimeout(() => $('#' + id).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }), 500); }
     if (pendingMember && current === 'team') { const m = pendingMember; pendingMember = null; const msg = $('#vMsg'); msg.className = 'v-msg'; msg.textContent = `Enter ${m}’s verification code to view the full verified profile.`; setTimeout(() => $('#vCode').focus({ preventScroll: true }), 700); }
   }
