@@ -333,8 +333,11 @@
     const fields = c ? { 'Reference': ref, 'Type': 'Complaint', 'Name': d.name, 'WhatsApp': d.phone, 'Address': d.address, 'Service taken': d.service, 'Problem': d.message }
       : { 'Reference': ref, 'Type': 'New project / Inquiry', 'Name': d.name, 'Email': d.email, 'Phone': d.phone || '—', 'WhatsApp': d.whatsapp || '—', 'Company': d.company || '—', 'Brand': d.brand || '—', 'Services': d.service || '—', 'Message': d.message, 'Sent from page': location.origin + location.pathname };
     try {
-      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ access_key: key, subject, from_name: 'MJR LION AGENCY Website', ...(d.email ? { replyto: d.email } : {}), ...fields, botcheck: '' }) });
+      // sent as plain form data (no JSON header) so the browser makes one simple request with no CORS preflight —
+      // JSON + keepalive needs a preflight that some phone browsers refuse, and then nothing is sent
+      const fd = new FormData();
+      Object.entries({ access_key: key, subject, from_name: 'MJR LION AGENCY Website', ...(d.email ? { replyto: d.email } : {}), ...fields }).forEach(([k, v]) => fd.append(k, v == null ? '' : String(v)));
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { accept: 'application/json' }, body: fd });
       const j = await r.json().catch(() => ({}));
       return !!j.success;
     } catch (e) { return false; }
@@ -850,8 +853,17 @@
         <div class="ib-body"></div></div>`).join('')
       : `<div class="feed-empty glass"><b>${L.length ? 'No messages match.' : 'No messages yet.'}</b>${L.length ? '' : 'When someone sends the project or complaint form on the website, it appears here.'}</div>`;
   }
+  const IBM = {};
   portalEl.addEventListener('click', async e => {
     const fb = e.target.closest('[data-ibf]'); if (fb) { PJ.ibf = fb.dataset.ibf; drawInbox(); return; }
+    const mk = e.target.closest('[data-ibproj]');
+    if (mk) {
+      // turn a website inquiry into a client project: details pre-filled, tracking ID goes straight to the client
+      const m = IBM[mk.dataset.ibproj]; if (!m) return;
+      const biz = m.brand || m.company, svc = (m.service || '').split(/,\s*/).find(x => SVC_NAMES.includes(x)) || '';
+      openProject(null, { client: (biz ? `${m.name} (${biz})` : m.name).slice(0, 120), service: svc, country: m.country || '', greet: m.name.split(' ')[0], wa: (m.whatsapp || m.phone || '').replace(/\D/g, ''), email: m.email || '', ref: m.ref });
+      return;
+    }
     const del = e.target.closest('[data-ibdel]');
     if (del) {
       if (!del.classList.contains('arm')) { del.classList.add('arm'); del.textContent = 'Confirm delete'; return; }
@@ -867,12 +879,12 @@
     body.innerHTML = '<div class="sk"></div>';
     const r = await uapi('/api/admin/inbox/' + encodeURIComponent(id));
     if (!r.data.ok) { body.innerHTML = `<div class="cm-msg err">${esc(errText(r))}</div>`; return; }
-    const m = r.data.message; body.dataset.loaded = '1';
+    const m = r.data.message; body.dataset.loaded = '1'; IBM[m.id] = m;
     const subj = encodeURIComponent((m.type === 'complaint' ? 'Re: your complaint ' : 'Re: your inquiry ') + m.ref + ' — MJR LION AGENCY');
     body.innerHTML = `<div class="ib-meta">${[['Reference', m.ref], m.email ? ['Email', `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`, 1] : null, [m.type === 'complaint' ? 'WhatsApp' : 'Phone', m.phone ? `<a href="tel:${esc(m.phone.replace(/[^\d+]/g, ''))}">${esc(m.phone)}</a>` : '—', 1], m.whatsapp ? ['WhatsApp', `<a href="https://wa.me/${esc(m.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(m.whatsapp)}</a>`, 1] : null, m.address ? ['Address', m.address] : null, m.type === 'complaint' ? null : ['Company', m.company || '—'], m.brand ? ['Brand', m.brand] : null, [m.type === 'complaint' ? 'Service taken' : 'Services', m.service || '—'], m.project ? ['Project ID', m.project] : null, ['Received', new Date(m.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })], m.country ? ['Country', m.country] : null]
         .filter(Boolean).map(([k, v, raw]) => `<div><span>${k}</span>${raw ? v : esc(v)}</div>`).join('')}</div>
       <div class="ib-msg">${esc(m.message)}</div>
-      <div class="ib-act">${(m.whatsapp || m.phone) ? `<a class="btn ${m.email ? 'btn-ghost' : 'btn-gold'} btn-sm" href="https://wa.me/${esc((m.whatsapp || m.phone).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp${m.email ? '' : ' <span class="arr">→</span>'}</a>` : ''}${m.email ? `<a class="btn btn-gold btn-sm" href="mailto:${esc(m.email)}?subject=${subj}">Reply by Email <span class="arr">→</span></a>` : ''}<button class="btn btn-ghost btn-sm" type="button" data-ibdel="${esc(m.id)}">Delete</button></div>`;
+      <div class="ib-act">${(m.whatsapp || m.phone) ? `<a class="btn ${m.email ? 'btn-ghost' : 'btn-gold'} btn-sm" href="https://wa.me/${esc((m.whatsapp || m.phone).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp${m.email ? '' : ' <span class="arr">→</span>'}</a>` : ''}${m.email ? `<a class="btn btn-gold btn-sm" href="mailto:${esc(m.email)}?subject=${subj}">Reply by Email <span class="arr">→</span></a>` : ''}${m.type === 'complaint' ? '' : `<button class="btn btn-ghost btn-sm" type="button" data-ibproj="${esc(m.id)}">Create Project &amp; Tracking ID</button>`}<button class="btn btn-ghost btn-sm" type="button" data-ibdel="${esc(m.id)}">Delete</button></div>`;
     if (!m.read) {
       uapi('/api/admin/inbox/' + encodeURIComponent(id), 'PUT', { read: true });
       const s = PJ.inbox.find(x => x.id === id); if (s) s.read = true;
@@ -898,9 +910,10 @@
   function msRow(m) {
     return `<div class="ms-row"><input class="fi" type="text" placeholder="Milestone, e.g. Design approved" value="${esc(m.t || '')}" maxlength="120"><input class="fi" type="date" value="${esc(m.d || '')}"><label><input type="checkbox"${m.done ? ' checked' : ''}> Done</label><button class="x" type="button" aria-label="Remove milestone">×</button></div>`;
   }
-  async function openProject(id) {
+  async function openProject(id, pre) {
     lastFocus = document.activeElement;
     let p = { client: '', bookedBy: US.me.name, service: '', start: todayISO(), expiry: '', country: '', bookingType: 'Project-wise', payment: 'PENDING', status: 'Booked', progress: 0, assigned: '', stage: '', notes: '', milestones: [] };
+    if (!id && pre) ['client', 'service', 'country'].forEach(k => { if (pre[k]) p[k] = pre[k]; });
     if (id) {
       const r = await uapi('/api/admin/projects/' + encodeURIComponent(id));
       if (r.status === 401) return logout(true);
@@ -910,7 +923,7 @@
     const F = (lbl, html, full) => `<div class="fld${full ? ' full' : ''}"><label>${lbl}</label>${html}</div>`;
     sheetPanel.innerHTML = `<button class="sheet-close" type="button" data-close aria-label="Close"></button>
       <div class="admin-body" style="max-width:980px;margin:0 auto">
-        <div class="label">${id ? 'Update project · ' + esc(p.id) : 'New project'}</div>
+        <div class="label">${id ? 'Update project · ' + esc(p.id) : 'New project' + (pre && pre.ref ? ' · from inquiry ' + esc(pre.ref) : '')}</div>
         <h3 style="font-size:clamp(1.6rem,3vw,2.3rem)">${id ? esc(p.client) : 'Book a client project'}</h3>
         <form class="pj-form" id="pjForm" novalidate>
           ${F('Client / booking name', `<input name="client" value="${esc(p.client)}" maxlength="120" required>`)}
@@ -971,10 +984,10 @@
       renderProjects();
       if (id) { closeOverlays(sheet); toast('Project updated — the client sees it now'); return; }
       const link = location.origin + '/track';
-      const note = `Hello ${saved.client},\nThank you for choosing MJR LION AGENCY. Your project${saved.service ? ' (' + saved.service + ')' : ''} is booked.\n\nTracking ID: ${saved.id}\nTrack your project anytime: ${link}\n\nMJR LION AGENCY — Your Success Our Pride`;
+      const note = `Hello ${(pre && pre.greet) || saved.client},\nThank you for choosing MJR LION AGENCY. Your project${saved.service ? ' (' + saved.service + ')' : ''} is booked.\n\nTracking ID: ${saved.id}\nTrack your project anytime: ${link}\n\nMJR LION AGENCY — Your Success Our Pride`;
       form.remove();
       $('#pjDone').innerHTML = `<div class="pj-done"><div class="label" style="color:var(--ok)">Project created</div><div>Share this tracking ID with <b>${esc(saved.client)}</b>:</div><div class="big">${esc(saved.id)}</div>
-        <div class="pj-actions"><button class="btn btn-gold btn-sm" type="button" id="cpMsg">Copy Message for Client</button><a class="btn btn-ghost btn-sm" href="https://wa.me/?text=${encodeURIComponent(note)}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn btn-ghost btn-sm" type="button" id="cpId">Copy ID</button><button class="btn btn-ghost btn-sm" type="button" data-close>Done</button></div></div>`;
+        <div class="pj-actions"><button class="btn btn-gold btn-sm" type="button" id="cpMsg">Copy Message for Client</button><a class="btn btn-ghost btn-sm" href="https://wa.me/${pre && pre.wa ? pre.wa : ''}?text=${encodeURIComponent(note)}" target="_blank" rel="noopener">${pre && pre.wa ? 'Send to Client on WhatsApp' : 'Send on WhatsApp'}</a>${pre && pre.email ? `<a class="btn btn-ghost btn-sm" href="mailto:${esc(pre.email)}?subject=${encodeURIComponent('Your project tracking ID ' + saved.id + ' — MJR LION AGENCY')}&body=${encodeURIComponent(note)}">Send by Email</a>` : ''}<button class="btn btn-ghost btn-sm" type="button" id="cpId">Copy ID</button><button class="btn btn-ghost btn-sm" type="button" data-close>Done</button></div></div>`;
       const copy = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied'), () => toast('Select the text to copy it'));
       $('#cpMsg').onclick = () => copy(note); $('#cpId').onclick = () => copy(saved.id);
     };

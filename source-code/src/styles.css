@@ -639,7 +639,7 @@ textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
 .ms-row .x{width:38px;height:38px;border-radius:10px;color:#e38a6c;font-size:20px}
 .ms-row .x:hover{background:rgba(227,138,108,.12)}
 .pj-done{padding:22px;border-radius:18px;border:1px solid rgba(127,211,160,.4);background:rgba(127,211,160,.06);display:grid;gap:12px}
-.pj-done .big{font:700 clamp(1.3rem,3vw,1.9rem)/1.1 var(--fl);letter-spacing:.08em;color:var(--gold2);word-break:break-all}
+.pj-done .big{font:700 clamp(1.05rem,5.2vw,1.9rem)/1.1 var(--fl);letter-spacing:.04em;color:var(--gold2);white-space:nowrap;overflow-wrap:normal;user-select:all}
 .pj-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .log{padding:22px 24px;border-radius:24px}
 .ln-note{display:block;color:#cfc9bd;font-size:13.5px;margin-top:3px}
