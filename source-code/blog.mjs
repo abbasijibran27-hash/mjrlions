@@ -13,6 +13,15 @@
 // Output: website/blog.html (index), website/blog/<slug>.html, website/blog/rss.xml — fast static pages, no 3D app.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import vm from 'node:vm';
+
+// the site's real lion logo (from src/visuals.js) for the header of blog and legal pages
+function logo(here) {
+  const ctx = { window: {} };
+  vm.runInNewContext(readFileSync(resolve(here, 'src/visuals.js'), 'utf8'), ctx);
+  const defs = ctx.window.VIS.DEFS.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<\/?defs>/g, '');
+  return ctx.window.VIS.lionMark('lm-b').replace('<defs>', '<defs>' + defs);
+}
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ld = o => JSON.stringify(o).replace(/</g, '\\u003c');
@@ -122,9 +131,10 @@ article blockquote p{margin:0;color:#f1ead9;font-style:italic}
 .card h2{font:600 20px/1.35 Sora,Poppins,sans-serif;margin:0;color:#f4f1ea}.card p{margin:0;color:#a6a199;font-size:15px;line-height:1.6}
 .card .k{font:600 11px/1 Poppins,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#d6b26e}.card .d{font-size:13px;color:#6f6b65}
 .foot{border-top:1px solid rgba(255,255,255,.08);padding:34px 0 46px;color:#6f6b65;font-size:14px}
+.legal{max-width:780px;margin:0 auto 80px}.legal h1{max-width:none}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between}.foot a{color:#a6a199;text-decoration:none}.foot nav{display:flex;flex-wrap:wrap;gap:12px 20px}`;
 
-function page({ site, title, desc, path, og, jsonld, body, fav, robots }) {
+function page({ site, title, desc, path, og, jsonld, body, fav, robots, on = 'blog', type = 'article' }) {
   const url = site + path;
   return `<!DOCTYPE html>
 <html lang="en">
@@ -136,7 +146,7 @@ function page({ site, title, desc, path, og, jsonld, body, fav, robots }) {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="${robots || 'index,follow,max-image-preview:large,max-snippet:-1'}">
-<meta property="og:type" content="article"><meta property="og:site_name" content="MJR Lion Agency"><meta property="og:locale" content="en_GB">
+<meta property="og:type" content="${type}"><meta property="og:site_name" content="MJR Lion Agency"><meta property="og:locale" content="en_GB">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
 <meta property="og:image" content="${site}/og/${og}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${site}/og/${og}.jpg">
@@ -149,13 +159,13 @@ ${FONTS}
 <body>
 <header class="bar"><div class="wrap">
   <a class="logo" href="/">${fav}<span>MJR LION<small>AGENCY</small></span></a>
-  <nav class="nav" aria-label="Main"><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/blog" class="on">Insights</a><a href="/team">Team</a><a href="/contact">Contact</a></nav>
+  <nav class="nav" aria-label="Main"><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/blog"${on === 'blog' ? ' class="on"' : ''}>Insights</a><a href="/team">Team</a><a href="/contact">Contact</a></nav>
   <a class="cta" href="/project">Start a Project →</a>
 </div></header>
 ${body}
 <footer class="foot"><div class="wrap">
   <span>© ${new Date().getFullYear()} MJR Lion Agency · Your Success Our Pride</span>
-  <nav aria-label="Footer"><a href="/">Home</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/blog">Insights</a><a href="/project">Start a Project</a><a href="/complaint">Complaints</a></nav>
+  <nav aria-label="Footer"><a href="/">Home</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/blog">Insights</a><a href="/project">Start a Project</a><a href="/complaint">Complaints</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 </div></footer>
 </body>
 </html>
@@ -176,7 +186,7 @@ export function buildBlog({ here, out, W }) {
   const dir = resolve(here, 'blog');
   if (!existsSync(dir)) return [];
   const site = W.SEO.site, SVC = Object.fromEntries(W.SERVICES.map(s => [s.id, s]));
-  const fav = readFileSync(resolve(here, 'public/favicon.svg'), 'utf8').replace('<svg ', '<svg aria-hidden="true" ');
+  const fav = logo(here);
   const org = { '@type': 'Organization', '@id': site + '/#org', name: 'MJR Lion Agency', url: site + '/', logo: site + '/icons/icon-512.png' };
   const posts = readdirSync(dir).filter(f => /^[a-z0-9-]+\.md$/.test(f)).map(f => {
     const { fm, body } = front(readFileSync(resolve(dir, f), 'utf8'), f);
@@ -192,7 +202,8 @@ export function buildBlog({ here, out, W }) {
 
   for (const p of posts) {
     const s = p.fm.service ? SVC[p.fm.service] : null, og = s ? s.id : 'mjr-lion-agency';
-    const url = site + p.path, title = p.fm.title.length > 55 ? p.fm.title : p.fm.title + ' | MJR Lion Agency';
+    const base = p.fm.seo_title || p.fm.title;                       // seo_title = shorter <title> for Google (≤60 chars); title stays the H1
+    const url = site + p.path, title = base.length > 42 ? base : base + ' | MJR Lion Agency';
     const related = posts.filter(x => x !== p).slice(0, 3);
     const g = [org,
       { '@type': 'BlogPosting', '@id': url + '#post', headline: p.fm.title, description: p.fm.description, datePublished: p.fm.date, dateModified: p.fm.updated || p.fm.date,
@@ -249,6 +260,30 @@ ${posts.slice(0, 30).map(p => `<item><title>${esc(p.fm.title)}</title><link>${si
 </channel></rss>
 `);
   return [{ path: '/blog', lastmod: posts[0] ? posts[0].fm.date : null }].concat(posts.map(p => ({ path: p.path, lastmod: p.fm.updated || p.fm.date })));
+}
+
+// Privacy Policy and Terms of Use (source-code/legal/*.md) → website/privacy.html, website/terms.html
+export function buildLegal({ here, out, W }) {
+  const dir = resolve(here, 'legal');
+  if (!existsSync(dir)) return [];
+  const site = W.SEO.site;
+  const fav = logo(here);
+  return readdirSync(dir).filter(f => /^[a-z-]+\.md$/.test(f)).map(f => {
+    const { fm, body } = front(readFileSync(resolve(dir, f), 'utf8'), f);
+    const slug = f.replace(/\.md$/, ''), r = md(body), path = '/' + slug;
+    const jsonld = { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'WebPage', '@id': site + path + '#page', url: site + path, name: fm.title, description: fm.description, dateModified: fm.date, publisher: { '@type': 'Organization', '@id': site + '/#org', name: 'MJR Lion Agency', url: site + '/' } },
+      { '@type': 'BreadcrumbList', itemListElement: [['Home', site + '/'], [fm.title, site + path]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) }] };
+    const html = `<main class="wrap"><div class="legal">
+  <div class="crumbs"><a href="/">Home</a> / ${esc(fm.title)}</div>
+  <div class="hero"><div class="kicker">MJR Lion Agency</div><h1>${esc(fm.title)}</h1></div>
+  <article>
+${r.html}
+  </article>
+</div></main>`;
+    writeFileSync(resolve(out, 'website', slug + '.html'), page({ site, title: fm.title + ' | MJR Lion Agency', desc: fm.description, path, og: 'mjr-lion-agency', jsonld, body: html, fav, on: '', type: 'website' }));
+    return { path, lastmod: fm.date };
+  });
 }
 
 function inlineText(t) { return esc(t.replace(/\*\*|\*|`/g, '').replace(/^\d+\.\s+/, '')); }

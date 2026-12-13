@@ -141,7 +141,7 @@
 
   // 3D service orbit
   const orbit = $('#orbit'), oWrap = $('#orbitWrap');
-  orbit.innerHTML = SERVICES.map((s, i) => `<button class="o-panel" type="button" data-svc="${s.id}" style="--i:${i}" aria-label="Explore ${esc(s.name)}"><div><div class="ico">${VIS.icon(s.icon)}</div></div><div><div class="n">SERVICE ${s.no}</div><h3>${esc(s.name)}</h3></div><p>${esc(s.desc.split('. ')[0])}.</p></button>`).join('');
+  orbit.innerHTML = SERVICES.map((s, i) => `<button class="o-panel" type="button" data-svc="${s.id}" style="--i:${i}" aria-label="Explore ${esc(s.name)}"><div><div class="ico">${VIS.icon(s.icon)}</div></div><div><div class="n">SERVICE ${s.no}</div><h3>${esc(s.name)}</h3></div><p>${esc(s.desc.split('. ')[0].replace(/\.+$/, ''))}.</p></button>`).join('');
   const oPanels = $$('.o-panel', orbit);
   const O = { a: 0, v: 0, drag: false, lx: 0, moved: 0, vis: false, last: 0 };
   function layoutOrbit() {
@@ -301,6 +301,7 @@
       <div class="fld full"><label for="${px}-msg">Project details / your question</label><textarea id="${px}-msg" name="message" maxlength="4000" required placeholder="Your goals, timeline and budget range…"></textarea><span class="err"></span></div>
       ${hp(px)}
       <div class="actions"><button class="btn btn-gold" type="submit">Send Project Brief <span class="arr">→</span></button><span class="muted f-note">We reply within 24 hours.</span></div>
+      <p class="f-legal full">By sending this form you agree to our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
       <div class="f-alert" role="alert" hidden></div>`,
     complaint: px => `
       <div class="fld"><label for="${px}-name">Full name</label><input id="${px}-name" name="name" autocomplete="name" maxlength="100" required><span class="err"></span></div>
@@ -310,6 +311,7 @@
       <div class="fld full"><label for="${px}-msg">What is the problem?</label><textarea id="${px}-msg" name="message" maxlength="4000" required placeholder="Tell us what went wrong and when. We take every complaint seriously."></textarea><span class="err"></span></div>
       ${hp(px)}
       <div class="actions"><button class="btn btn-gold" type="submit">Submit Complaint <span class="arr">→</span></button><span class="muted f-note">We contact you on WhatsApp within 24 hours.</span></div>
+      <p class="f-legal full">By sending this form you agree to our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
       <div class="f-alert" role="alert" hidden></div>`
   };
   const RULES = {
@@ -494,7 +496,7 @@
     try { [rec] = await Promise.all([api('projects', code), new Promise(r => setTimeout(r, reduced ? 0 : 600))]); }
     catch (err) { f.classList.remove('scanning'); msg.className = 'v-msg err'; msg.textContent = API_ERR[err.message] || API_ERR.offline; return; }
     f.classList.remove('scanning');
-    if (!rec) { $('#dash').classList.remove('show'); return fail(tState, input, msg, 'We couldn’t find a project with that ID. Check your booking confirmation or call our helpline.'); }
+    if (!rec) { $('#dash').classList.remove('show'); return fail(tState, input, msg, 'We couldn’t find a project with that ID. Please check it, or contact our helpline and we’ll help.'); }
     tState.fails = 0; msg.className = 'v-msg ok'; msg.textContent = 'Project found.';
     renderDash(rec);
   });
@@ -1083,7 +1085,11 @@
     setTimeout(() => intro.remove(), 650);
   }
   $('#skipIntro').addEventListener('click', endIntro);
-  if (reduced) { endIntro(); }
+  // the welcome intro plays once per visit, on the home page; visitors arriving on any other page (Google, ads, shared links) go straight in
+  let seenIntro = false;
+  try { seenIntro = sessionStorage.getItem('mjr-intro') === '1'; sessionStorage.setItem('mjr-intro', '1'); } catch (e) { }
+  const homeLanding = parsePath(location.pathname).page === 'home' && !parsePath(location.pathname).unknown && !PAGES[location.hash.slice(1)];
+  if (reduced || seenIntro || !homeLanding) { endIntro(); }
   else {
     if (gl3d) gl3d.go('galaxy', { x: 0, y: 0, s: isMobile() ? .55 : .95, o: .85, tilt: 0, spin: .35 }, { duration: 1.4, scatter: .4 });
     requestAnimationFrame(() => setTimeout(() => $('#intro').classList.add('play'), 60));

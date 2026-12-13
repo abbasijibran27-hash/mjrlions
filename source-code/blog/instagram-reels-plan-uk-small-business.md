@@ -1,5 +1,6 @@
 ---
 title: Instagram Reels for UK Small Businesses: A Simple Weekly Content Plan
+seo_title: Instagram Reels Plan for UK Small Businesses
 description: A realistic weekly Instagram Reels plan for UK small businesses: five video ideas, how to film on your phone, posting tips and how to turn views into enquiries.
 date: 2026-12-13
 region: UK

@@ -7,7 +7,8 @@ The build works without `private/` (the encrypted team/project vault in `worker/
 ## Front matter (required)
 ```
 ---
-title: …            (55–70 chars is ideal; this becomes the H1 and, with " | MJR Lion Agency", the page title)
+title: …            (the H1 on the page; can be long)
+seo_title: …        (optional, max 60 chars: the title Google shows; use it when the title is longer than 60)
 description: …      (under 160 chars; shown on Google)
 date: YYYY-MM-DD    (publish date; future dates stay hidden until that day)
 region: UK | US

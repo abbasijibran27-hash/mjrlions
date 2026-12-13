@@ -1,5 +1,6 @@
 ---
 title: What Does Social Media Management Include? A Guide for UK Small Businesses
+seo_title: What Does Social Media Management Include? (UK Guide)
 description: Strategy, content, posting, community management and reporting: what a social media manager should do for your UK business, and what to expect each month.
 date: 2026-12-13
 region: UK

@@ -1,5 +1,6 @@
 ---
 title: How to Choose a Digital Marketing Agency in the UK: 12 Questions to Ask Before You Sign
+seo_title: How to Choose a Digital Marketing Agency in the UK
 description: Hiring a marketing agency in the UK? Use these 12 questions to check strategy, reporting, contracts and who really does the work before you sign.
 date: 2026-12-13
 region: UK

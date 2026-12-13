@@ -101,3 +101,9 @@
 
 /blog/*
   Cache-Control: no-cache
+
+/privacy
+  Cache-Control: no-cache
+
+/terms
+  Cache-Control: no-cache

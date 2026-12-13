@@ -1,5 +1,6 @@
 ---
 title: UGC Ads Explained: How Small E-commerce Brands Use Creator Videos to Sell More
+seo_title: UGC Ads Explained for Small E-commerce Brands
 description: What UGC ads are, why shoppers trust them, and a step-by-step way for small e-commerce brands to brief creators, test videos and scale what works.
 date: 2026-12-13
 region: US

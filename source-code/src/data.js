@@ -58,12 +58,12 @@ window.SERVICES = [
   },
   {
     id: 'performance-marketing', no: '03', name: 'Performance Marketing', icon: 'perf',
-    desc: 'Meta, Google, TikTok, LinkedIn — orchestrated. We engineer funnels that scale efficiently, not just spend.',
+    desc: 'Meta, Google and TikTok — orchestrated. We engineer funnels that scale efficiently, not just spend.',
     features: ['TikTok Ads', 'Facebook Ads', 'Instagram Ads', 'Google Ads', 'Full-funnel campaign architecture', 'Creative testing frameworks', 'Advanced tracking & attribution', 'Weekly optimization & reporting'],
     benefits: ['Lower CAC, higher LTV', 'Predictable pipeline', 'Clarity on what works and why'],
     process: ['Audit & benchmarking', 'Funnel & creative build', 'Launch & scale', 'Optimize continuously'],
     timeline: 'According to client requirements',
-    tech: ['Meta Ads', 'Google Ads', 'TikTok Ads', 'LinkedIn Ads', 'GA4', 'GTM'],
+    tech: ['Meta Ads', 'Google Ads', 'TikTok Ads', 'GA4', 'GTM'],
     wins: [], // add real client results here later, e.g. [['+120%', 'Traffic in 90 days for Client X']]
     chip: 'Full-funnel',
     art: 'Advertising dashboards / campaign strategy',
@@ -158,7 +158,7 @@ window.SERVICES = [
     wins: [], // add real client results here later, e.g. [['+120%', 'Traffic in 90 days for Client X']]
     chip: 'Brand-trained AI',
     art: 'Professional AI creative workflow',
-    price: null
+    price: 'AI Content Creation is priced on a custom quote — based on content volume and platforms'
   }
 ];
 
@@ -191,9 +191,10 @@ window.PRICING = [
   { name: 'Graphic Design', d: 'Per project · identity, decks, ad creative', p: '$120–$250', svc: 'graphic-design' },
   { name: 'Social Media Management', d: 'Per month · strategy, content, community, reporting', p: '$499–$599', svc: 'social-media-management' },
   { name: 'Lead Generation', d: 'Per month · outbound engines, CRM automation', p: '$100–$180', svc: 'lead-generation' },
-  { name: 'Paid Ads', d: 'TikTok Ads · Facebook Ads · Instagram Ads · Google Ads', p: '$300–$349', unit: '/ month', note: 'Mentioned price is just service charges (per month).', svc: 'performance-marketing' },
+  { name: 'Paid Ads', d: 'TikTok Ads · Facebook Ads · Instagram Ads · Google Ads', p: '$300–$349', unit: '/ month', note: 'Price covers our monthly management fee only — ad spend is paid separately.', svc: 'performance-marketing' },
   { name: 'Web Development', d: 'Per project · bespoke, fast, conversion-built sites', p: '$499–$699', svc: 'web-development' },
-  { name: 'Content Creation / Writing', d: 'Per month · SEO-native copy, scripts, newsletters', p: '$499–$599', svc: 'content-writing' }
+  { name: 'Content Creation / Writing', d: 'Per month · SEO-native copy, scripts, newsletters', p: '$499–$599', svc: 'content-writing' },
+  { name: 'AI Content Creation', d: 'Per content sprint · posts, scripts, hooks, blog copy', p: 'Custom quote', svc: 'ai-content-creation' }
 ];
 
 window.CONTACT = {

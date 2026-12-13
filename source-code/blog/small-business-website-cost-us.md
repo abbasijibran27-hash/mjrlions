@@ -1,5 +1,6 @@
 ---
 title: How Much Does a Small Business Website Cost in the US? What You Actually Pay For
+seo_title: How Much Does a Small Business Website Cost in the US?
 description: A clear breakdown of small business website costs in the US: design, build, domain, hosting, content and upkeep, plus how to avoid paying for things you don't need.
 date: 2026-12-13
 region: US

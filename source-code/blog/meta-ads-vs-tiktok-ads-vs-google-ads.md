@@ -1,5 +1,6 @@
 ---
 title: Meta Ads vs TikTok Ads vs Google Ads: Which Is Right for Your Small Business?
+seo_title: Meta Ads vs TikTok Ads vs Google Ads for Small Business
 description: A plain-English comparison of Meta, TikTok and Google Ads for US small businesses: how each works, who it suits, and how to start without wasting budget.
 date: 2026-12-13
 region: US

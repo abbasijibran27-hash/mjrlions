@@ -39,7 +39,7 @@
     if (!i || window.__mjrReady) return;
     i.remove(); document.body.classList.remove('intro-on');
     var h = document.getElementById('hdr'); if (h) h.classList.remove('pre');
-    var p = document.getElementById('page-' + (location.hash.slice(1) || 'home')) || document.getElementById('page-home');
+    var p = document.getElementById('page-' + (location.pathname.split('/')[1] || 'home')) || document.getElementById('page-home');
     if (p) p.classList.add('active');
     document.querySelectorAll('[data-r],.split').forEach(function (e) { e.classList.add('in'); });
   }
@@ -233,7 +233,7 @@
   <section class="sec" style="padding-top:0">
     <div class="wrap">
       <form class="trk-form glass" id="trkForm" autocomplete="off" data-r>
-        <div class="v-top"><div class="v-lock" id="tLockIco"></div><div><div class="label">Project Number / Tracking ID</div><div class="muted" style="font-size:14px">Your ID is in your booking confirmation.</div></div></div>
+        <div class="v-top"><div class="v-lock" id="tLockIco"></div><div><div class="label">Project Number / Tracking ID</div><div class="muted" style="font-size:14px">Our team shares your tracking ID once your project starts.</div></div></div>
         <label for="tCode" class="sr">Project Number / Tracking ID</label>
         <div class="v-field"><input id="tCode" placeholder="e.g. MJR-PRJ-7K4P-Q9XD" maxlength="24" spellcheck="false" autocapitalize="characters"><button class="btn btn-gold" type="submit" data-mag>Track Project</button></div>
         <div class="v-msg" id="tMsg" role="status" aria-live="polite"></div>
@@ -375,7 +375,7 @@
     <div class="cta-band" data-r style="margin-bottom:clamp(60px,8vw,100px)">
       <div class="label">Ready when you are</div>
       <h2 class="h-lg">Your brand deserves to be <span class="gold">remembered.</span></h2>
-      <a href="/services" class="btn btn-gold" data-mag>Start Your Project <span class="arr">→</span></a>
+      <a href="/pricing" class="btn btn-gold" data-mag>Start Your Project <span class="arr">→</span></a>
     </div>
     <div class="ftr-top">
       <div class="ftr-brand"><span id="ftrMark"></span><h3>MJR LION AGENCY</h3><p>Your Success Our Pride</p><div class="soc" id="ftrSoc"></div></div>
@@ -386,7 +386,7 @@
       <div><h4>Reach us</h4><div class="cl" id="ftrContact"></div></div>
     </div>
     <div class="ftr-word" aria-hidden="true">MJR LION</div>
-    <div class="ftr-bot"><span>© <span id="yr">2026</span> MJR LION AGENCY. All rights reserved.</span><span>Premium Social Media Marketing &amp; Digital Growth Agency</span></div>
+    <div class="ftr-bot"><span>© <span id="yr">2026</span> MJR LION AGENCY. All rights reserved. · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a></span><span>Premium Social Media Marketing &amp; Digital Growth Agency</span></div>
   </div>
 </footer>
 
