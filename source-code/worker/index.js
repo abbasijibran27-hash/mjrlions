@@ -366,6 +366,12 @@ async function projects(request, env, me, id) {
 /* ---------------------------------------------------------------- contact form → inbox (+ email delivery) */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Web3Forms access keys (public by design: a key can only send email TO its own inbox).
+// A key saved in Admin Panel → "Website form emails" takes priority over these defaults.
+const W3F_DEFAULT = {
+  services: 'e2e6c7ef-178f-4f52-9b04-d508cb976faf',   // info.inquirymjrservice@gmail.com — project, booking & inquiry forms
+  complaints: '',                                      // info.mjrcomplaint@gmail.com — add its key here when created
+};
 async function settings(env) { return (await env.UPDATES.get('settings', 'json')) || {}; }
 async function inboxIndex(env) { return (await env.UPDATES.get('inbox', 'json')) || []; }
 const msgSummary = m => ({ id: m.id, ref: m.ref, type: m.type, name: m.name, email: m.email, phone: m.phone, service: m.service, preview: m.message.slice(0, 160), at: m.at, read: !!m.read });
@@ -462,7 +468,7 @@ export default {
       if (p === '/api/contact' && M === 'POST') return await contact(request, env);
       if (p === '/api/form-config' && M === 'GET') {
         const st = kvOK(env) ? await settings(env) : {};
-        return json({ ok: true, services: st.w3f_services || env.W3F_SERVICES || '', complaints: st.w3f_complaints || env.W3F_COMPLAINTS || '' }, 200, { 'cache-control': 'no-store' });
+        return json({ ok: true, services: st.w3f_services || env.W3F_SERVICES || W3F_DEFAULT.services, complaints: st.w3f_complaints || env.W3F_COMPLAINTS || W3F_DEFAULT.complaints }, 200, { 'cache-control': 'no-store' });
       }
 
       // everything below needs a valid owner/admin session
