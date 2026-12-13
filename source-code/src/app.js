@@ -372,7 +372,7 @@
         <div class="f-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
         <h3>${c ? `Thank you, ${fn}. Your complaint has been received.` : `Thank you, ${fn}! Your project brief has been received.`}</h3>
         <p>${c ? `We’re sorry for the trouble. Our complaints team will review it and contact you on WhatsApp at <b>${esc(d.phone)}</b> within 24 hours.` : `Our team will review your request and get back to you at <b>${esc(d.email)}</b> within 24 hours.`}</p>
-        <div class="f-ref">${c ? 'Complaint reference' : 'Reference'}: <b>${esc(ref)}</b></div>
+        <div class="f-ref">${c ? 'Complaint reference' : 'Request number'}: <b>${esc(ref)}</b></div>${c ? '' : '<p class="muted" style="font-size:13px;line-height:1.6;margin:0">This is not a tracking ID. Once your project starts, our team sends your tracking ID (MJR-PRJ-…) so you can follow progress on Track Project.</p>'}
         <button class="btn btn-ghost btn-sm" type="button" data-again>${c ? 'Submit another complaint' : 'Send another message'}</button></div>`;
       $('[data-again]', form).onclick = () => { bindForm(form, type, px); const f = form.elements.name; f && f.focus(); };
       form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
@@ -483,6 +483,7 @@
     e.preventDefault();
     const input = $('#tCode'), msg = $('#tMsg'), f = $('#trkForm');
     if (!guard(tState, msg)) return;
+    if (/^MJR-?[QC]-?[A-Z0-9]{6}$/i.test(input.value.trim().replace(/\s+/g, ''))) { msg.className = 'v-msg err'; msg.textContent = 'That is your request number, not a tracking ID. Our team sends your tracking ID (MJR-PRJ-…) on WhatsApp or email once your project starts.'; return; }
     const code = projId(input.value);
     if (!code) return fail(tState, input, msg, 'Tracking IDs look like MJR-PRJ-7K4P-Q9XD. Please check and try again.');
     msg.className = 'v-msg'; msg.textContent = 'Authenticating & loading your project…'; f.classList.add('vault', 'scanning');
@@ -705,7 +706,7 @@
     }
     const owner = US.me.role === 'owner';
     adminPanel.innerHTML = `${close}<div class="admin-body"><div class="label">${owner ? 'Owner' : 'Admin'} panel</div><h3>${esc(US.me.name)}</h3>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold btn-sm" href="/updates" data-close>Write a Post</a><a class="btn btn-ghost btn-sm" href="/portal" data-close>Project Portal</a>${owner ? '<a class="btn btn-ghost btn-sm" href="/portal" data-close data-inbox="inquiry">Inbox</a><a class="btn btn-ghost btn-sm" href="/portal" data-close data-inbox="complaint">Complaints</a>' : ''}<button class="btn btn-ghost btn-sm" type="button" id="lgOut">Log Out</button></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold btn-sm" href="/updates" data-close>Write a Post</a><a class="btn btn-ghost btn-sm" href="/portal" data-close>Project Portal</a><a class="btn btn-ghost btn-sm" href="/portal" data-close data-ptab="tracking">Tracking</a>${owner ? '<a class="btn btn-ghost btn-sm" href="/portal" data-close data-inbox="inquiry">Inbox</a><a class="btn btn-ghost btn-sm" href="/portal" data-close data-inbox="complaint">Complaints</a>' : ''}<button class="btn btn-ghost btn-sm" type="button" id="lgOut">Log Out</button></div>
       <hr><div class="label">Your login</div>
       <p class="mk-help" style="margin:6px 0 4px">Username: <b style="color:var(--gold2)">${esc(US.me.u || '')}</b></p>
       ${owner ? `<div class="label" style="margin-top:14px">Change username</div>
@@ -771,7 +772,7 @@
   const PJ = { list: [], q: '', tab: 'projects', inbox: [], ibf: 'all' };
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href="/portal"]'); if (!a) return;
-    PJ.tab = a.dataset.inbox === 'complaint' ? 'complaints' : a.hasAttribute('data-inbox') ? 'inbox' : 'projects';
+    PJ.tab = a.dataset.ptab || (a.dataset.inbox === 'complaint' ? 'complaints' : a.hasAttribute('data-inbox') ? 'inbox' : 'projects');
     if (current === 'portal') setTimeout(renderPortal, 0);
   }, true);
   const STAGE_LIST = ['Booked', 'In Progress', 'Review', 'Revision', 'Finalization', 'Completed'];
@@ -787,6 +788,7 @@
       return;
     }
     if (PJ.tab !== 'projects' && US.me.role !== 'owner') PJ.tab = 'projects';           // customer messages are owner-only
+    if (PJ.tab === 'tracking') return renderTracking();
     if (PJ.tab === 'inbox') return renderInbox('inquiry');
     if (PJ.tab === 'complaints') return renderInbox('complaint');
     portalEl.innerHTML = `${tabsHTML()}
@@ -811,7 +813,7 @@
   function tabsHTML() {
     const own = US.me && US.me.role === 'owner';
     const tab = (k, l, n) => `<button type="button" role="tab" aria-selected="${PJ.tab === k}" data-tab="${k}">${l}${n ? `<span class="cnt">${n}</span>` : ''}</button>`;
-    return `<div class="pj-tabs" role="tablist">${tab('projects', 'Projects', 0)}${own ? tab('inbox', 'Inbox', unreadN('inquiry')) + tab('complaints', 'Complaints', unreadN('complaint')) : ''}</div>`;
+    return `<div class="pj-tabs" role="tablist">${tab('projects', 'Projects', 0)}${tab('tracking', 'Tracking', 0)}${own ? tab('inbox', 'Inbox', unreadN('inquiry')) + tab('complaints', 'Complaints', unreadN('complaint')) : ''}</div>`;
   }
   async function refreshUnread() {
     if (!US.me || US.me.role !== 'owner') return;
@@ -846,6 +848,62 @@
         <div class="ib-body"></div></div>`).join('')
       : `<div class="feed-empty glass"><b>${L.length ? 'Nothing matches.' : (PJ.kind === 'complaint' ? 'No complaints.' : 'No inquiries yet.')}</b>${L.length ? '' : K.empty}</div>`;
   }
+  /* ---------- Tracking: every live project in one list — change status, progress and the client update in place */
+  async function renderTracking() {
+    PJ.tkf = PJ.tkf || 'live';
+    portalEl.innerHTML = `${tabsHTML()}<div class="pj-bar glass"><div><div class="label">Tracking updates</div><b>Live projects</b></div>
+      <label class="sr" for="tkQ">Search</label><input class="fi" id="tkQ" placeholder="Search by client, tracking ID or service…" value="${esc(PJ.q)}"></div>
+      <p class="tk-help">Change the status, progress or what the team is doing now, add a short message if you like, and press <b>Save Update</b>. The client sees it on Track Project straight away.</p>
+      <div class="ib-filter" id="tkF"></div><div class="tk-list" id="tkList"><div class="sk"></div><div class="sk"></div></div>`;
+    $('#tkQ').oninput = e => { PJ.q = e.target.value; drawTracking(); };
+    const r = await uapi('/api/admin/projects');
+    if (r.status === 401) return logout(true);
+    if (!r.data.ok) { $('#tkList').innerHTML = `<div class="feed-empty glass"><b>Projects couldn’t load.</b>${esc(errText(r))}</div>`; return; }
+    PJ.list = r.data.projects || [];
+    drawTracking(); refreshUnread();
+  }
+  function drawTracking() {
+    const el = $('#tkList'); if (!el) return;
+    const q = PJ.q.trim().toLowerCase(), f = PJ.tkf, live = p => p.status !== 'Completed';
+    const n = { live: PJ.list.filter(live).length, done: PJ.list.filter(p => !live(p)).length, all: PJ.list.length };
+    $('#tkF').innerHTML = [['live', 'Live'], ['done', 'Completed'], ['all', 'All']].map(([k, l]) => `<button type="button" aria-pressed="${f === k}" data-tkf="${k}">${l} (${n[k]})</button>`).join('');
+    const rows = PJ.list.filter(p => (f === 'all' || (f === 'live' ? live(p) : !live(p))) && (!q || [p.id, p.client, p.service, p.status].join(' ').toLowerCase().includes(q)));
+    el.innerHTML = rows.length ? rows.map(p => `<div class="tk" data-tk="${esc(p.id)}">
+        <div class="tk-top"><div><div class="pj-id">${esc(p.id)}</div><b>${esc(p.client)}</b><small>${esc(p.service || '—')}${p.assigned ? ' · ' + esc(p.assigned) : ''}</small></div>
+          <span class="badge ${p.payment === 'PAID' ? 'paid' : 'pending'}"><i></i>${p.payment === 'PAID' ? 'Paid' : 'Payment pending'}</span></div>
+        <div class="tk-prog"><div class="bar sm"><i style="width:${+p.progress}%"></i></div><small>${+p.progress}% · ${esc(p.status)} · updated ${fmt(p.lastUpdate)}</small></div>
+        <div class="tk-ed">
+          <label>Status<select class="fi" name="status">${opt(STAGE_LIST, p.status)}</select></label>
+          <label>Progress: <span class="tk-pct">${+p.progress}%</span><input type="range" name="progress" min="0" max="100" step="5" value="${+p.progress}"></label>
+          <label class="full">What the team is doing now<input class="fi" name="stage" maxlength="120" value="${esc(p.stage || '')}" data-orig="${esc(p.stage || '')}" placeholder="e.g. Designing the homepage"></label>
+          <label class="full">Message for the client (optional)<input class="fi" name="note" maxlength="300" placeholder="e.g. First designs are ready for your review."></label>
+          <div class="full tk-act"><button class="btn btn-gold btn-sm" type="button" data-tksave>Save Update <span class="arr">→</span></button><button class="btn btn-ghost btn-sm" type="button" data-pj="${esc(p.id)}">Full Details</button><span class="cm-msg"></span></div>
+        </div></div>`).join('')
+      : `<div class="feed-empty glass"><b>${PJ.list.length ? (f === 'live' ? 'No live projects right now.' : 'Nothing matches.') : 'No projects yet.'}</b>${PJ.list.length ? '' : 'Create a project in the Projects tab (or from an Inbox message) — it shows up here for tracking updates.'}</div>`;
+  }
+  portalEl.addEventListener('input', e => {
+    const t = e.target.closest('.tk input[name=progress]'); if (t) $('.tk-pct', t.closest('.tk')).textContent = t.value + '%';
+  });
+  portalEl.addEventListener('change', e => {
+    const t = e.target.closest('.tk select[name=status]'); if (!t) return;
+    const card = t.closest('.tk'), r = $('input[name=progress]', card);
+    if (t.value === 'Completed') { r.value = 100; $('.tk-pct', card).textContent = '100%'; }
+  });
+  portalEl.addEventListener('click', async e => {
+    const fb = e.target.closest('[data-tkf]'); if (fb) { PJ.tkf = fb.dataset.tkf; drawTracking(); return; }
+    const sv = e.target.closest('[data-tksave]'); if (!sv) return;
+    const card = sv.closest('.tk'), id = card.dataset.tk, msg = $('.cm-msg', card), v = n => $(`[name=${n}]`, card).value;
+    const st = $('[name=stage]', card), body = { quick: true, status: v('status'), progress: +v('progress'), logNote: v('note').trim() };
+    if (st.value.trim() !== st.dataset.orig) body.stage = st.value.trim();
+    sv.disabled = true; msg.className = 'cm-msg'; msg.textContent = 'Saving…';
+    const r = await uapi('/api/admin/projects/' + encodeURIComponent(id), 'PUT', body);
+    sv.disabled = false;
+    if (r.status === 401) return logout(true);
+    if (!r.data.ok) { msg.className = 'cm-msg err'; msg.textContent = errText(r); return; }
+    const p = r.data.project, i = PJ.list.findIndex(x => x.id === id);
+    if (i >= 0) PJ.list[i] = { ...PJ.list[i], status: p.status, progress: p.progress, stage: p.stage, lastUpdate: p.lastUpdate };
+    drawTracking(); toast('Updated — the client sees it now');
+  });
   const IBM = {};
   portalEl.addEventListener('click', async e => {
     const fb = e.target.closest('[data-ibf]'); if (fb) { PJ.ibf = fb.dataset.ibf; drawInbox(); return; }
@@ -919,6 +977,7 @@
         <div class="label">${id ? 'Update project · ' + esc(p.id) : 'New project' + (pre && pre.ref ? ' · from inquiry ' + esc(pre.ref) : '')}</div>
         <h3 style="font-size:clamp(1.6rem,3vw,2.3rem)">${id ? esc(p.client) : 'Book a client project'}</h3>
         <form class="pj-form" id="pjForm" novalidate>
+          ${id ? '' : F('Tracking ID — leave empty to create one automatically', `<input name="trackId" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Automatic, or your own: MJR-PRJ-XXXX-XXXX"><small class="muted" style="font-size:12.5px;line-height:1.5">Your own ID needs 8 letters/numbers after MJR-PRJ-, e.g. MJR-PRJ-UK7A-M2QD. Avoid easy numbers like 0001 — anyone could guess them.</small>`, true)}
           ${F('Client / booking name', `<input name="client" value="${esc(p.client)}" maxlength="120" required>`)}
           ${F('Staff member who booked', `<input name="bookedBy" value="${esc(p.bookedBy)}" maxlength="80" list="pjTeam">`)}
           ${F('Service booked', `<select name="service"><option value="">Select a service…</option>${opt(SVC_NAMES, p.service)}</select>`)}
@@ -967,15 +1026,20 @@
       const body = { client: fe.client.value, bookedBy: fe.bookedBy.value, service: fe.service.value, assigned: fe.assigned.value, start: fe.start.value, expiry: fe.expiry.value, country: fe.country.value, bookingType: fe.bookingType.value, payment: fe.payment.value, status: fe.status.value, progress: +fe.progress.value, stage: fe.stage.value, notes: fe.notes.value, logNote: fe.logNote.value,
         milestones: $$('.ms-row', msEdit).map(r => ({ t: r.querySelector('input[type=text]').value, d: r.querySelector('input[type=date]').value, done: r.querySelector('input[type=checkbox]').checked })) };
       if (body.client.trim().length < 2) { msg.className = 'cm-msg err'; msg.textContent = 'Please enter the client / booking name.'; fe.client.focus(); return; }
+      if (!id && fe.trackId && fe.trackId.value.trim()) {
+        const want = projId(fe.trackId.value);
+        if (!want || /^MJR-PRJ-\d{5}$/.test(want)) { msg.className = 'cm-msg err'; msg.textContent = 'Tracking ID must be MJR-PRJ- followed by 8 letters/numbers, e.g. MJR-PRJ-UK7A-M2QD.'; fe.trackId.focus(); return; }
+        body.trackId = want;
+      }
       $('#pjSave').disabled = true; msg.className = 'cm-msg'; msg.textContent = 'Saving…';
       const r = await uapi(id ? '/api/admin/projects/' + encodeURIComponent(id) : '/api/admin/projects', id ? 'PUT' : 'POST', body);
       $('#pjSave').disabled = false;
       if (r.status === 401) return logout(true);
-      if (!r.data.ok) { msg.className = 'cm-msg err'; msg.textContent = r.data.error === 'client' ? 'Please enter the client / booking name.' : errText(r); return; }
+      if (!r.data.ok) { msg.className = 'cm-msg err'; msg.textContent = ({ client: 'Please enter the client / booking name.', id_format: 'Tracking ID must be MJR-PRJ- followed by 8 letters/numbers.', id_taken: 'This tracking ID is already used by another project. Choose a different one.' })[r.data.error] || errText(r); return; }
       const saved = r.data.project;
       PJ.list = [{ id: saved.id, client: saved.client, service: saved.service, status: saved.status, progress: saved.progress, payment: saved.payment, country: saved.country, expiry: saved.expiry, lastUpdate: saved.lastUpdate }].concat(PJ.list.filter(x => x.id !== saved.id));
-      renderProjects();
-      if (id) { closeOverlays(sheet); toast('Project updated — the client sees it now'); return; }
+      if (PJ.tab === 'projects') renderProjects();
+      if (id) { closeOverlays(sheet); toast('Project updated — the client sees it now'); if (PJ.tab === 'tracking') { const i = PJ.list.findIndex(x => x.id === saved.id); if (i >= 0) PJ.list[i] = { ...PJ.list[i], stage: saved.stage, assigned: saved.assigned }; drawTracking(); } return; }
       const link = location.origin + '/track';
       const note = `Hello ${(pre && pre.greet) || saved.client},\nThank you for choosing MJR LION AGENCY. Your project${saved.service ? ' (' + saved.service + ')' : ''} is booked.\n\nTracking ID: ${saved.id}\nTrack your project anytime: ${link}\n\nMJR LION AGENCY — Your Success Our Pride`;
       form.remove();

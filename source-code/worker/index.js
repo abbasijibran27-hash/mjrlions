@@ -332,7 +332,7 @@ function publicProject(p) {
   const { updatedBy, createdAt, updatedAt, createdBy, ...pub } = p;
   return pub;
 }
-const projSummary = p => ({ id: p.id, client: p.client, service: p.service, status: p.status, progress: p.progress, payment: p.payment, country: p.country, expiry: p.expiry, lastUpdate: p.lastUpdate, at: p.updatedAt });
+const projSummary = p => ({ id: p.id, client: p.client, service: p.service, status: p.status, progress: p.progress, payment: p.payment, country: p.country, expiry: p.expiry, lastUpdate: p.lastUpdate, at: p.updatedAt, stage: p.stage || '', assigned: p.assigned || '' });
 async function projIndex(env) { return (await env.UPDATES.get('projects', 'json')) || []; }
 async function saveProject(env, p) {
   await env.UPDATES.put('project:' + p.id, JSON.stringify(p));
@@ -355,12 +355,32 @@ async function projects(request, env, me, id) {
   }
   if (M !== 'POST' && M !== 'PUT') return json({ ok: false, error: 'method' }, 405);
   let b; try { b = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
+  const now = Date.now(), note = str(b.logNote, 300);
+  if (M === 'PUT' && id && b.quick) {                                     // Tracking tab: change only status / progress / stage (+ client update message)
+    const old = await env.UPDATES.get('project:' + id, 'json');
+    if (!old) return json({ ok: false, error: 'not_found' }, 404);
+    const p = { ...old, lastUpdate: today(), updatedAt: now, updatedBy: me.n };
+    if (STATUSES.includes(b.status)) p.status = b.status;
+    if (b.progress != null && b.progress !== '') p.progress = Math.max(0, Math.min(100, Math.round(Number(b.progress) || 0)));
+    if (p.status === 'Completed') p.progress = 100;
+    if (typeof b.stage === 'string') p.stage = str(b.stage, 120);
+    if (old.status !== p.status || old.progress !== p.progress || old.stage !== p.stage || note)
+      p.log = [{ at: now, status: p.status, progress: p.progress, stage: p.stage, note }].concat(old.log || []).slice(0, 40);
+    await saveProject(env, p);
+    return json({ ok: true, project: p });
+  }
   const c = cleanProject(b);
   if (c.client.length < 2) return json({ ok: false, error: 'client' }, 400);
-  const now = Date.now(), note = str(b.logNote, 300);
   if (M === 'POST' && !id) {
-    let nid = newProjectId();
-    while (await env.UPDATES.get('project:' + nid)) nid = newProjectId();
+    let nid;
+    if (str(b.trackId, 40)) {                                              // the owner typed their own tracking ID
+      nid = projId(b.trackId);
+      if (!nid || /^MJR-PRJ-\d{5}$/.test(nid)) return json({ ok: false, error: 'id_format' }, 400);
+      if (await env.UPDATES.get('project:' + nid)) return json({ ok: false, error: 'id_taken' }, 409);
+    } else {
+      nid = newProjectId();
+      while (await env.UPDATES.get('project:' + nid)) nid = newProjectId();
+    }
     const p = { id: nid, ...c, lastUpdate: today(), createdAt: now, updatedAt: now, createdBy: me.n, updatedBy: me.n,
       log: [{ at: now, status: c.status, progress: c.progress, stage: c.stage, note: note || 'Project booked' }] };
     await saveProject(env, p);
