@@ -92,3 +92,9 @@
 
 /portal
   Cache-Control: no-cache
+
+/blog
+  Cache-Control: no-cache
+
+/blog/*
+  Cache-Control: no-cache

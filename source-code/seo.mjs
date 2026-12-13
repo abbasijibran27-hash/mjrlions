@@ -109,10 +109,10 @@ export function notFoundHead() {
   ].join('\n');
 }
 
-export function sitemap(W, list, today) {
-  const site = W.SEO.site;
+export function sitemap(W, list, today, extra = []) {
+  const site = W.SEO.site, updated = W.SEO.updated || today;
   const pri = r => r.path === '/' ? '1.0' : r.svc ? '0.8' : ['services', 'pricing', 'project'].includes(r.name) ? '0.9' : '0.6';
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    list.filter(r => !r.noindex).map(r => `  <url><loc>${site}${r.path === '/' ? '/' : r.path}</loc><lastmod>${today}</lastmod><priority>${pri(r)}</priority></url>`).join('\n') +
-    '\n</urlset>\n';
+  const rows = list.filter(r => !r.noindex).map(r => `  <url><loc>${site}${r.path === '/' ? '/' : r.path}</loc><lastmod>${updated}</lastmod><priority>${pri(r)}</priority></url>`)
+    .concat(extra.map(e => `  <url><loc>${site}${e.path}</loc><lastmod>${e.lastmod || updated}</lastmod><priority>${e.path === '/blog' ? '0.7' : '0.6'}</priority></url>`));
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows.join('\n') + '\n</urlset>\n';
 }

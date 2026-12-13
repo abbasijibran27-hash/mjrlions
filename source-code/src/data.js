@@ -213,6 +213,7 @@ window.CONTACT = {
 // ---------------------------------------------------------------- SEO: one title + description per page (used by the build for each page's <head> and by the app for the tab title)
 window.SEO = {
   site: 'https://mjrlionagency.com',
+  updated: '2026-12-13',            // date of the last real change to the main pages (used as <lastmod> in sitemap.xml)
   pages: {
     home: { title: 'MJR Lion Agency | Digital Marketing Agency for UK & US Brands', desc: 'Social media, paid ads, websites, video editing, AI content and lead generation for startups, e-commerce brands and small businesses in the UK and US.' },
     services: { title: 'Our Services: Social Media, Ads, Web & Video | MJR Lion Agency', desc: 'Ten services under one roof: web development, social media, paid ads, graphic design, video editing, AI videos, UGC, content writing and lead generation.' },
