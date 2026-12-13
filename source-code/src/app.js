@@ -141,7 +141,7 @@
 
   // 3D service orbit
   const orbit = $('#orbit'), oWrap = $('#orbitWrap');
-  orbit.innerHTML = SERVICES.map((s, i) => `<button class="o-panel" type="button" data-svc="${s.id}" style="--i:${i}" aria-label="Explore ${esc(s.name)}"><div><div class="ico">${VIS.icon(s.icon)}</div></div><div><div class="n">SERVICE ${s.no}</div><h3>${esc(s.name)}</h3></div><p>${esc(s.desc.split('. ')[0].replace(/\.+$/, ''))}.</p></button>`).join('');
+  orbit.innerHTML = SERVICES.map((s, i) => `<button class="o-panel" type="button" data-svc="${s.id}" style="--i:${i}" aria-label="${esc(s.name)} — explore or start a project"><div><div class="ico">${VIS.icon(s.icon)}</div></div><div><div class="n">SERVICE ${s.no}</div><h3>${esc(s.name)}</h3></div><p>${esc(s.desc.split('. ')[0].replace(/\.+$/, ''))}.</p></button>`).join('');
   const oPanels = $$('.o-panel', orbit);
   const O = { a: 0, v: 0, drag: false, lx: 0, moved: 0, vis: false, last: 0 };
   function layoutOrbit() {
@@ -163,25 +163,41 @@
   oWrap.addEventListener('pointerdown', e => { O.drag = true; O.lx = e.clientX; O.moved = 0; O.v = 0; });
   addEventListener('pointermove', e => { if (!O.drag) return; const dx = e.clientX - O.lx; O.lx = e.clientX; O.moved += Math.abs(dx); O.a += dx * .28; O.v = dx * .28; });
   addEventListener('pointerup', () => { O.drag = false; });
-  oWrap.addEventListener('click', e => { const p = e.target.closest('.o-panel'); if (p && O.moved < 8) openService(p.dataset.svc); });
+  oWrap.addEventListener('click', e => { const p = e.target.closest('.o-panel'); if (p && O.moved < 8) openPick(p.dataset.svc); });
   layoutOrbit(); drawOrbit(); requestAnimationFrame(orbitLoop);
   addEventListener('resize', layoutOrbit);
 
   /* ------------------------------------------------------------ SERVICES */
   $('#svcGrid').innerHTML = SERVICES.map((s, i) => `
-    <article class="svc-card tilt" data-r style="--d:${(i % 3) * .07}s">
+    <article class="svc-card tilt" data-r data-card="${s.id}" style="--d:${(i % 3) * .07}s">
       <div class="z1">${viz(s)}</div>
       <div class="body">
         <div class="top z2"><span class="outline-num">${s.no}</span><span class="tag">Service ${s.no}</span></div>
         <h3 class="z2">${esc(s.name)}</h3>
         <p class="z1">${esc(half(s.desc))}</p>
-        <div class="foot z2"><a class="btn btn-ghost btn-sm" href="/services/${s.id}" data-explore="${s.id}" data-mag>Explore Now <span class="arr">→</span></a><span class="tag">${esc(s.tech.length)} tools</span></div>
+        <div class="foot two z2"><a class="btn btn-ghost btn-sm" href="/services/${s.id}" data-explore="${s.id}">Explore Now <span class="arr">→</span></a><a class="btn btn-gold btn-sm" href="/project" data-svc="${s.id}">Start Project <span class="arr">→</span></a></div>
       </div>
     </article>`).join('');
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-explore]'); if (!b || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
     e.preventDefault(); openService(b.dataset.explore, { push: true });
   });
+  // tapping anywhere else on a service card opens the two choices: Explore Now / Start Project
+  $('#svcGrid').addEventListener('click', e => {
+    if (e.target.closest('a,button')) return;
+    const c = e.target.closest('[data-card]'); if (c) openPick(c.dataset.card);
+  });
+  function openPick(id) {
+    const s = SVC[id], m = $('#pickModal'); if (!s || !m) return;
+    const pr = PRICING.find(x => x.svc === id), price = pr ? pr.p + (pr.d ? ' · ' + pr.d.split(' · ')[0].toLowerCase() : '') : '';
+    $('#pickBody').innerHTML = `<div class="pick-img">${viz(s)}</div>
+      <div class="pick-txt"><div class="label">Service ${s.no}</div><h3 id="pickTitle">${esc(s.name)}</h3><p class="muted">${esc(s.desc.split('. ')[0].replace(/\.+$/, ''))}.</p>${price ? `<div class="pick-price"><b>${esc(price)}</b></div>` : ''}</div>
+      <div class="pick-go"><a class="btn btn-ghost" href="/services/${s.id}" data-explore="${s.id}" data-close>Explore Now <span class="arr">→</span></a><a class="btn btn-gold" href="/project" data-svc="${s.id}" data-close>Start Project <span class="arr">→</span></a></div>`;
+    markLoaded($('#pickBody'));
+    lastFocus = document.activeElement;
+    m.classList.add('open'); document.body.classList.add('locked');
+    setTimeout(() => { const a = $('.pick-go .btn-gold', m); a && a.focus({ preventScroll: true }); }, 60);
+  }
 
   const sheet = $('#sheet'), sheetPanel = $('#sheetPanel');
   let lastFocus = null;
@@ -230,7 +246,7 @@
   }
   function closeOverlays(only, o) {
     const sheetWasOpen = sheet.classList.contains('open') && (!only || only === sheet);
-    [sheet, $('#adminModal'), $('#bookModal')].filter(Boolean).forEach(o => { if (!only || o === only) o.classList.remove('open'); });
+    [sheet, $('#adminModal'), $('#bookModal'), $('#pickModal')].filter(Boolean).forEach(o => { if (!only || o === only) o.classList.remove('open'); });
     if (sheetWasOpen && !(o && o.silent) && /^\/services\/./.test(location.pathname)) {   // service detail closed → URL back to /services
       if (history.state && history.state.sheet) history.back(); else history.replaceState({}, '', '/services');
       if (current) document.title = PAGES[current].title;
