@@ -2754,7 +2754,7 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
   async function deliverEmail(type, d, ref) {
     // email copy straight to the right MJR inbox (services vs complaints) — the visitor never sees where it goes
     const cfg = await getFormCfg(), key = type === 'complaint' ? cfg.complaints : cfg.services;
-    if (!key) return false;
+    if (!key) return { ok: false, status: 0, msg: `No Web3Forms key saved for ${type === 'complaint' ? 'Complaints' : 'Services'} — email not sent` };
     const c = type === 'complaint';
     const subject = c ? `Complaint ${ref} — ${d.service || 'Service'} — ${d.name}` : `New inquiry ${ref} — ${d.service || 'General'} — ${d.name}`;
     const fields = c ? { 'Reference': ref, 'Type': 'Complaint', 'Name': d.name, 'WhatsApp': d.phone, 'Address': d.address, 'Service taken': d.service, 'Problem': d.message }
@@ -2766,8 +2766,8 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
       Object.entries({ access_key: key, subject, from_name: 'MJR LION AGENCY Website', ...(d.email ? { replyto: d.email } : {}), ...fields }).forEach(([k, v]) => fd.append(k, v == null ? '' : String(v)));
       const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { accept: 'application/json' }, body: fd });
       const j = await r.json().catch(() => ({}));
-      return !!j.success;
-    } catch (e) { return false; }
+      return { ok: !!j.success, status: r.status, msg: String(j.message || j.body && j.body.message || (j.success ? 'Sent' : 'No reply from Web3Forms')).slice(0, 240) };
+    } catch (e) { return { ok: false, status: 0, msg: 'Browser could not reach Web3Forms: ' + String(e && e.message || e).slice(0, 160) }; }
   }
   function bindForm(form, type, px) {
     form.innerHTML = FORMS[type](px);
@@ -2795,7 +2795,8 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
       let res = null;
       try { const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }); res = { status: r.status, data: await r.json().catch(() => ({})) }; } catch (err) { res = { status: 0, data: {} }; }
       let ref = res.data && res.data.ok ? res.data.ref : null;
-      const mailed = d.website ? true : await deliverEmail(type, d, ref || 'MJR-WEB');
+      const ml = d.website ? { ok: true } : await deliverEmail(type, d, ref || 'MJR-WEB'), mailed = ml.ok;
+      if (res.data && res.data.id && res.data.mt) fetch('/api/contact/mail', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: res.data.id, mt: res.data.mt, ok: ml.ok, status: ml.status, msg: ml.msg }) }).catch(() => { });
       delete form.dataset.busy; btn.disabled = false; btn.innerHTML = label;
       if (!ref && !mailed) {
         alertEl.hidden = false;
@@ -3308,7 +3309,7 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
     if (!r.data.ok) { body.innerHTML = `<div class="cm-msg err">${esc(errText(r))}</div>`; return; }
     const m = r.data.message; body.dataset.loaded = '1'; IBM[m.id] = m;
     const subj = encodeURIComponent((m.type === 'complaint' ? 'Re: your complaint ' : 'Re: your inquiry ') + m.ref + ' — MJR LION AGENCY');
-    body.innerHTML = `<div class="ib-meta">${[['Reference', m.ref], m.email ? ['Email', `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`, 1] : null, [m.type === 'complaint' ? 'WhatsApp' : 'Phone', m.phone ? `<a href="tel:${esc(m.phone.replace(/[^\d+]/g, ''))}">${esc(m.phone)}</a>` : '—', 1], m.whatsapp ? ['WhatsApp', `<a href="https://wa.me/${esc(m.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(m.whatsapp)}</a>`, 1] : null, m.address ? ['Address', m.address] : null, m.type === 'complaint' ? null : ['Company', m.company || '—'], m.brand ? ['Brand', m.brand] : null, [m.type === 'complaint' ? 'Service taken' : 'Services', m.service || '—'], m.project ? ['Project ID', m.project] : null, ['Received', new Date(m.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })], m.country ? ['Country', m.country] : null]
+    body.innerHTML = `<div class="ib-meta">${[['Reference', m.ref], m.email ? ['Email', `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`, 1] : null, [m.type === 'complaint' ? 'WhatsApp' : 'Phone', m.phone ? `<a href="tel:${esc(m.phone.replace(/[^\d+]/g, ''))}">${esc(m.phone)}</a>` : '—', 1], m.whatsapp ? ['WhatsApp', `<a href="https://wa.me/${esc(m.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(m.whatsapp)}</a>`, 1] : null, m.address ? ['Address', m.address] : null, m.type === 'complaint' ? null : ['Company', m.company || '—'], m.brand ? ['Brand', m.brand] : null, [m.type === 'complaint' ? 'Service taken' : 'Services', m.service || '—'], m.project ? ['Project ID', m.project] : null, ['Gmail copy', m.mail ? (m.mail.ok ? '<b style="color:var(--ok)">✓ Sent to Gmail</b>' : `<b style="color:#e38a6c">✗ Not sent</b> — ${esc(m.mail.msg || 'unknown error')}${m.mail.status ? ' (' + m.mail.status + ')' : ''}`) : '<span style="opacity:.6">No report</span>', 1], ['Received', new Date(m.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })], m.country ? ['Country', m.country] : null]
         .filter(Boolean).map(([k, v, raw]) => `<div><span>${k}</span>${raw ? v : esc(v)}</div>`).join('')}</div>
       <div class="ib-msg">${esc(m.message)}</div>
       <div class="ib-act">${(m.whatsapp || m.phone) ? `<a class="btn ${m.email ? 'btn-ghost' : 'btn-gold'} btn-sm" href="https://wa.me/${esc((m.whatsapp || m.phone).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp${m.email ? '' : ' <span class="arr">→</span>'}</a>` : ''}${m.email ? `<a class="btn btn-gold btn-sm" href="mailto:${esc(m.email)}?subject=${subj}">Reply by Email <span class="arr">→</span></a>` : ''}${m.type === 'complaint' ? '' : `<button class="btn btn-ghost btn-sm" type="button" data-ibproj="${esc(m.id)}">Create Project &amp; Tracking ID</button>`}<button class="btn btn-ghost btn-sm" type="button" data-ibdel="${esc(m.id)}">Delete</button></div>`;

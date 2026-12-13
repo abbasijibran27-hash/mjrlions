@@ -400,7 +400,8 @@ async function contact(request, env) {
   if (m.message.length < 10) return json({ ok: false, error: 'message' }, 400);
   failed('c:' + ip);                                                     // max 6 messages per 10 minutes per connection
   const id = Date.now().toString(36) + b64url(rand(4));
-  const rec = { id, ref: refCode(type), type, ...m, country: (request.cf && request.cf.country) || '', at: Date.now(), read: false };
+  const mt = b64url(rand(12));                                           // one-time token: lets this visitor's browser report whether the Gmail copy went out
+  const rec = { id, ref: refCode(type), type, ...m, country: (request.cf && request.cf.country) || '', at: Date.now(), read: false, mailToken: mt };
   if (kvOK(env)) {
     await env.UPDATES.put('msg:' + id, JSON.stringify(rec));
     const idx = await inboxIndex(env);
@@ -409,7 +410,19 @@ async function contact(request, env) {
     await env.UPDATES.put('inbox', JSON.stringify(idx));
     for (const d of drop) await env.UPDATES.delete('msg:' + d.id);
   }
-  return json({ ok: true, ref: rec.ref, stored: kvOK(env) });
+  return json({ ok: true, ref: rec.ref, stored: kvOK(env), ...(kvOK(env) ? { id, mt } : {}) });
+}
+// the visitor's browser reports the Web3Forms result once, so the owner can see in the Inbox whether the email reached Gmail
+async function mailStatus(request, env) {
+  let b; try { b = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
+  const id = str(b.id, 40), mt = str(b.mt, 40);
+  if (!id || !mt || !kvOK(env)) return json({ ok: false }, 400);
+  const rec = await env.UPDATES.get('msg:' + id, 'json');
+  if (!rec || !rec.mailToken || rec.mailToken !== mt) return json({ ok: false }, 404);
+  delete rec.mailToken;
+  rec.mail = { ok: !!b.ok, status: Math.max(0, Math.min(999, parseInt(b.status, 10) || 0)), msg: str(b.msg, 240), at: Date.now() };
+  await env.UPDATES.put('msg:' + id, JSON.stringify(rec));
+  return json({ ok: true });
 }
 async function inbox(request, env, me, id) {
   const M = request.method;
@@ -417,7 +430,7 @@ async function inbox(request, env, me, id) {
   if (!id) return json({ ok: false, error: 'method' }, 405);
   const rec = await env.UPDATES.get('msg:' + id, 'json');
   if (!rec) return json({ ok: false, error: 'not_found' }, 404);
-  if (M === 'GET') return json({ ok: true, message: rec });
+  if (M === 'GET') { delete rec.mailToken; return json({ ok: true, message: rec }); }
   const idx = await inboxIndex(env);
   if (M === 'DELETE') {
     await env.UPDATES.delete('msg:' + id);
@@ -466,6 +479,7 @@ export default {
       if (p.startsWith('/api/video/') && (M === 'GET' || M === 'HEAD')) return await video(request, env, p.slice(11));
       if (p === '/api/admin/login' && M === 'POST') return await login(request, env);
       if (p === '/api/contact' && M === 'POST') return await contact(request, env);
+      if (p === '/api/contact/mail' && M === 'POST') return await mailStatus(request, env);
       if (p === '/api/form-config' && M === 'GET') {
         const st = kvOK(env) ? await settings(env) : {};
         return json({ ok: true, services: st.w3f_services || env.W3F_SERVICES || W3F_DEFAULT.services, complaints: st.w3f_complaints || env.W3F_COMPLAINTS || W3F_DEFAULT.complaints }, 200, { 'cache-control': 'no-store' });
