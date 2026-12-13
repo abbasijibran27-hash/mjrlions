@@ -3253,6 +3253,7 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
       bindLogin('pl', () => renderPortal());
       return;
     }
+    if (PJ.tab === 'inbox' && US.me.role !== 'owner') PJ.tab = 'projects';             // customer messages are owner-only
     if (PJ.tab === 'inbox') return renderInbox();
     portalEl.innerHTML = `${tabsHTML()}
       <div class="pj-bar glass"><div><div class="label">${US.me.role === 'owner' ? 'Owner' : 'Admin'}</div><b>${esc(US.me.name)}</b></div>
@@ -3273,9 +3274,10 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
   const unreadN = () => PJ.inbox.filter(m => !m.read).length;
   function tabsHTML() {
     const n = unreadN();
-    return `<div class="pj-tabs" role="tablist"><button type="button" role="tab" aria-selected="${PJ.tab === 'projects'}" data-tab="projects">Projects</button><button type="button" role="tab" aria-selected="${PJ.tab === 'inbox'}" data-tab="inbox">Inbox${n ? `<span class="cnt">${n}</span>` : ''}</button></div>`;
+    return `<div class="pj-tabs" role="tablist"><button type="button" role="tab" aria-selected="${PJ.tab === 'projects'}" data-tab="projects">Projects</button>${US.me && US.me.role === 'owner' ? `<button type="button" role="tab" aria-selected="${PJ.tab === 'inbox'}" data-tab="inbox">Inbox${n ? `<span class="cnt">${n}</span>` : ''}</button>` : ''}</div>`;
   }
   async function refreshUnread() {
+    if (!US.me || US.me.role !== 'owner') return;
     const r = await uapi('/api/admin/inbox'); if (!r.data.ok) return;
     PJ.inbox = r.data.messages || [];
     const t = $('.pj-tabs', portalEl); if (t) t.outerHTML = tabsHTML();

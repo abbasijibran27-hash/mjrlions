@@ -11,7 +11,7 @@
    Projects:     GET|POST /api/admin/projects, GET|PUT|DELETE /api/admin/projects/:id  (owner/admin; delete = owner)
    Contact:      POST /api/contact          { type: inquiry|complaint, name, email, ... }  (public, rate-limited)
                  GET  /api/form-config      (public: which email-delivery keys are active)
-                 GET  /api/admin/inbox, GET|PUT|DELETE /api/admin/inbox/:id   (owner/admin)
+                 GET  /api/admin/inbox, GET|PUT|DELETE /api/admin/inbox/:id   (owner only; stored encrypted)
                  GET|POST /api/admin/settings                                (owner)
    Admin:        POST /api/admin/login      { username, password }
                  GET  /api/admin/me
@@ -373,7 +373,31 @@ const W3F_DEFAULT = {
   complaints: '',                                      // info.mjrcomplaint@gmail.com — add its key here when created
 };
 async function settings(env) { return (await env.UPDATES.get('settings', 'json')) || {}; }
-async function inboxIndex(env) { return (await env.UPDATES.get('inbox', 'json')) || []; }
+/* Website messages (names, emails, phones, messages) are stored ENCRYPTED (AES-256-GCM).
+   The key is derived from the Cloudflare secret MJR_SECRET, which can't be read back from the dashboard,
+   so a copy of the storage alone shows only unreadable text. Old plain records are still read and get sealed on write. */
+let INBOX_KEY = null;
+async function inboxKey(env) {
+  if (!INBOX_KEY) {
+    const base = await crypto.subtle.importKey('raw', b64(env.MJR_SECRET.trim()), 'HKDF', false, ['deriveKey']);
+    INBOX_KEY = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode('mjr-inbox'), info: enc.encode('inbox-v1') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  return INBOX_KEY;
+}
+async function seal(env, obj) {
+  if (!env.MJR_SECRET) return JSON.stringify(obj);
+  const iv = rand(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await inboxKey(env), enc.encode(JSON.stringify(obj))));
+  return 'e1.' + b64url(iv) + '.' + b64url(ct);
+}
+async function unseal(env, s) {
+  if (s == null) return null;
+  if (!s.startsWith('e1.')) { try { return JSON.parse(s); } catch { return null; } }
+  const [, iv, ct] = s.split('.');
+  try { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64url(iv) }, await inboxKey(env), unb64url(ct)))); } catch { return null; }
+}
+const getSealed = async (env, k) => unseal(env, await env.UPDATES.get(k));
+const putSealed = async (env, k, v) => env.UPDATES.put(k, await seal(env, v));
+async function inboxIndex(env) { return (await getSealed(env, 'inbox')) || []; }
 const msgSummary = m => ({ id: m.id, ref: m.ref, type: m.type, name: m.name, email: m.email, phone: m.phone, service: m.service, preview: m.message.slice(0, 160), at: m.at, read: !!m.read });
 function refCode(type) { const r = rand(6); let s = ''; for (let i = 0; i < 6; i++) s += ID_CHARS[r[i] % ID_CHARS.length]; return 'MJR-' + (type === 'complaint' ? 'C' : 'Q') + '-' + s; }
 async function contact(request, env) {
@@ -403,11 +427,11 @@ async function contact(request, env) {
   const mt = b64url(rand(12));                                           // one-time token: lets this visitor's browser report whether the Gmail copy went out
   const rec = { id, ref: refCode(type), type, ...m, country: (request.cf && request.cf.country) || '', at: Date.now(), read: false, mailToken: mt };
   if (kvOK(env)) {
-    await env.UPDATES.put('msg:' + id, JSON.stringify(rec));
+    await putSealed(env, 'msg:' + id, rec);
     const idx = await inboxIndex(env);
     idx.unshift(msgSummary(rec));
     const drop = idx.splice(2000);
-    await env.UPDATES.put('inbox', JSON.stringify(idx));
+    await putSealed(env, 'inbox', idx);
     for (const d of drop) await env.UPDATES.delete('msg:' + d.id);
   }
   return json({ ok: true, ref: rec.ref, stored: kvOK(env), ...(kvOK(env) ? { id, mt } : {}) });
@@ -417,31 +441,40 @@ async function mailStatus(request, env) {
   let b; try { b = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
   const id = str(b.id, 40), mt = str(b.mt, 40);
   if (!id || !mt || !kvOK(env)) return json({ ok: false }, 400);
-  const rec = await env.UPDATES.get('msg:' + id, 'json');
+  const rec = await getSealed(env, 'msg:' + id);
   if (!rec || !rec.mailToken || rec.mailToken !== mt) return json({ ok: false }, 404);
   delete rec.mailToken;
   rec.mail = { ok: !!b.ok, status: Math.max(0, Math.min(999, parseInt(b.status, 10) || 0)), msg: str(b.msg, 240), at: Date.now() };
-  await env.UPDATES.put('msg:' + id, JSON.stringify(rec));
+  await putSealed(env, 'msg:' + id, rec);
   return json({ ok: true });
 }
 async function inbox(request, env, me, id) {
+  if (me.r !== 'owner') return json({ ok: false, error: 'forbidden' }, 403);   // customer messages: owner only
   const M = request.method;
-  if (!id && M === 'GET') return json({ ok: true, messages: await inboxIndex(env) });
+  if (!id && M === 'GET') {
+    const idx = await inboxIndex(env);
+    if (env.MJR_SECRET && !(await env.UPDATES.get('inbox:sealed'))) {     // once, after this update: encrypt older plain records
+      for (const x of idx) { const r = await env.UPDATES.get('msg:' + x.id); if (r && !r.startsWith('e1.')) { try { await putSealed(env, 'msg:' + x.id, JSON.parse(r)); } catch { } } }
+      await putSealed(env, 'inbox', idx);
+      await env.UPDATES.put('inbox:sealed', '1');
+    }
+    return json({ ok: true, messages: idx });
+  }
   if (!id) return json({ ok: false, error: 'method' }, 405);
-  const rec = await env.UPDATES.get('msg:' + id, 'json');
+  const rec = await getSealed(env, 'msg:' + id);
   if (!rec) return json({ ok: false, error: 'not_found' }, 404);
   if (M === 'GET') { delete rec.mailToken; return json({ ok: true, message: rec }); }
   const idx = await inboxIndex(env);
   if (M === 'DELETE') {
     await env.UPDATES.delete('msg:' + id);
-    await env.UPDATES.put('inbox', JSON.stringify(idx.filter(x => x.id !== id)));
+    await putSealed(env, 'inbox', idx.filter(x => x.id !== id));
     return json({ ok: true });
   }
   if (M === 'PUT') {
     let b; try { b = await request.json(); } catch { b = {}; }
     rec.read = b.read !== false;
-    await env.UPDATES.put('msg:' + id, JSON.stringify(rec));
-    const i = idx.findIndex(x => x.id === id); if (i >= 0) { idx[i].read = rec.read; await env.UPDATES.put('inbox', JSON.stringify(idx)); }
+    await putSealed(env, 'msg:' + id, rec);
+    const i = idx.findIndex(x => x.id === id); if (i >= 0) { idx[i].read = rec.read; await putSealed(env, 'inbox', idx); }
     return json({ ok: true });
   }
   return json({ ok: false, error: 'method' }, 405);
