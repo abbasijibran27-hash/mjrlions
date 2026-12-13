@@ -10,9 +10,8 @@
                  GET  /api/media/:id        (public images)
    Projects:     GET|POST /api/admin/projects, GET|PUT|DELETE /api/admin/projects/:id  (owner/admin; delete = owner)
    Contact:      POST /api/contact          { type: inquiry|complaint, name, email, ... }  (public, rate-limited)
-                 GET  /api/form-config      (public: which email-delivery keys are active)
                  GET  /api/admin/inbox, GET|PUT|DELETE /api/admin/inbox/:id   (owner only; stored encrypted)
-                 GET|POST /api/admin/settings                                (owner)
+                 POST /api/admin/username, POST /api/admin/password          (owner: change login)
    Admin:        POST /api/admin/login      { username, password }
                  GET  /api/admin/me
                  POST /api/admin/password   { current, next }
@@ -381,14 +380,6 @@ async function projects(request, env, me, id) {
 
 /* ---------------------------------------------------------------- contact form → inbox (+ email delivery) */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// Web3Forms access keys (public by design: a key can only send email TO its own inbox).
-// A key saved in Admin Panel → "Website form emails" takes priority over these defaults.
-const W3F_DEFAULT = {
-  services: 'e2e6c7ef-178f-4f52-9b04-d508cb976faf',   // info.inquirymjrservice@gmail.com — project, booking & inquiry forms
-  complaints: '',                                      // info.mjrcomplaint@gmail.com — add its key here when created
-};
-async function settings(env) { return (await env.UPDATES.get('settings', 'json')) || {}; }
 /* Website messages (names, emails, phones, messages) are stored ENCRYPTED (AES-256-GCM).
    The key is derived from the Cloudflare secret MJR_SECRET, which can't be read back from the dashboard,
    so a copy of the storage alone shows only unreadable text. Old plain records are still read and get sealed on write. */
@@ -440,8 +431,7 @@ async function contact(request, env) {
   if (m.message.length < 10) return json({ ok: false, error: 'message' }, 400);
   failed('c:' + ip);                                                     // max 6 messages per 10 minutes per connection
   const id = Date.now().toString(36) + b64url(rand(4));
-  const mt = b64url(rand(12));                                           // one-time token: lets this visitor's browser report whether the Gmail copy went out
-  const rec = { id, ref: refCode(type), type, ...m, country: (request.cf && request.cf.country) || '', at: Date.now(), read: false, mailToken: mt };
+  const rec = { id, ref: refCode(type), type, ...m, country: (request.cf && request.cf.country) || '', at: Date.now(), read: false };
   if (kvOK(env)) {
     await putSealed(env, 'msg:' + id, rec);
     const idx = await inboxIndex(env);
@@ -450,19 +440,7 @@ async function contact(request, env) {
     await putSealed(env, 'inbox', idx);
     for (const d of drop) await env.UPDATES.delete('msg:' + d.id);
   }
-  return json({ ok: true, ref: rec.ref, stored: kvOK(env), ...(kvOK(env) ? { id, mt } : {}) });
-}
-// the visitor's browser reports the Web3Forms result once, so the owner can see in the Inbox whether the email reached Gmail
-async function mailStatus(request, env) {
-  let b; try { b = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
-  const id = str(b.id, 40), mt = str(b.mt, 40);
-  if (!id || !mt || !kvOK(env)) return json({ ok: false }, 400);
-  const rec = await getSealed(env, 'msg:' + id);
-  if (!rec || !rec.mailToken || rec.mailToken !== mt) return json({ ok: false }, 404);
-  delete rec.mailToken;
-  rec.mail = { ok: !!b.ok, status: Math.max(0, Math.min(999, parseInt(b.status, 10) || 0)), msg: str(b.msg, 240), at: Date.now() };
-  await putSealed(env, 'msg:' + id, rec);
-  return json({ ok: true });
+  return json({ ok: true, ref: rec.ref, stored: kvOK(env) });
 }
 async function inbox(request, env, me, id) {
   if (me.r !== 'owner') return json({ ok: false, error: 'forbidden' }, 403);   // customer messages: owner only
@@ -479,7 +457,7 @@ async function inbox(request, env, me, id) {
   if (!id) return json({ ok: false, error: 'method' }, 405);
   const rec = await getSealed(env, 'msg:' + id);
   if (!rec) return json({ ok: false, error: 'not_found' }, 404);
-  if (M === 'GET') { delete rec.mailToken; return json({ ok: true, message: rec }); }
+  if (M === 'GET') { delete rec.mailToken; delete rec.mail; return json({ ok: true, message: rec }); }
   const idx = await inboxIndex(env);
   if (M === 'DELETE') {
     await env.UPDATES.delete('msg:' + id);
@@ -495,20 +473,6 @@ async function inbox(request, env, me, id) {
   }
   return json({ ok: false, error: 'method' }, 405);
 }
-async function siteSettings(request, env, me) {
-  if (me.r !== 'owner') return json({ ok: false, error: 'forbidden' }, 403);
-  const cur = await settings(env);
-  if (request.method === 'GET') return json({ ok: true, settings: { w3f_services: cur.w3f_services || '', w3f_complaints: cur.w3f_complaints || '' } });
-  let b; try { b = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
-  for (const k of ['w3f_services', 'w3f_complaints']) {
-    const v = str(b[k], 60);
-    if (v && !UUID_RE.test(v)) return json({ ok: false, error: 'key_format' }, 400);
-    cur[k] = v;
-  }
-  await env.UPDATES.put('settings', JSON.stringify(cur));
-  return json({ ok: true });
-}
-
 /* ---------------------------------------------------------------- router */
 export default {
   async fetch(request, env, ctx) {
@@ -528,11 +492,6 @@ export default {
       if (p.startsWith('/api/video/') && (M === 'GET' || M === 'HEAD')) return await video(request, env, p.slice(11));
       if (p === '/api/admin/login' && M === 'POST') return await login(request, env);
       if (p === '/api/contact' && M === 'POST') return await contact(request, env);
-      if (p === '/api/contact/mail' && M === 'POST') return await mailStatus(request, env);
-      if (p === '/api/form-config' && M === 'GET') {
-        const st = kvOK(env) ? await settings(env) : {};
-        return json({ ok: true, services: st.w3f_services || env.W3F_SERVICES || W3F_DEFAULT.services, complaints: st.w3f_complaints || env.W3F_COMPLAINTS || W3F_DEFAULT.complaints }, 200, { 'cache-control': 'no-store' });
-      }
 
       // everything below needs a valid owner/admin session
       if (!kvOK(env)) return json({ ok: false, error: 'storage_not_configured' }, 503);
@@ -545,7 +504,6 @@ export default {
       if (p.startsWith('/api/admin/users/') && M === 'DELETE') return await users(request, env, me, decodeURIComponent(p.slice(17)));
       if (p === '/api/admin/inbox') return await inbox(request, env, me);
       if (p.startsWith('/api/admin/inbox/')) return await inbox(request, env, me, p.slice(17).replace(/[^\w-]/g, ''));
-      if (p === '/api/admin/settings') return await siteSettings(request, env, me);
       if (p === '/api/admin/projects') return await projects(request, env, me);
       if (p.startsWith('/api/admin/projects/')) { const pid = projId(decodeURIComponent(p.slice(20))); if (!pid) return json({ ok: false, error: 'not_found' }, 404); return await projects(request, env, me, pid); }
       if (p === '/api/posts' && M === 'POST') return await createPost(request, env, me);

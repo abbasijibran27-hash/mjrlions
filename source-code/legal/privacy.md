@@ -40,12 +40,11 @@ We do not use advertising or analytics cookies on this website at the moment. If
 
 We do not sell your personal information. We share it only with service providers that help us run our business:
 
-- **Cloudflare** — website hosting, security and storage of form submissions.
-- **Web3Forms** — delivers form submissions to our email inbox.
+- **Cloudflare** — website hosting, security and encrypted storage of form submissions.
 - **Google** — Gmail hosts our email inboxes, and Google Fonts provides the fonts on this website (your browser connects to Google to load them).
 - **WhatsApp (Meta)** — when you choose to talk to us on WhatsApp.
 
-Only the agency owner and authorised team members can see your messages.
+Only the agency owner can see the messages you send through our website forms.
 
 ## International transfers
 

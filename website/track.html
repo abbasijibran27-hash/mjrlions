@@ -744,7 +744,6 @@ textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
 .svc-pick.bad .pick span{border-color:rgba(227,138,108,.45)}
 .f-legal{grid-column:1/-1;margin:-4px 0 0;font-size:12.5px;color:var(--dim)}.f-legal a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .ftr-bot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-.ib-mail{margin:0 0 14px;padding:14px 18px;border-radius:14px;border:1px solid rgba(227,138,108,.45);background:rgba(227,138,108,.08);color:#f3b49c;font-size:14px;line-height:1.6}.ib-mail b{color:#f6c9b6}
 .c-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .c-card{padding:28px;border-radius:22px;display:grid;gap:12px;align-content:start;background:linear-gradient(180deg,rgba(24,23,21,.86),rgba(10,10,12,.92));border:1px solid var(--line2)}
 .c-card:hover{border-color:rgba(214,178,110,.45)}
@@ -948,6 +947,7 @@ textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
 .pick-go .btn{justify-content:center;width:100%}
 @media (max-width:420px){.pick-go{grid-template-columns:1fr}.pick-go .btn-gold{order:-1}}
 @media (max-width:520px){.svc-card .foot.two{display:grid;grid-template-columns:1fr;gap:10px}.svc-card .foot.two .btn{justify-content:center;width:100%}}
+.admin-body .v-msg:empty{display:none}
 </style>
 <script>window.BLOG=[{"slug":"how-to-choose-a-digital-marketing-agency-uk","title":"How to Choose a Digital Marketing Agency in the UK: 12 Questions to Ask Before You Sign","service":"social-media-management","date":"2026-12-13"},{"slug":"instagram-reels-plan-uk-small-business","title":"Instagram Reels for UK Small Businesses: A Simple Weekly Content Plan","service":"video-editing","date":"2026-12-13"},{"slug":"meta-ads-vs-tiktok-ads-vs-google-ads","title":"Meta Ads vs TikTok Ads vs Google Ads: Which Is Right for Your Small Business?","service":"performance-marketing","date":"2026-12-13"},{"slug":"small-business-website-cost-us","title":"How Much Does a Small Business Website Cost in the US? What You Actually Pay For","service":"web-development","date":"2026-12-13"},{"slug":"ugc-ads-for-ecommerce-brands","title":"UGC Ads Explained: How Small E-commerce Brands Use Creator Videos to Sell More","service":"ugc-production","date":"2026-12-13"},{"slug":"what-does-social-media-management-include-uk","title":"What Does Social Media Management Include? A Guide for UK Small Businesses","service":"social-media-management","date":"2026-12-13"}]</script>
 </head>
@@ -2777,30 +2777,6 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
     inquiry: (v, f) => ({ name: v('name').length > 1 || 'Please enter your full name.', email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')) || 'Please enter a valid email address.', phone: v('phone').replace(/\D/g, '').length >= 7 || 'Please enter your phone number with country code.', whatsapp: v('whatsapp').replace(/\D/g, '').length >= 7 || 'Please enter your WhatsApp number with country code.', services: f.querySelectorAll('input[name=services]:checked').length > 0 || 'Please choose at least one service.', message: v('message').length >= 10 || 'Please write a little more (at least 10 characters).' }),
     complaint: (v, f) => ({ name: v('name').length > 1 || 'Please enter your name.', phone: v('phone').replace(/\D/g, '').length >= 7 || 'Please enter your WhatsApp number with country code.', address: v('address').length > 2 || 'Please enter your address.', service: !!v('service') || 'Please choose the service you took.', message: v('message').length >= 10 || 'Please describe the problem (at least 10 characters).' })
   };
-  let formCfg = null;
-  async function getFormCfg() {
-    if (formCfg) return formCfg;
-    try { const r = await fetch('/api/form-config'); const j = await r.json(); if (j && j.ok) formCfg = j; } catch (e) { }
-    return formCfg || { services: '', complaints: '' };
-  }
-  async function deliverEmail(type, d, ref) {
-    // email copy straight to the right MJR inbox (services vs complaints) — the visitor never sees where it goes
-    const cfg = await getFormCfg(), key = type === 'complaint' ? cfg.complaints : cfg.services;
-    if (!key) return { ok: false, status: 0, msg: `No Web3Forms key saved for ${type === 'complaint' ? 'Complaints' : 'Services'} — email not sent` };
-    const c = type === 'complaint';
-    const subject = c ? `Complaint ${ref} — ${d.service || 'Service'} — ${d.name}` : `New inquiry ${ref} — ${d.service || 'General'} — ${d.name}`;
-    const fields = c ? { 'Reference': ref, 'Type': 'Complaint', 'Name': d.name, 'WhatsApp': d.phone, 'Address': d.address, 'Service taken': d.service, 'Problem': d.message }
-      : { 'Reference': ref, 'Type': 'New project / Inquiry', 'Name': d.name, 'Email': d.email, 'Phone': d.phone || '—', 'WhatsApp': d.whatsapp || '—', 'Company': d.company || '—', 'Brand': d.brand || '—', 'Services': d.service || '—', 'Message': d.message, 'Sent from page': location.origin + location.pathname };
-    try {
-      // sent as plain form data (no JSON header) so the browser makes one simple request with no CORS preflight —
-      // JSON + keepalive needs a preflight that some phone browsers refuse, and then nothing is sent
-      const fd = new FormData();
-      Object.entries({ access_key: key, subject, from_name: 'MJR LION AGENCY Website', ...(d.email ? { replyto: d.email } : {}), ...fields }).forEach(([k, v]) => fd.append(k, v == null ? '' : String(v)));
-      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { accept: 'application/json' }, body: fd });
-      const j = await r.json().catch(() => ({}));
-      return { ok: !!j.success, status: r.status, msg: String(j.message || j.body && j.body.message || (j.success ? 'Sent' : 'No reply from Web3Forms')).slice(0, 240) };
-    } catch (e) { return { ok: false, status: 0, msg: 'Browser could not reach Web3Forms: ' + String(e && e.message || e).slice(0, 160) }; }
-  }
   function bindForm(form, type, px) {
     form.innerHTML = FORMS[type](px);
     if (form.dataset.bound) return;
@@ -2826,11 +2802,9 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
       form.dataset.busy = '1'; btn.disabled = true; btn.innerHTML = 'Sending… <span class="spin"></span>'; alertEl.hidden = true;
       let res = null;
       try { const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }); res = { status: r.status, data: await r.json().catch(() => ({})) }; } catch (err) { res = { status: 0, data: {} }; }
-      let ref = res.data && res.data.ok ? res.data.ref : null;
-      const ml = d.website ? { ok: true } : await deliverEmail(type, d, ref || 'MJR-WEB'), mailed = ml.ok;
-      if (res.data && res.data.id && res.data.mt) fetch('/api/contact/mail', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: res.data.id, mt: res.data.mt, ok: ml.ok, status: ml.status, msg: ml.msg }) }).catch(() => { });
+      let ref = res.data && res.data.ok ? res.data.ref : null;               // saved only in the owner's encrypted Inbox — no third-party email service
       delete form.dataset.busy; btn.disabled = false; btn.innerHTML = label;
-      if (!ref && !mailed) {
+      if (!ref) {
         alertEl.hidden = false;
         alertEl.textContent = res.status === 429 ? 'You have sent several messages in a short time. Please wait a few minutes and try again.' : 'We couldn’t send your message right now. Please check your internet connection and try again.';
         return;
@@ -3174,23 +3148,21 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
     }
     const owner = US.me.role === 'owner';
     adminPanel.innerHTML = `${close}<div class="admin-body"><div class="label">${owner ? 'Owner' : 'Admin'} panel</div><h3>${esc(US.me.name)}</h3>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold btn-sm" href="/updates" data-close>Write a Post</a><a class="btn btn-ghost btn-sm" href="/portal" data-close>Project Portal</a><a class="btn btn-ghost btn-sm" href="/portal" data-close data-inbox>Inbox</a><button class="btn btn-ghost btn-sm" type="button" id="lgOut">Log Out</button></div>
-      ${owner ? `<hr><div class="label">Admins who can post</div><div class="ad-list" id="adList"><div class="muted" style="font-size:14px">Loading…</div></div>
-        <form id="adForm"><div class="cm-row" style="grid-template-columns:1fr 1fr"><label class="sr" for="adN">Name</label><input class="fi" id="adN" placeholder="Member name" maxlength="60"><label class="sr" for="adT">Role</label><input class="fi" id="adT" placeholder="Role, e.g. Marketing Manager" maxlength="60"></div>
-        <button class="btn btn-ghost btn-sm" type="submit">Make Admin</button><div id="adMsg"></div></form>
-        <hr><div class="label">Website form emails</div>
-        <p class="mk-help">Every message from the website is saved in your <b>Inbox</b>. To also get it by email, paste a free access key from <a href="https://web3forms.com" target="_blank" rel="noopener">web3forms.com</a> for each Gmail: <b>New project / Inquiry</b> messages go to the Services email, <b>Complaints</b> go to the Complaints email. Visitors never see these addresses.</p>
-        <form id="mkForm"><label class="sr" for="mkS">Services email key</label><input class="fi" id="mkS" placeholder="Services email — access key" maxlength="40" autocomplete="off" spellcheck="false">
-        <label class="sr" for="mkC">Complaints email key</label><input class="fi" id="mkC" placeholder="Complaints email — access key" maxlength="40" autocomplete="off" spellcheck="false">
-        <button class="btn btn-ghost btn-sm" type="submit">Save Email Keys</button><div class="v-msg" id="mkMsg" role="status"></div></form>` : ''}
-      ${owner ? `<hr><div class="label">Change username</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold btn-sm" href="/updates" data-close>Write a Post</a><a class="btn btn-ghost btn-sm" href="/portal" data-close>Project Portal</a>${owner ? '<a class="btn btn-ghost btn-sm" href="/portal" data-close data-inbox="inquiry">Inbox</a><a class="btn btn-ghost btn-sm" href="/portal" data-close data-inbox="complaint">Complaints</a>' : ''}<button class="btn btn-ghost btn-sm" type="button" id="lgOut">Log Out</button></div>
+      <hr><div class="label">Your login</div>
+      <p class="mk-help" style="margin:6px 0 4px">Username: <b style="color:var(--gold2)">${esc(US.me.u || '')}</b></p>
+      ${owner ? `<div class="label" style="margin-top:14px">Change username</div>
       <form id="unForm"><label class="sr" for="unN">New username</label><input class="fi" id="unN" placeholder="New username (3–30: letters, numbers, . _ -)" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false">
       <label class="sr" for="unP">Current password</label><input class="fi" id="unP" type="password" autocomplete="current-password" placeholder="Current password (to confirm)">
       <button class="btn btn-ghost btn-sm" type="submit">Update Username</button><div class="v-msg" id="unMsg" role="status"></div></form>` : ''}
-      <hr><div class="label">Change password</div>
+      <div class="label" style="margin-top:14px">Change password</div>
       <form id="pwForm"><label class="sr" for="pwC">Current password</label><input class="fi" id="pwC" type="password" autocomplete="current-password" placeholder="Current password">
       <label class="sr" for="pwN">New password</label><input class="fi" id="pwN" type="password" autocomplete="new-password" placeholder="New password (10+ characters)">
-      <button class="btn btn-ghost btn-sm" type="submit">Update Password</button><div class="v-msg" id="pwMsg" role="status"></div></form></div>`;
+      <button class="btn btn-ghost btn-sm" type="submit">Update Password</button><div class="v-msg" id="pwMsg" role="status"></div></form>
+      ${owner ? `<hr><div class="label">Admins who can post</div><div class="ad-list" id="adList"><div class="muted" style="font-size:14px">Loading…</div></div>
+        <form id="adForm"><div class="cm-row" style="grid-template-columns:1fr 1fr"><label class="sr" for="adN">Name</label><input class="fi" id="adN" placeholder="Member name" maxlength="60"><label class="sr" for="adT">Role</label><input class="fi" id="adT" placeholder="Role, e.g. Marketing Manager" maxlength="60"></div>
+        <button class="btn btn-ghost btn-sm" type="submit">Make Admin</button><div id="adMsg"></div></form>
+` : ''}</div>`;
     $('#lgOut').onclick = () => { logout(false); closeOverlays(adminModal); toast('Logged out'); };
     $('#pwForm').onsubmit = async e => {
       e.preventDefault();
@@ -3210,7 +3182,7 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
       if (r.status === 401 && r.data.error === 'unauthorized') return logout(true);
       m.className = 'v-msg ' + (r.data.ok ? 'ok' : 'err');
       m.textContent = r.data.ok ? `Username updated. Next time, log in with: ${r.data.username}` : ({ invalid: 'Current password is incorrect.', username_taken: 'An admin already uses this username.', username_format: 'Use 3–30 characters: letters, numbers, dot, dash or underscore.' }[r.data.error] || errText(r));
-      if (r.data.ok) { $('#unN').value = ''; $('#unP').value = ''; }
+      if (r.data.ok) { $('#unN').value = ''; $('#unP').value = ''; US.me.u = r.data.username; const b = $('.admin-body .mk-help b'); if (b) b.textContent = r.data.username; }
     };
     const list = async () => {
       const r = await uapi('/api/admin/users');
@@ -3224,16 +3196,6 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
       if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Confirm'; return; }
       const r = await uapi('/api/admin/users/' + encodeURIComponent(b.dataset.rm), 'DELETE');
       if (r.data.ok) { toast('Admin removed'); list(); } else toast(errText(r));
-    };
-    uapi('/api/admin/settings').then(r => { if (r.data.ok && $('#mkS')) { $('#mkS').value = r.data.settings.w3f_services || ''; $('#mkC').value = r.data.settings.w3f_complaints || ''; } });
-    $('#mkForm').onsubmit = async e => {
-      e.preventDefault();
-      const m = $('#mkMsg'); m.className = 'v-msg'; m.textContent = 'Saving…';
-      const r = await uapi('/api/admin/settings', 'POST', { w3f_services: $('#mkS').value.trim(), w3f_complaints: $('#mkC').value.trim() });
-      if (r.status === 401) return logout(true);
-      m.className = 'v-msg ' + (r.data.ok ? 'ok' : 'err');
-      m.textContent = r.data.ok ? 'Saved. New website messages will now also arrive by email.' : (r.data.error === 'key_format' ? 'That doesn’t look like an access key (format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).' : errText(r));
-      if (r.data.ok) formCfg = null;
     };
     $('#adForm').onsubmit = async e => {
       e.preventDefault();
@@ -3252,7 +3214,7 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
   const PJ = { list: [], q: '', tab: 'projects', inbox: [], ibf: 'all' };
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href="/portal"]'); if (!a) return;
-    PJ.tab = a.hasAttribute('data-inbox') ? 'inbox' : 'projects';
+    PJ.tab = a.dataset.inbox === 'complaint' ? 'complaints' : a.hasAttribute('data-inbox') ? 'inbox' : 'projects';
     if (current === 'portal') setTimeout(renderPortal, 0);
   }, true);
   const STAGE_LIST = ['Booked', 'In Progress', 'Review', 'Revision', 'Finalization', 'Completed'];
@@ -3267,8 +3229,9 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
       bindLogin('pl', () => renderPortal());
       return;
     }
-    if (PJ.tab === 'inbox' && US.me.role !== 'owner') PJ.tab = 'projects';             // customer messages are owner-only
-    if (PJ.tab === 'inbox') return renderInbox();
+    if (PJ.tab !== 'projects' && US.me.role !== 'owner') PJ.tab = 'projects';           // customer messages are owner-only
+    if (PJ.tab === 'inbox') return renderInbox('inquiry');
+    if (PJ.tab === 'complaints') return renderInbox('complaint');
     portalEl.innerHTML = `${tabsHTML()}
       <div class="pj-bar glass"><div><div class="label">${US.me.role === 'owner' ? 'Owner' : 'Admin'}</div><b>${esc(US.me.name)}</b></div>
         <label class="sr" for="pjQ">Search projects</label><input class="fi" id="pjQ" placeholder="Search by client, tracking ID or service…" value="${esc(PJ.q)}">
@@ -3284,11 +3247,14 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
     renderProjects();
     refreshUnread();
   }
-  /* ---------- inbox: every website form message (inquiries + complaints) */
-  const unreadN = () => PJ.inbox.filter(m => !m.read).length;
+  /* ---------- Inbox (client inquiries & bookings) and Complaints — two separate lists, owner only */
+  const KIND = { inquiry: { tab: 'inbox', label: 'Inbox', kicker: 'Client inquiries & bookings', title: 'Inbox', empty: 'When a client books or sends the project form on the website, it appears here.' },
+    complaint: { tab: 'complaints', label: 'Complaints', kicker: 'Customer complaints', title: 'Complaints', empty: 'When a customer sends the complaint form on the website, it appears here.' } };
+  const unreadN = t => PJ.inbox.filter(m => m.type === t && !m.read).length;
   function tabsHTML() {
-    const n = unreadN();
-    return `<div class="pj-tabs" role="tablist"><button type="button" role="tab" aria-selected="${PJ.tab === 'projects'}" data-tab="projects">Projects</button>${US.me && US.me.role === 'owner' ? `<button type="button" role="tab" aria-selected="${PJ.tab === 'inbox'}" data-tab="inbox">Inbox${n ? `<span class="cnt">${n}</span>` : ''}</button>` : ''}</div>`;
+    const own = US.me && US.me.role === 'owner';
+    const tab = (k, l, n) => `<button type="button" role="tab" aria-selected="${PJ.tab === k}" data-tab="${k}">${l}${n ? `<span class="cnt">${n}</span>` : ''}</button>`;
+    return `<div class="pj-tabs" role="tablist">${tab('projects', 'Projects', 0)}${own ? tab('inbox', 'Inbox', unreadN('inquiry')) + tab('complaints', 'Complaints', unreadN('complaint')) : ''}</div>`;
   }
   async function refreshUnread() {
     if (!US.me || US.me.role !== 'owner') return;
@@ -3296,39 +3262,32 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
     PJ.inbox = r.data.messages || [];
     const t = $('.pj-tabs', portalEl); if (t) t.outerHTML = tabsHTML();
   }
-  portalEl.addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t && t.dataset.tab !== PJ.tab) { PJ.tab = t.dataset.tab; renderPortal(); } });
-  async function renderInbox() {
-    portalEl.innerHTML = `${tabsHTML()}<div class="pj-bar glass"><div><div class="label">Website messages</div><b>Inquiries &amp; complaints</b></div>
-      <label class="sr" for="ibQ">Search messages</label><input class="fi" id="ibQ" placeholder="Search by name, email, service or reference…" value="${esc(PJ.q)}"></div>
-      <div class="ib-mail" id="ibMail" hidden></div><div class="ib-filter" id="ibF"></div><div id="ibList"><div class="sk"></div><div class="sk"></div></div>`;
-    // warn the owner when website messages are NOT being emailed (no Web3Forms key saved yet)
-    formCfg = null;
-    getFormCfg().then(c => {
-      const el = $('#ibMail'); if (!el) return;
-      const miss = [!c.services && 'Services (project & booking forms)', !c.complaints && 'Complaints'].filter(Boolean);
-      if (!miss.length) return;
-      el.hidden = false;
-      el.innerHTML = `<b>Email delivery is OFF for: ${miss.join(' and ')}.</b> These messages are only saved here. ${US.me.role === 'owner' ? 'Open the Admin Panel → “Website form emails” and paste your free Web3Forms access key to receive every message in Gmail.' : 'Ask the owner to add the Web3Forms key in the Admin Panel.'}`;
-    });
+  portalEl.addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t && t.dataset.tab !== PJ.tab) { PJ.tab = t.dataset.tab; PJ.ibf = 'all'; PJ.q = ''; renderPortal(); } });
+  async function renderInbox(kind) {
+    const K = KIND[kind]; PJ.kind = kind;
+    portalEl.innerHTML = `${tabsHTML()}<div class="pj-bar glass"><div><div class="label">${K.kicker}</div><b>${K.title}</b></div>
+      <label class="sr" for="ibQ">Search</label><input class="fi" id="ibQ" placeholder="Search by name, email, number, service or reference…" value="${esc(PJ.q)}"></div>
+      <div class="ib-filter" id="ibF"></div><div id="ibList"><div class="sk"></div><div class="sk"></div></div>`;
     $('#ibQ').oninput = e => { PJ.q = e.target.value; drawInbox(); };
     const r = await uapi('/api/admin/inbox');
     if (r.status === 401) return logout(true);
-    if (!r.data.ok) { $('#ibList').innerHTML = `<div class="feed-empty glass"><b>Inbox couldn’t load.</b>${esc(errText(r))}</div>`; return; }
+    if (!r.data.ok) { $('#ibList').innerHTML = `<div class="feed-empty glass"><b>${K.title} couldn’t load.</b>${esc(errText(r))}</div>`; return; }
     PJ.inbox = r.data.messages || [];
     $('.pj-tabs', portalEl).outerHTML = tabsHTML();
     drawInbox();
   }
+  const ibCounts = () => { const L = PJ.inbox.filter(m => m.type === PJ.kind); return { all: L.length, unread: L.filter(m => !m.read).length }; };
   function drawInbox() {
-    const L = PJ.inbox, q = PJ.q.trim().toLowerCase(), f = PJ.ibf, el = $('#ibList'); if (!el) return;
-    const cnt = t => L.filter(m => t === 'all' || (t === 'unread' ? !m.read : m.type === t)).length;
-    $('#ibF').innerHTML = [['all', 'All'], ['unread', 'Unread'], ['inquiry', 'Inquiries'], ['complaint', 'Complaints']].map(([k, l]) => `<button type="button" aria-pressed="${f === k}" data-ibf="${k}">${l} (${cnt(k)})</button>`).join('');
-    const rows = L.filter(m => (f === 'all' || (f === 'unread' ? !m.read : m.type === f)) && (!q || [m.ref, m.name, m.email, m.phone, m.service, m.preview].join(' ').toLowerCase().includes(q)));
+    const K = KIND[PJ.kind], L = PJ.inbox.filter(m => m.type === PJ.kind), q = PJ.q.trim().toLowerCase(), f = PJ.ibf, el = $('#ibList'); if (!el) return;
+    const c = ibCounts();
+    $('#ibF').innerHTML = [['all', 'All'], ['unread', 'Unread']].map(([k, l]) => `<button type="button" aria-pressed="${f === k}" data-ibf="${k}">${l} (${c[k]})</button>`).join('');
+    const rows = L.filter(m => (f === 'all' || !m.read) && (!q || [m.ref, m.name, m.email, m.phone, m.service, m.preview].join(' ').toLowerCase().includes(q)));
     el.innerHTML = rows.length ? rows.map(m => `<div class="ib${m.read ? '' : ' unread'}" data-ib="${esc(m.id)}">
         <button class="ib-h" type="button" aria-expanded="false"><span class="dot" aria-label="${m.read ? 'Read' : 'Unread'}"></span>
-          <div><b>${esc(m.name)} <span class="badge ${m.type === 'complaint' ? 'cmp' : 'stat'}" style="margin-left:6px;padding:.45em .75em;font-size:9px">${m.type === 'complaint' ? 'Complaint' : 'Inquiry'}</span></b><small>${m.service ? esc(m.service) + ' · ' : ''}${esc(m.preview)}</small></div>
+          <div><b>${esc(m.name)}</b><small>${m.service ? esc(m.service) + ' · ' : ''}${esc(m.preview)}</small></div>
           <time datetime="${new Date(m.at).toISOString()}">${ago(m.at)}</time></button>
         <div class="ib-body"></div></div>`).join('')
-      : `<div class="feed-empty glass"><b>${L.length ? 'No messages match.' : 'No messages yet.'}</b>${L.length ? '' : 'When someone sends the project or complaint form on the website, it appears here.'}</div>`;
+      : `<div class="feed-empty glass"><b>${L.length ? 'Nothing matches.' : (PJ.kind === 'complaint' ? 'No complaints.' : 'No inquiries yet.')}</b>${L.length ? '' : K.empty}</div>`;
   }
   const IBM = {};
   portalEl.addEventListener('click', async e => {
@@ -3345,7 +3304,7 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
     if (del) {
       if (!del.classList.contains('arm')) { del.classList.add('arm'); del.textContent = 'Confirm delete'; return; }
       const r = await uapi('/api/admin/inbox/' + encodeURIComponent(del.dataset.ibdel), 'DELETE');
-      if (r.data.ok) { PJ.inbox = PJ.inbox.filter(x => x.id !== del.dataset.ibdel); toast('Message deleted'); drawInbox(); $('.pj-tabs', portalEl).outerHTML = tabsHTML(); } else toast(errText(r));
+      if (r.data.ok) { PJ.inbox = PJ.inbox.filter(x => x.id !== del.dataset.ibdel); toast(PJ.kind === 'complaint' ? 'Complaint deleted' : 'Message deleted'); drawInbox(); $('.pj-tabs', portalEl).outerHTML = tabsHTML(); } else toast(errText(r));
       return;
     }
     const h = e.target.closest('.ib-h'); if (!h) return;
@@ -3358,7 +3317,7 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
     if (!r.data.ok) { body.innerHTML = `<div class="cm-msg err">${esc(errText(r))}</div>`; return; }
     const m = r.data.message; body.dataset.loaded = '1'; IBM[m.id] = m;
     const subj = encodeURIComponent((m.type === 'complaint' ? 'Re: your complaint ' : 'Re: your inquiry ') + m.ref + ' — MJR LION AGENCY');
-    body.innerHTML = `<div class="ib-meta">${[['Reference', m.ref], m.email ? ['Email', `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`, 1] : null, [m.type === 'complaint' ? 'WhatsApp' : 'Phone', m.phone ? `<a href="tel:${esc(m.phone.replace(/[^\d+]/g, ''))}">${esc(m.phone)}</a>` : '—', 1], m.whatsapp ? ['WhatsApp', `<a href="https://wa.me/${esc(m.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(m.whatsapp)}</a>`, 1] : null, m.address ? ['Address', m.address] : null, m.type === 'complaint' ? null : ['Company', m.company || '—'], m.brand ? ['Brand', m.brand] : null, [m.type === 'complaint' ? 'Service taken' : 'Services', m.service || '—'], m.project ? ['Project ID', m.project] : null, ['Gmail copy', m.mail ? (m.mail.ok ? '<b style="color:var(--ok)">✓ Sent to Gmail</b>' : `<b style="color:#e38a6c">✗ Not sent</b> — ${esc(m.mail.msg || 'unknown error')}${m.mail.status ? ' (' + m.mail.status + ')' : ''}`) : '<span style="opacity:.6">No report</span>', 1], ['Received', new Date(m.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })], m.country ? ['Country', m.country] : null]
+    body.innerHTML = `<div class="ib-meta">${[['Reference', m.ref], m.email ? ['Email', `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`, 1] : null, [m.type === 'complaint' ? 'WhatsApp' : 'Phone', m.phone ? `<a href="tel:${esc(m.phone.replace(/[^\d+]/g, ''))}">${esc(m.phone)}</a>` : '—', 1], m.whatsapp ? ['WhatsApp', `<a href="https://wa.me/${esc(m.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(m.whatsapp)}</a>`, 1] : null, m.address ? ['Address', m.address] : null, m.type === 'complaint' ? null : ['Company', m.company || '—'], m.brand ? ['Brand', m.brand] : null, [m.type === 'complaint' ? 'Service taken' : 'Services', m.service || '—'], m.project ? ['Project ID', m.project] : null, ['Received', new Date(m.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })], m.country ? ['Country', m.country] : null]
         .filter(Boolean).map(([k, v, raw]) => `<div><span>${k}</span>${raw ? v : esc(v)}</div>`).join('')}</div>
       <div class="ib-msg">${esc(m.message)}</div>
       <div class="ib-act">${(m.whatsapp || m.phone) ? `<a class="btn ${m.email ? 'btn-ghost' : 'btn-gold'} btn-sm" href="https://wa.me/${esc((m.whatsapp || m.phone).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp${m.email ? '' : ' <span class="arr">→</span>'}</a>` : ''}${m.email ? `<a class="btn btn-gold btn-sm" href="mailto:${esc(m.email)}?subject=${subj}">Reply by Email <span class="arr">→</span></a>` : ''}${m.type === 'complaint' ? '' : `<button class="btn btn-ghost btn-sm" type="button" data-ibproj="${esc(m.id)}">Create Project &amp; Tracking ID</button>`}<button class="btn btn-ghost btn-sm" type="button" data-ibdel="${esc(m.id)}">Delete</button></div>`;
@@ -3366,7 +3325,7 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
       uapi('/api/admin/inbox/' + encodeURIComponent(id), 'PUT', { read: true });
       const s = PJ.inbox.find(x => x.id === id); if (s) s.read = true;
       card.classList.remove('unread'); $('.pj-tabs', portalEl).outerHTML = tabsHTML();
-      const ff = $('#ibF'); if (ff) $$('[data-ibf]', ff).forEach(x => { const k = x.dataset.ibf, n = PJ.inbox.filter(m => k === 'all' || (k === 'unread' ? !m.read : m.type === k)).length; x.textContent = x.textContent.replace(/\(\d+\)/, `(${n})`); });
+      const ff = $('#ibF'), c = ibCounts(); if (ff) $$('[data-ibf]', ff).forEach(x => { x.textContent = x.textContent.replace(/\(\d+\)/, `(${c[x.dataset.ibf]})`); });
     }
   });
   function renderProjects() {

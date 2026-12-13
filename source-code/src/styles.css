@@ -711,7 +711,6 @@ textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
 .svc-pick.bad .pick span{border-color:rgba(227,138,108,.45)}
 .f-legal{grid-column:1/-1;margin:-4px 0 0;font-size:12.5px;color:var(--dim)}.f-legal a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .ftr-bot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-.ib-mail{margin:0 0 14px;padding:14px 18px;border-radius:14px;border:1px solid rgba(227,138,108,.45);background:rgba(227,138,108,.08);color:#f3b49c;font-size:14px;line-height:1.6}.ib-mail b{color:#f6c9b6}
 .c-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .c-card{padding:28px;border-radius:22px;display:grid;gap:12px;align-content:start;background:linear-gradient(180deg,rgba(24,23,21,.86),rgba(10,10,12,.92));border:1px solid var(--line2)}
 .c-card:hover{border-color:rgba(214,178,110,.45)}
@@ -915,3 +914,4 @@ textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
 .pick-go .btn{justify-content:center;width:100%}
 @media (max-width:420px){.pick-go{grid-template-columns:1fr}.pick-go .btn-gold{order:-1}}
 @media (max-width:520px){.svc-card .foot.two{display:grid;grid-template-columns:1fr;gap:10px}.svc-card .foot.two .btn{justify-content:center;width:100%}}
+.admin-body .v-msg:empty{display:none}
