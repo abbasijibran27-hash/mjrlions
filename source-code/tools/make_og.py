@@ -55,7 +55,7 @@ async def main():
             src = info['img'].get('svc-' + s['id'])
             photo = ''
             if src:
-                f = ROOT / 'public' / (src + '-1600.webp')
+                f = ROOT / 'public' / (src.lstrip('/') + '-1600.webp')
                 if f.exists():
                     uri = 'data:image/webp;base64,' + base64.b64encode(f.read_bytes()).decode()
                     pv = info['pos'].get('svc-' + s['id']) or '50% 50%'

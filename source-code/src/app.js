@@ -186,6 +186,11 @@
   const sheet = $('#sheet'), sheetPanel = $('#sheetPanel');
   let lastFocus = null;
   const accItem = (ix, title, body, open) => `<div class="acc${open ? ' open' : ''}"><button class="acc-h" type="button" aria-expanded="${!!open}"><span class="ix">${ix}</span><span class="t">${title}</span><span class="pm" aria-hidden="true"></span></button><div class="acc-b"><div><div class="inner">${body}</div></div></div></div>`;
+  // articles from /blog about this service (list injected by the build as window.BLOG)
+  function insightsFor(id) {
+    const B = (window.BLOG || []).filter(b => b.service === id).slice(0, 4);
+    return B.length ? `<ul class="ins-list">${B.map(b => `<li><a href="/blog/${esc(b.slug)}">${esc(b.title)} <span class="arr">→</span></a></li>`).join('')}</ul><a class="ins-all" href="/blog">All insights →</a>` : '';
+  }
   function openService(id, o) {
     const s = SVC[id]; if (!s) return;
     o = o || {};
@@ -212,7 +217,8 @@
           ['Estimated Timeline', `<div class="timeline-pill">${VIS.icon('clock')}<span>${esc(s.timeline)}</span></div>`],
           ['Technologies', `<div class="techs">${s.tech.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>`],
           s.wins && s.wins.length ? ['Client Success Highlights', `<div class="wins">${s.wins.map(([b, t]) => `<div class="win"><b class="gold">${esc(b)}</b>${esc(t)}</div>`).join('')}</div>`] : null,
-          ['Frequently Asked Questions', faqs]
+          ['Frequently Asked Questions', faqs],
+          insightsFor(s.id) ? ['Related Insights', insightsFor(s.id)] : null
         ].filter(Boolean).map(([t, h], i) => accItem(String(i + 1).padStart(2, '0'), t, h, i === 0)).join('')}
         <div class="sd-cta"><div><div class="label">Ready?</div><div class="h-md" style="margin-top:8px">Start your ${esc(s.name)} project.</div></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-ghost" href="/pricing" data-close>View Pricing</a><a class="btn btn-gold" href="/project" data-svc="${s.id}" data-close data-mag>Start This Project <span class="arr">→</span></a></div></div>
       </div>`;

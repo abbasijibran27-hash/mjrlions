@@ -9,11 +9,11 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [x] UK | How to Choose a Digital Marketing Agency in the UK: 12 Questions to Ask | digital marketing agency UK | social-media-management → how-to-choose-a-digital-marketing-agency-uk
 - [x] US | Meta Ads vs TikTok Ads vs Google Ads for small businesses | Meta ads vs TikTok ads vs Google ads | performance-marketing → meta-ads-vs-tiktok-ads-vs-google-ads
 - [x] US | UGC Ads Explained for small e-commerce brands | UGC ads for ecommerce | ugc-production → ugc-ads-for-ecommerce-brands
+- [x] UK | What does social media management include? A guide for UK small businesses | social media management UK | social-media-management → what-does-social-media-management-include-uk
+- [x] US | How much does a small business website cost in the US? What you actually pay for | small business website cost | web-development → small-business-website-cost-us
+- [x] UK | Instagram Reels for UK small businesses: a simple weekly content plan | Instagram Reels for small business UK | social-media-management → instagram-reels-plan-uk-small-business
 
 ## Next
-- [ ] UK | What does social media management include? A guide for UK small businesses | social media management UK | social-media-management
-- [ ] US | How much does a small business website cost in the US? What you actually pay for | small business website cost | web-development
-- [ ] UK | Instagram Reels for UK small businesses: a simple weekly content plan | Instagram Reels for small business UK | social-media-management
 - [ ] US | Facebook ads for local businesses: a step-by-step setup guide | Facebook ads for local business | performance-marketing
 - [ ] UK | Website must-haves for UK small businesses (GDPR, cookies, speed and trust) | small business website UK | web-development
 - [ ] US | TikTok marketing for small businesses: how to start from zero | TikTok marketing for small business | social-media-management

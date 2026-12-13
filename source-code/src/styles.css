@@ -687,6 +687,10 @@ textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
 .how-contact a:hover{color:var(--gold2)}
 #page-complaint .how-steps li::before{color:#e3a08a}
 @media (max-width:860px){.route-cards{grid-template-columns:1fr}}
+.ins-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.ins-list a{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);color:#efe9dc;text-decoration:none;font-size:15px;line-height:1.45;transition:border-color .3s}
+.ins-list a:hover{border-color:var(--gold)}.ins-list .arr{color:var(--gold2)}
+.ins-all{font-size:14px;color:var(--gold2)}
 .c-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .c-card{padding:28px;border-radius:22px;display:grid;gap:12px;align-content:start;background:linear-gradient(180deg,rgba(24,23,21,.86),rgba(10,10,12,.92));border:1px solid var(--line2)}
 .c-card:hover{border-color:rgba(214,178,110,.45)}

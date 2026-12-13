@@ -162,6 +162,16 @@ ${body}
 `;
 }
 
+// small list for the main app (related insights inside service pages)
+export function listBlog(here) {
+  const dir = resolve(here, 'blog'), today = new Date().toISOString().slice(0, 10);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter(f => /^[a-z0-9-]+\.md$/.test(f)).map(f => {
+    const { fm } = front(readFileSync(resolve(dir, f), 'utf8'), f);
+    return { slug: f.replace(/\.md$/, ''), title: fm.title, service: fm.service || '', date: fm.date };
+  }).filter(b => b.date <= today).sort((a, b) => b.date.localeCompare(a.date));
+}
+
 export function buildBlog({ here, out, W }) {
   const dir = resolve(here, 'blog');
   if (!existsSync(dir)) return [];

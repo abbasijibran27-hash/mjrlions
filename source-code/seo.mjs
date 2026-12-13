@@ -116,3 +116,73 @@ export function sitemap(W, list, today, extra = []) {
     .concat(extra.map(e => `  <url><loc>${site}${e.path}</loc><lastmod>${e.lastmod || updated}</lastmod><priority>${e.path === '/blog' ? '0.7' : '0.6'}</priority></url>`));
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows.join('\n') + '\n</urlset>\n';
 }
+
+// ---------- server-rendered content for crawlers that don't run JavaScript (Bing, AI search engines, link previews).
+// The app replaces these containers with the full interactive version on load (same content), so visitors see no change.
+export function ssr(W, r) {
+  const site = W.SEO.site, C = W.CONTACT;
+  const tel = n => `<a href="tel:${n.replace(/\s/g, '')}">${esc(n)}</a>`;
+  const emails = (C.emails || []).map(e => typeof e === 'string' ? { l: 'Email', v: e } : e).filter(e => e.v.includes('@'));
+  const out = {};
+  out.orbit = W.SERVICES.map(s => `<a class="o-panel" href="/services/${s.id}">${esc(s.name)}</a>`).join('');
+  out.svcGrid = W.SERVICES.map(s => `<article class="svc-card"><h3><a href="/services/${s.id}">${esc(s.name)}</a></h3><p>${esc(s.desc)}</p>` +
+    `<ul>${(s.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul><p>${esc(s.price || '')}</p><a href="/services/${s.id}">Explore ${esc(s.name)}</a></article>`).join('');
+  out.priceGrid = (W.PRICING || []).map(p => `<article class="price-card"><h3>${esc(p.name)}</h3><p>${esc(p.d)}</p><p><strong>${esc(p.p)}</strong></p>` +
+    (p.svc ? `<a href="/services/${p.svc}">About ${esc(p.name)}</a> · ` : '') + `<a href="/project">Start a project</a></article>`).join('');
+  const contact = `<div><span>Helpline</span>${(C.helpline || []).map(tel).join('<br>')}</div><div><span>Complaints</span>${(C.complaints || []).map(tel).join('<br>')}</div>` +
+    `<div><span>Email</span>${emails.map(e => `${esc(e.l)}: <a href="mailto:${esc(e.v)}">${esc(e.v)}</a>`).join('<br>')}</div>`;
+  out.ftrContact = contact;
+  out.cGrid = contact + `<div><span>Start a project</span><a href="/project">Send us your brief</a></div><div><span>Complaints</span><a href="/complaint">File a complaint</a></div>`;
+  if (r.svc) {
+    const s = r.svc;
+    out.sheetPanel = `<article class="ssr-svc"><h2>${esc(s.name)}</h2><p>${esc(s.desc)}</p>` +
+      `<h3>What's included</h3><ul>${(s.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>` +
+      ((s.benefits || []).length ? `<h3>Why it matters</h3><ul>${s.benefits.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '') +
+      ((s.process || []).length ? `<h3>How we work</h3><ol>${s.process.map(f => `<li>${esc(f)}</li>`).join('')}</ol>` : '') +
+      ((s.tech || []).length ? `<h3>Tools</h3><p>${s.tech.map(esc).join(', ')}</p>` : '') +
+      `<h3>Pricing</h3><p>${esc(s.price || 'Custom quote')}. ${esc(s.timeline || '')}</p>` +
+      ((s.faqs || []).length ? `<h3>Frequently asked questions</h3>${s.faqs.map(f => `<h4>${esc(f.q)}</h4><p>${esc(f.a)}</p>`).join('')}` : '') +
+      `<p><a href="/project">Start a ${esc(s.name.toLowerCase())} project</a> · <a href="/pricing">See all prices</a> · <a href="/services">All services</a></p></article>`;
+  }
+  return out;
+}
+
+export function applySsr(html, parts) {
+  for (const [id, inner] of Object.entries(parts)) {
+    const re = new RegExp(`(id="${id}"[^>]*>)(</div>)`);
+    if (!re.test(html)) throw new Error(`SSR: container #${id} not found or not empty in src/index.html`);
+    html = html.replace(re, (m, a, b) => a + inner + b);
+  }
+  return html;
+}
+
+// ---------- /llms.txt: a plain summary for AI assistants and AI search (ChatGPT, Perplexity, Gemini …)
+export function llms(W, posts) {
+  const site = W.SEO.site, C = W.CONTACT;
+  const emails = (C.emails || []).map(e => typeof e === 'string' ? { l: 'Email', v: e } : e).filter(e => e.v.includes('@'));
+  return `# MJR Lion Agency
+
+> MJR Lion Agency (also written MJR Lion's) is a digital marketing agency for startups, e-commerce brands and small-to-mid businesses in the United Kingdom and the United States. Tagline: "Your Success Our Pride".
+
+## Services
+${W.SERVICES.map(s => `- [${s.name}](${site}/services/${s.id}): ${s.desc} ${s.price ? '(' + s.price + ')' : ''}`).join('\n')}
+
+## Key pages
+- [Home](${site}/)
+- [All services](${site}/services)
+- [Pricing](${site}/pricing)
+- [Start a project / get a quote](${site}/project)
+- [Team and team-member verification](${site}/team)
+- [Contact](${site}/contact)
+- [Complaints](${site}/complaint)
+- [Insights (blog)](${site}/blog)
+
+## Contact
+- Helpline: ${(C.helpline || []).join(', ')}
+${emails.map(e => `- ${e.l}: ${e.v}`).join('\n')}
+${(C.social || []).map(s => `- ${s.name}: ${s.url}`).join('\n')}
+
+## Insights
+${posts.map(p => `- [${p.title}](${site}/blog/${p.slug})`).join('\n')}
+`;
+}
