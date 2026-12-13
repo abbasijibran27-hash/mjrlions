@@ -60,7 +60,9 @@ function graph(W, r) {
   if (r.svc) {
     const s = r.svc, m = /\$(\d[\d,]*)\D+\$?(\d[\d,]*)/.exec(s.price || '');
     const service = { '@type': 'Service', '@id': url + '#service', name: s.name, serviceType: s.name, description: r.desc, url, provider: { '@id': site + '/#org' }, areaServed: org.areaServed };
+    const one = !m && /\$(\d[\d,]*)/.exec(s.price || '');
     if (m) service.offers = { '@type': 'AggregateOffer', priceCurrency: 'USD', lowPrice: m[1].replace(/,/g, ''), highPrice: m[2].replace(/,/g, ''), url: site + '/project' };
+    else if (one) service.offers = { '@type': 'Offer', priceCurrency: 'USD', price: one[1].replace(/,/g, ''), url: site + '/project' };
     g.push(service);
     if ((s.faqs || []).length) g.push({ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: s.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
   }

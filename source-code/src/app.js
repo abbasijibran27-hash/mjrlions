@@ -331,9 +331,9 @@
     const c = type === 'complaint';
     const subject = c ? `Complaint ${ref} — ${d.service || 'Service'} — ${d.name}` : `New inquiry ${ref} — ${d.service || 'General'} — ${d.name}`;
     const fields = c ? { 'Reference': ref, 'Type': 'Complaint', 'Name': d.name, 'WhatsApp': d.phone, 'Address': d.address, 'Service taken': d.service, 'Problem': d.message }
-      : { 'Reference': ref, 'Type': 'New project / Inquiry', 'Name': d.name, 'Email': d.email, 'Phone': d.phone || '—', 'WhatsApp': d.whatsapp || '—', 'Company': d.company || '—', 'Brand': d.brand || '—', 'Services': d.service || '—', 'Message': d.message };
+      : { 'Reference': ref, 'Type': 'New project / Inquiry', 'Name': d.name, 'Email': d.email, 'Phone': d.phone || '—', 'WhatsApp': d.whatsapp || '—', 'Company': d.company || '—', 'Brand': d.brand || '—', 'Services': d.service || '—', 'Message': d.message, 'Sent from page': location.origin + location.pathname };
     try {
-      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify({ access_key: key, subject, from_name: 'MJR LION AGENCY Website', ...(d.email ? { replyto: d.email } : {}), ...fields, botcheck: '' }) });
       const j = await r.json().catch(() => ({}));
       return !!j.success;
@@ -820,7 +820,16 @@
   async function renderInbox() {
     portalEl.innerHTML = `${tabsHTML()}<div class="pj-bar glass"><div><div class="label">Website messages</div><b>Inquiries &amp; complaints</b></div>
       <label class="sr" for="ibQ">Search messages</label><input class="fi" id="ibQ" placeholder="Search by name, email, service or reference…" value="${esc(PJ.q)}"></div>
-      <div class="ib-filter" id="ibF"></div><div id="ibList"><div class="sk"></div><div class="sk"></div></div>`;
+      <div class="ib-mail" id="ibMail" hidden></div><div class="ib-filter" id="ibF"></div><div id="ibList"><div class="sk"></div><div class="sk"></div></div>`;
+    // warn the owner when website messages are NOT being emailed (no Web3Forms key saved yet)
+    formCfg = null;
+    getFormCfg().then(c => {
+      const el = $('#ibMail'); if (!el) return;
+      const miss = [!c.services && 'Services (project & booking forms)', !c.complaints && 'Complaints'].filter(Boolean);
+      if (!miss.length) return;
+      el.hidden = false;
+      el.innerHTML = `<b>Email delivery is OFF for: ${miss.join(' and ')}.</b> These messages are only saved here. ${US.me.role === 'owner' ? 'Open the Admin Panel → “Website form emails” and paste your free Web3Forms access key to receive every message in Gmail.' : 'Ask the owner to add the Web3Forms key in the Admin Panel.'}`;
+    });
     $('#ibQ').oninput = e => { PJ.q = e.target.value; drawInbox(); };
     const r = await uapi('/api/admin/inbox');
     if (r.status === 401) return logout(true);

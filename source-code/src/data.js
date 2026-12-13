@@ -158,7 +158,7 @@ window.SERVICES = [
     wins: [], // add real client results here later, e.g. [['+120%', 'Traffic in 90 days for Client X']]
     chip: 'Brand-trained AI',
     art: 'Professional AI creative workflow',
-    price: 'AI Content Creation is priced on a custom quote — based on content volume and platforms'
+    price: 'AI Content Creation is $250 per content sprint'
   }
 ];
 
@@ -194,7 +194,7 @@ window.PRICING = [
   { name: 'Paid Ads', d: 'TikTok Ads · Facebook Ads · Instagram Ads · Google Ads', p: '$300–$349', unit: '/ month', note: 'Price covers our monthly management fee only — ad spend is paid separately.', svc: 'performance-marketing' },
   { name: 'Web Development', d: 'Per project · bespoke, fast, conversion-built sites', p: '$499–$699', svc: 'web-development' },
   { name: 'Content Creation / Writing', d: 'Per month · SEO-native copy, scripts, newsletters', p: '$499–$599', svc: 'content-writing' },
-  { name: 'AI Content Creation', d: 'Per content sprint · posts, scripts, hooks, blog copy', p: 'Custom quote', svc: 'ai-content-creation' }
+  { name: 'AI Content Creation', d: 'Per content sprint · posts, scripts, hooks, blog copy', p: '$250', svc: 'ai-content-creation' }
 ];
 
 window.CONTACT = {
@@ -237,6 +237,6 @@ window.SEO = {
     'ugc-production': { title: 'UGC Video Ads Production | MJR Lion Agency', desc: 'Creator-led UGC ads that feel native and convert: briefs, vetted creators and platform-ready variants. UGC ads from $200 per batch.' },
     'content-writing': { title: 'Content Writing & Copywriting Services | MJR Lion Agency', desc: 'SEO blog posts, website copy and campaign content in your brand voice. Content writing from $499 per month.' },
     'lead-generation': { title: 'Lead Generation Services for B2B & B2C | MJR Lion Agency', desc: 'Outbound sequences, landing pages, CRM automation and lead scoring that bring qualified leads. Lead generation from $100 per month.' },
-    'ai-content-creation': { title: 'AI Content Creation Services | MJR Lion Agency', desc: 'Brand-trained AI content for posts, scripts, hooks and blog copy, refined by human editors and published at scale.' }
+    'ai-content-creation': { title: 'AI Content Creation Services | MJR Lion Agency', desc: 'Brand-trained AI content for posts, scripts, hooks and blog copy, refined by human editors. AI content creation from $250 per content sprint.' }
   }
 };
