@@ -3184,6 +3184,10 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
         <form id="mkForm"><label class="sr" for="mkS">Services email key</label><input class="fi" id="mkS" placeholder="Services email — access key" maxlength="40" autocomplete="off" spellcheck="false">
         <label class="sr" for="mkC">Complaints email key</label><input class="fi" id="mkC" placeholder="Complaints email — access key" maxlength="40" autocomplete="off" spellcheck="false">
         <button class="btn btn-ghost btn-sm" type="submit">Save Email Keys</button><div class="v-msg" id="mkMsg" role="status"></div></form>` : ''}
+      ${owner ? `<hr><div class="label">Change username</div>
+      <form id="unForm"><label class="sr" for="unN">New username</label><input class="fi" id="unN" placeholder="New username (3–30: letters, numbers, . _ -)" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label class="sr" for="unP">Current password</label><input class="fi" id="unP" type="password" autocomplete="current-password" placeholder="Current password (to confirm)">
+      <button class="btn btn-ghost btn-sm" type="submit">Update Username</button><div class="v-msg" id="unMsg" role="status"></div></form>` : ''}
       <hr><div class="label">Change password</div>
       <form id="pwForm"><label class="sr" for="pwC">Current password</label><input class="fi" id="pwC" type="password" autocomplete="current-password" placeholder="Current password">
       <label class="sr" for="pwN">New password</label><input class="fi" id="pwN" type="password" autocomplete="new-password" placeholder="New password (10+ characters)">
@@ -3198,6 +3202,17 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
       if (r.data.ok) { $('#pwC').value = ''; $('#pwN').value = ''; }
     };
     if (!owner) return;
+    $('#unForm').onsubmit = async e => {
+      e.preventDefault();
+      const m = $('#unMsg'), v = $('#unN').value.trim().toLowerCase();
+      if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(v)) { m.className = 'v-msg err'; m.textContent = 'Use 3–30 characters: letters, numbers, dot, dash or underscore.'; return; }
+      m.className = 'v-msg'; m.textContent = 'Saving…';
+      const r = await uapi('/api/admin/username', 'POST', { next: v, current: $('#unP').value });
+      if (r.status === 401 && r.data.error === 'unauthorized') return logout(true);
+      m.className = 'v-msg ' + (r.data.ok ? 'ok' : 'err');
+      m.textContent = r.data.ok ? `Username updated. Next time, log in with: ${r.data.username}` : ({ invalid: 'Current password is incorrect.', username_taken: 'An admin already uses this username.', username_format: 'Use 3–30 characters: letters, numbers, dot, dash or underscore.' }[r.data.error] || errText(r));
+      if (r.data.ok) { $('#unN').value = ''; $('#unP').value = ''; }
+    };
     const list = async () => {
       const r = await uapi('/api/admin/users');
       if (r.status === 401) return logout(true);

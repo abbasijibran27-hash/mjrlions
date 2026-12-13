@@ -183,7 +183,7 @@ async function login(request, env) {
   let db; try { db = await load(env); } catch { return json({ ok: false, error: 'not_configured' }, 503); }
   await sleep(300);
   let user = null;
-  if (u === db.owner.username) {
+  if (u === await ownerUser(env, db)) {
     const override = kvOK(env) ? await env.UPDATES.get('owner_pw', 'json') : null;
     const rec = override || db.owner;
     if (same(await hashPw(pw, rec.salt), rec.hash)) user = { u, name: db.owner.name, role: 'owner', title: 'Owner' };
@@ -193,6 +193,21 @@ async function login(request, env) {
   }
   if (!user) { failed('l:' + ip); return json({ ok: false, error: 'invalid' }, 401); }
   return json({ ok: true, token: await issue(env, user), me: { u: user.u, name: user.name, role: user.role, title: user.title } });
+}
+
+// the owner can change their login username from the Admin Panel (stored in KV; the default comes from the vault)
+async function ownerUser(env, db) { return (kvOK(env) && await env.UPDATES.get('owner_user')) || db.owner.username; }
+async function changeUsername(request, env, me) {
+  if (me.r !== 'owner') return json({ ok: false, error: 'forbidden' }, 403);
+  let b; try { b = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
+  const next = String(b.next || '').trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(next)) return json({ ok: false, error: 'username_format' }, 400);
+  const db = await load(env);
+  const rec = (await env.UPDATES.get('owner_pw', 'json')) || db.owner;
+  if (!same(await hashPw(String(b.current || ''), rec.salt), rec.hash)) { await sleep(300); return json({ ok: false, error: 'invalid' }, 401); }
+  if ((await admins(env)).some(a => a.u === next)) return json({ ok: false, error: 'username_taken' }, 400);
+  await env.UPDATES.put('owner_user', next);
+  return json({ ok: true, username: next });
 }
 
 async function changePassword(request, env, me) {
@@ -229,7 +244,8 @@ async function users(request, env, me, id) {
     if (name.length < 2) return json({ ok: false, error: 'name' }, 400);
     if (list.length >= 25) return json({ ok: false, error: 'limit' }, 400);
     let u = slug(name), n = 1;
-    while (u === 'owner' || list.some(a => a.u === u)) u = slug(name) + (++n);
+    const ownerU = await ownerUser(env, await load(env));
+    while (u === 'owner' || u === ownerU || list.some(a => a.u === u)) u = slug(name) + (++n);
     const password = genPassword(), salt = tob64(rand(16));
     list.push({ u, name, title, salt, hash: await hashPw(password, salt), at: Date.now() });
     await env.UPDATES.put('admins', JSON.stringify(list));
@@ -524,6 +540,7 @@ export default {
       if (!me) return json({ ok: false, error: 'unauthorized' }, 401);
       if (p === '/api/admin/me') return json({ ok: true, me: { u: me.u, name: me.n, role: me.r, title: me.t } });
       if (p === '/api/admin/password' && M === 'POST') return await changePassword(request, env, me);
+      if (p === '/api/admin/username' && M === 'POST') return await changeUsername(request, env, me);
       if (p === '/api/admin/users') return await users(request, env, me);
       if (p.startsWith('/api/admin/users/') && M === 'DELETE') return await users(request, env, me, decodeURIComponent(p.slice(17)));
       if (p === '/api/admin/inbox') return await inbox(request, env, me);
