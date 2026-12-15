@@ -132,8 +132,7 @@ export function ssr(W, r) {
   out.priceGrid = (W.PRICING || []).map(p => `<article class="price-card"><h3>${esc(p.name)}</h3><p>${esc(p.d)}</p><p><strong>${esc(p.p)}</strong></p>` +
     (p.svc ? `<a href="/services/${p.svc}">About ${esc(p.name)}</a> · ` : '') + `<a href="/project">Start a project</a></article>`).join('');
   const contact = `<div><span>Helpline</span>${(C.helpline || []).map(tel).join('<br>')}</div><div><span>Complaints</span>${(C.complaints || []).map(tel).join('<br>')}</div>` +
-    `<div><span>Email</span>${emails.map(e => `${esc(e.l)}: <a href="mailto:${esc(e.v)}">${esc(e.v)}</a>`).join('<br>')}</div>` +
-    (C.website ? `<div><span>Website</span><a href="${esc(C.website)}">${esc(C.website.replace(/^https?:\/\//, ''))}</a></div>` : '');
+    `<div><span>Email</span>${emails.map(e => `${esc(e.l)}: <a href="mailto:${esc(e.v)}">${esc(e.v)}</a>`).join('<br>')}</div>`;
   out.ftrContact = contact;
   out.cGrid = contact + `<div><span>Start a project</span><a href="/project">Send us your brief</a></div><div><span>Complaints</span><a href="/complaint">File a complaint</a></div>`;
   if (r.svc) {

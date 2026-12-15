@@ -279,13 +279,11 @@
   const tel = n => `<a href="tel:${n.replace(/\s/g, '')}">${esc(n)}</a>`;
   const mail = m => m.includes('@') ? `<a href="mailto:${esc(m)}">${esc(m)}</a>` : esc(m);
   const mailW = m => m.includes('@') ? `<a href="mailto:${esc(m)}">${esc(m).replace('@', '@<wbr>')}</a>` : esc(m);   // long addresses wrap after the @ only
-  const site = C.website ? `<a href="${esc(C.website)}">${esc(C.website.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a>` : '';
   const emLine = e => typeof e === 'string' ? `<div class="em-line">${mailW(e)}</div>` : `<div class="em-line"><small>${esc(e.l)}</small>${mailW(e.v)}</div>`;
   $('#cGrid').innerHTML = [
     { i: 'mail', l: 'Email', v: C.emails.map(emLine).join('') },
     { i: 'phone', l: 'Helpline', v: C.helpline.map(tel).join('<br>') },
-    { i: 'alert', l: 'Complaints', v: C.complaints.map(tel).join('<br>') },
-    ...(site ? [{ i: 'globe', l: 'Website', v: site }] : [])
+    { i: 'alert', l: 'Complaints', v: C.complaints.map(tel).join('<br>') }
   ].map((c, i) => `<div class="c-card tilt" data-r style="--d:${i * .08}s"><div class="c-ico z2">${VIS.icon(c.i)}</div><div class="label z1">${c.l}</div><div class="v z2">${c.v}</div>${c.i === 'alert' ? '<a class="btn btn-ghost btn-sm c-act z2" href="/complaint">File a Complaint <span class="arr">→</span></a>' : ''}</div>`).join('');
   { // direct contact under each form: services email on the project page, complaints email/number on the complaint page
     const em = k => { const e = C.emails.find(x => typeof x === 'object' && x.l.toLowerCase().includes(k)); return e ? e.v : ''; };
@@ -293,7 +291,7 @@
     $('#projContact').innerHTML = `${sv ? `<div><span class="label">Prefer email?</span>${mailW(sv)}</div>` : ''}<div><span class="label">Helpline</span>${C.helpline.map(tel).join('<br>')}</div>`;
     $('#cmpContact').innerHTML = `${cp ? `<div><span class="label">Complaints email</span>${mailW(cp)}</div>` : ''}<div><span class="label">Complaints line</span>${C.complaints.map(tel).join('<br>')}</div>`;
   }
-  $('#ftrContact').innerHTML = `<div><span>Helpline</span>${C.helpline.map(tel).join('<br>')}</div><div><span>Complaints</span>${tel(C.complaints[0])}</div><div><span>Email</span>${C.emails.map(emLine).join('')}</div>${site ? `<div><span>Website</span>${site}</div>` : ''}`;
+  $('#ftrContact').innerHTML = `<div><span>Helpline</span>${C.helpline.map(tel).join('<br>')}</div><div><span>Complaints</span>${tel(C.complaints[0])}</div><div><span>Email</span>${C.emails.map(emLine).join('')}</div>`;
   const SOC = [...(C.website ? [{ name: 'Website', handle: C.website.replace(/^https?:\/\//, '').replace(/\/$/, ''), url: C.website }] : []), ...(C.social || [])].filter(s => s && /^https:\/\//.test(s.url));
   const socPill = s => `<a class="soc-pill" href="${esc(s.url)}" target="_blank" rel="noopener me" aria-label="${esc(s.name)} ${esc(s.handle || '')} (opens in a new tab)"><span class="soc-n">${esc(s.name)}</span>${s.handle ? `<span class="soc-h">${esc(s.handle)}</span>` : ''}<span class="arr" aria-hidden="true">↗</span></a>`;
   if (SOC.length) {

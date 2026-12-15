@@ -34,7 +34,7 @@ function inline(t) {
   t = t.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
   t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, href) => {
     const h = href.replace(/&amp;/g, '&');
-    const ext = /^https?:\/\//.test(h) && !/^https:\/\/mjrlionagency\.com/.test(h);
+    const ext = /^https?:\/\//.test(h) && !/^https:\/\/mjrlionsagency\.com/.test(h);
     return `<a href="${esc(h)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${txt}</a>`;
   });
   return t;

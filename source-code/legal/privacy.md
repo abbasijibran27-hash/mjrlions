@@ -5,7 +5,7 @@ date: 2026-12-13
 ---
 **Last updated: 13 December 2026**
 
-This policy explains what personal information MJR Lion Agency ("MJR Lion's", "we", "us") collects through mjrlionagency.com and when you contact us, why we use it, who we share it with and the choices you have.
+This policy explains what personal information MJR Lion Agency ("MJR Lion's", "we", "us") collects through mjrlionsagency.com and when you contact us, why we use it, who we share it with and the choices you have.
 
 ## Who we are
 

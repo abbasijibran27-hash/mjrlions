@@ -5,7 +5,7 @@ date: 2026-12-13
 ---
 **Last updated: 13 December 2026**
 
-These terms apply when you use mjrlionagency.com, the website of MJR Lion Agency ("MJR Lion's", "we", "us"). By using the website, you agree to them.
+These terms apply when you use mjrlionsagency.com, the website of MJR Lion Agency ("MJR Lion's", "we", "us"). By using the website, you agree to them.
 
 ## Information on this website
 

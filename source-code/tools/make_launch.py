@@ -23,7 +23,7 @@ p{{margin-top:22px;font-size:22px;color:#cfc8ba}}
 </style></head><body><div class="bg"></div><div class="rays"></div><div class="dots">{dots}</div><div class="frame"></div>
 <div class="in">{fav}<div class="k">MJR LION AGENCY</div><h1>We’re officially <em>live.</em></h1>
 <p>Websites · Social Media · Paid Ads · Video · AI Content · Lead Generation</p>
-<div class="row"><span class="pill">Now taking projects</span><span class="d">mjrlionagency.com</span></div></div></body></html>"""
+<div class="row"><span class="pill">Now taking projects</span><span class="d">mjrlionsagency.com</span></div></div></body></html>"""
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')

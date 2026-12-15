@@ -28,7 +28,7 @@ p{margin-top:20px;font-size:23px;line-height:1.45;color:#c9c2b4;max-width:var(--
 </style></head><body><div class="bg"></div>__PHOTO__<div class="frame"></div>
 <div class="in" style="__STYLE__"><div class="brand">__MARK__<div><b>MJR LION</b><small>AGENCY</small></div></div>
 <div class="kick">__KICK__</div><h1>__H1__</h1><p>__P__</p>
-<div class="foot"><span class="pill">__PILL__</span><span>mjrlionagency.com</span></div></div></body></html>"""
+<div class="foot"><span class="pill">__PILL__</span><span>mjrlionsagency.com</span></div></div></body></html>"""
 
 async def main():
     async with async_playwright() as p:

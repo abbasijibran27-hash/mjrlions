@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /portal
 
-Sitemap: https://mjrlionagency.com/sitemap.xml
+Sitemap: https://mjrlionsagency.com/sitemap.xml
