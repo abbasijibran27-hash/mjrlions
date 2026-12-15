@@ -2762,7 +2762,7 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
     $('#cmpContact').innerHTML = `${cp ? `<div><span class="label">Complaints email</span>${mailW(cp)}</div>` : ''}<div><span class="label">Complaints line</span>${C.complaints.map(tel).join('<br>')}</div>`;
   }
   $('#ftrContact').innerHTML = `<div><span>Helpline</span>${C.helpline.map(tel).join('<br>')}</div><div><span>Complaints</span>${tel(C.complaints[0])}</div><div><span>Email</span>${C.emails.map(emLine).join('')}</div>${site ? `<div><span>Website</span>${site}</div>` : ''}`;
-  const SOC = (C.social || []).filter(s => s && /^https:\/\//.test(s.url));
+  const SOC = [...(C.website ? [{ name: 'Website', handle: C.website.replace(/^https?:\/\//, '').replace(/\/$/, ''), url: C.website }] : []), ...(C.social || [])].filter(s => s && /^https:\/\//.test(s.url));
   const socPill = s => `<a class="soc-pill" href="${esc(s.url)}" target="_blank" rel="noopener me" aria-label="${esc(s.name)} ${esc(s.handle || '')} (opens in a new tab)"><span class="soc-n">${esc(s.name)}</span>${s.handle ? `<span class="soc-h">${esc(s.handle)}</span>` : ''}<span class="arr" aria-hidden="true">↗</span></a>`;
   if (SOC.length) {
     const sr = $('#socRow'); sr.hidden = false;
