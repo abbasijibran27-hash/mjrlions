@@ -12,11 +12,11 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [x] UK | What does social media management include? A guide for UK small businesses | social media management UK | social-media-management → what-does-social-media-management-include-uk
 - [x] US | How much does a small business website cost in the US? What you actually pay for | small business website cost | web-development → small-business-website-cost-us
 - [x] UK | Instagram Reels for UK small businesses: a simple weekly content plan | Instagram Reels for small business UK | social-media-management → instagram-reels-plan-uk-small-business
+- [x] US | Facebook ads for local businesses: a step-by-step setup guide | Facebook ads for local business | performance-marketing → facebook-ads-for-local-businesses
+- [x] UK | Website must-haves for UK small businesses (GDPR, cookies, speed and trust) | small business website UK | web-development → website-must-haves-uk-small-business
+- [x] US | TikTok marketing for small businesses: how to start from zero | TikTok marketing for small business | social-media-management → tiktok-marketing-for-small-business
 
 ## Next
-- [ ] US | Facebook ads for local businesses: a step-by-step setup guide | Facebook ads for local business | performance-marketing
-- [ ] UK | Website must-haves for UK small businesses (GDPR, cookies, speed and trust) | small business website UK | web-development
-- [ ] US | TikTok marketing for small businesses: how to start from zero | TikTok marketing for small business | social-media-management
 - [ ] UK | Brand identity on a budget: logo, colours and fonts for UK start-ups | brand identity for startups UK | graphic-design
 - [ ] US | Lead generation for small businesses: 9 channels that bring real enquiries | lead generation for small business | lead-generation
 - [ ] UK | How to write product descriptions that sell (with UK examples) | product description writing | content-writing
