@@ -250,7 +250,7 @@ ${p.html}
     { '@type': 'Blog', '@id': site + '/blog#blog', name: 'MJR Lion Agency — Insights', url: site + '/blog', publisher: { '@id': site + '/#org' },
       blogPost: posts.slice(0, 30).map(p => ({ '@type': 'BlogPosting', headline: p.fm.title, url: site + p.path, datePublished: p.fm.date })) },
     { '@type': 'BreadcrumbList', itemListElement: [['Home', site + '/'], ['Insights', site + '/blog']].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) }] };
-  writeFileSync(resolve(out, 'website/blog.html'), page({ site, title: 'Insights: Marketing Guides for UK & US Businesses | MJR Lion Agency', desc: 'Practical guides on social media, paid ads, websites, video and AI content for startups, e-commerce brands and small businesses in the UK and US.', path: '/blog', og: 'mjr-lion-agency', jsonld: idxLd, body: idxBody, fav }));
+  writeFileSync(resolve(out, 'website/blog.html'), page({ site, title: 'Marketing Guides for UK & US Businesses | MJR Lion Agency', desc: 'Practical guides on social media, paid ads, websites, video and AI content for startups, e-commerce brands and small businesses in the UK and US.', path: '/blog', og: 'mjr-lion-agency', jsonld: idxLd, body: idxBody, fav }));
 
   // RSS
   const rfc = d => new Date(d + 'T09:00:00Z').toUTCString();
