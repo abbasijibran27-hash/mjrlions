@@ -52,7 +52,8 @@
 
   document.body.insertAdjacentHTML('afterbegin', VIS.DEFS);
   $('#logoMark').outerHTML = VIS.lionMark('lm-h');
-  $('#ftrMark').outerHTML = VIS.lionMark('lm-f');
+  $('#logoWord').outerHTML = VIS.wordMark('wm-h');
+  $('#ftrMark').outerHTML = VIS.logoLockup('lu-f');
   $('#yr').textContent = new Date().getFullYear();
 
   /* ------------------------------------------------------------ 3D engine */

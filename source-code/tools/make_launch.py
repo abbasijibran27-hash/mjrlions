@@ -3,7 +3,7 @@ import asyncio, pathlib, hashlib, random
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 import subprocess
-fav = subprocess.run(['node', str(ROOT / 'tools/lion_mark.mjs')], capture_output=True, text=True, check=True).stdout.replace('<svg ', '<svg width="170" height="177" ')
+fav = subprocess.run(['node', str(ROOT / 'tools/lion_mark.mjs'), 'lockup'], capture_output=True, text=True, check=True).stdout.replace('<svg ', '<svg height="250" ', 1)
 random.seed(7)
 dots = ''.join(f'<i style="left:{random.uniform(2,98):.1f}%;top:{random.uniform(2,98):.1f}%;width:{s}px;height:{s}px;opacity:{random.uniform(.15,.6):.2f}"></i>' for s in [random.choice([2,2,3,3,4,5]) for _ in range(70)])
 HTML = f"""<!doctype html><html><head><meta charset="utf-8"><style>
@@ -21,7 +21,7 @@ p{{margin-top:22px;font-size:22px;color:#cfc8ba}}
 .pill{{padding:12px 24px;border-radius:999px;background:linear-gradient(90deg,#b8914d,#f1d9a0);color:#141210;font-weight:700;font-size:15px;letter-spacing:.16em;text-transform:uppercase}}
 .d{{font-size:18px;color:#a6a199;letter-spacing:.04em}}
 </style></head><body><div class="bg"></div><div class="rays"></div><div class="dots">{dots}</div><div class="frame"></div>
-<div class="in">{fav}<div class="k">MJR LION AGENCY</div><h1>We’re officially <em>live.</em></h1>
+<div class="in">{fav}<h1 style="margin-top:26px">We’re officially <em>live.</em></h1>
 <p>Websites · Social Media · Paid Ads · Video · AI Content · Lead Generation</p>
 <div class="row"><span class="pill">Now taking projects</span><span class="d">mjrlionsagency.com</span></div></div></body></html>"""
 async def main():

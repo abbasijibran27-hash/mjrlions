@@ -107,7 +107,7 @@ main{position:relative;z-index:2;overflow-x:clip}
 .hdr-in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:78px;max-width:1480px;margin:0 auto;padding:0 clamp(18px,3vw,40px)}
 .hdr.solid{background:rgba(6,6,8,.92);border-bottom:1px solid var(--line2)}
 .brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.brand svg{width:42px;height:42px}
+.brand .lion-mark{height:46px;width:auto;aspect-ratio:430/376}.brand .word-mark{height:22px;width:auto;aspect-ratio:823/150}
 .brand-t{display:flex;flex-direction:column;line-height:1}
 .brand-t b{font:700 15px/1 var(--fh);letter-spacing:.08em}
 .brand-t span{font:600 8.5px/1 var(--fl);letter-spacing:.46em;color:var(--gold);margin-top:5px}
@@ -149,7 +149,7 @@ main{position:relative;z-index:2;overflow-x:clip}
   .burger{display:block}
   .hdr-track{display:inline-flex;margin-left:auto;padding:.8em 1.1em;font-size:9.5px;letter-spacing:.16em}
   .hdr-in{gap:10px;height:70px}
-  .brand svg{width:38px;height:38px}
+  .brand .lion-mark{height:40px}.brand .word-mark{height:19px}
   .brand-t span{display:block}
 }
 @media (max-width:380px){.hdr-track{display:none}}
@@ -542,7 +542,7 @@ main{position:relative;z-index:2;overflow-x:clip}
 .post{padding:22px 24px;border-radius:22px}
 .post-h{display:flex;align-items:center;gap:12px}
 .post-av{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:#0b0b0d;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
-.post-av svg{width:40px;height:40px}
+.post-av svg{width:34px;height:30px}
 .post-av .glow,.post-av .shine{animation:none}
 .post-au{font:600 15px/1.2 var(--fh);display:flex;align-items:center;gap:7px}
 .post-au i{width:16px;height:16px;border-radius:50%;background:linear-gradient(120deg,#c9a253,#f1d9a0);color:#120c04;font:700 10px/16px var(--fb);text-align:center;font-style:normal}
@@ -801,7 +801,7 @@ textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
 .ftr{position:relative;z-index:2;margin-top:40px;padding:clamp(60px,8vw,100px) 0 30px;border-top:1px solid var(--line2);background:linear-gradient(180deg,rgba(5,5,6,.6),#050506 40%)}
 .ftr-top{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:clamp(30px,5vw,70px)}
 .ftr-brand{display:grid;gap:18px;align-content:start}
-.ftr-brand .lion-mark{width:86px;height:86px}
+.ftr-brand .logo-lockup{width:230px;max-width:80%;height:auto;aspect-ratio:835/620}
 .ftr-brand h3{font:700 1.7rem/1.1 var(--fh);letter-spacing:.04em}
 .ftr-brand p{font:600 12px/1 var(--fl);letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
 .ftr h4{font:600 10px/1 var(--fl);letter-spacing:.28em;text-transform:uppercase;color:var(--dim);margin-bottom:18px}

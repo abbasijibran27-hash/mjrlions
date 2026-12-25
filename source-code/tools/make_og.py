@@ -16,7 +16,7 @@ CARD = r"""<!doctype html><html><head><meta charset="utf-8"><style>
 .frame{position:absolute;inset:26px;border:1px solid rgba(214,178,110,.28);border-radius:26px}
 .in{position:absolute;left:78px;top:70px;bottom:70px;width:var(--w,1040px);display:flex;flex-direction:column}
 .brand{display:flex;align-items:center;gap:16px}
-.brand svg{width:64px;height:64px}
+.brand .lm{height:66px;width:auto}.brand .wm{height:31px;width:auto}
 .brand b{display:block;font-weight:700;font-size:23px;letter-spacing:.06em}
 .brand small{display:block;font-weight:600;font-size:12px;letter-spacing:.42em;color:#d6b26e;margin-top:2px}
 .kick{margin-top:auto;font-weight:600;font-size:15px;letter-spacing:.32em;text-transform:uppercase;color:#d6b26e}
@@ -26,7 +26,7 @@ p{margin-top:20px;font-size:23px;line-height:1.45;color:#c9c2b4;max-width:var(--
 .foot{margin-top:30px;display:flex;align-items:center;gap:18px;font-size:17px;color:#9a9385}
 .pill{padding:10px 20px;border-radius:999px;background:linear-gradient(90deg,#b8914d,#f1d9a0);color:#141210;font-weight:700;font-size:15px;letter-spacing:.14em;text-transform:uppercase}
 </style></head><body><div class="bg"></div>__PHOTO__<div class="frame"></div>
-<div class="in" style="__STYLE__"><div class="brand">__MARK__<div><b>MJR LION</b><small>AGENCY</small></div></div>
+<div class="in" style="__STYLE__"><div class="brand">__MARK__</div>
 <div class="kick">__KICK__</div><h1>__H1__</h1><p>__P__</p>
 <div class="foot"><span class="pill">__PILL__</span><span>mjrlionsagency.com</span></div></div></body></html>"""
 
@@ -39,7 +39,8 @@ async def main():
         await pg.add_script_tag(content=vis_js)
         info = await pg.evaluate("""() => ({ mark: VIS.lionMark('ogm'), services: SERVICES.map(s => ({ id: s.id, name: s.name, price: s.price || '' })), img: SITE_CONFIG.IMAGES, pos: SITE_CONFIG.IMAGE_POS || {} })""")
         import subprocess
-        mark = subprocess.run(['node', str(ROOT / 'tools/lion_mark.mjs')], capture_output=True, text=True, check=True).stdout.replace('<svg ', '<svg width="66" height="69" ')
+        logo = lambda kind, cls: subprocess.run(['node', str(ROOT / 'tools/lion_mark.mjs'), kind], capture_output=True, text=True, check=True).stdout.replace('<svg ', f'<svg class="{cls}" ', 1)
+        mark = logo('lion', 'lm') + logo('word', 'wm')
         out = ROOT / 'public/og'
         async def shot(name, html):
             await pg.set_content(html, wait_until='load')
