@@ -16,5 +16,5 @@
     { "binding": "UPDATES" }
   ],
   // Once a day: tell IndexNow (Bing and others) about changed pages — see indexNow() in worker/index.js
-  "triggers": { "crons": ["23 4 * * *", "*/2 * * * *"] }
+  "triggers": { "crons": ["23 4 * * *"] }
 }
