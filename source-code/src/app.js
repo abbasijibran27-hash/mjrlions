@@ -51,8 +51,7 @@
   const isMobile = () => window.innerWidth < 760 || window.innerWidth / window.innerHeight < .8;
 
   document.body.insertAdjacentHTML('afterbegin', VIS.DEFS);
-  $('#logoMark').outerHTML = VIS.lionMark('lm-h');
-  $('#logoWord').outerHTML = VIS.wordMark('wm-h');
+  $('#logoMark').outerHTML = VIS.logoLockup('lu-h');
   $('#ftrMark').outerHTML = VIS.logoLockup('lu-f');
   $('#yr').textContent = new Date().getFullYear();
 

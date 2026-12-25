@@ -16,7 +16,7 @@ CARD = r"""<!doctype html><html><head><meta charset="utf-8"><style>
 .frame{position:absolute;inset:26px;border:1px solid rgba(214,178,110,.28);border-radius:26px}
 .in{position:absolute;left:78px;top:70px;bottom:70px;width:var(--w,1040px);display:flex;flex-direction:column}
 .brand{display:flex;align-items:center;gap:16px}
-.brand .lm{height:66px;width:auto}.brand .wm{height:31px;width:auto}
+.brand .lu{height:118px;width:auto}
 .brand b{display:block;font-weight:700;font-size:23px;letter-spacing:.06em}
 .brand small{display:block;font-weight:600;font-size:12px;letter-spacing:.42em;color:#d6b26e;margin-top:2px}
 .kick{margin-top:auto;font-weight:600;font-size:15px;letter-spacing:.32em;text-transform:uppercase;color:#d6b26e}
@@ -40,7 +40,7 @@ async def main():
         info = await pg.evaluate("""() => ({ mark: VIS.lionMark('ogm'), services: SERVICES.map(s => ({ id: s.id, name: s.name, price: s.price || '' })), img: SITE_CONFIG.IMAGES, pos: SITE_CONFIG.IMAGE_POS || {} })""")
         import subprocess
         logo = lambda kind, cls: subprocess.run(['node', str(ROOT / 'tools/lion_mark.mjs'), kind], capture_output=True, text=True, check=True).stdout.replace('<svg ', f'<svg class="{cls}" ', 1)
-        mark = logo('lion', 'lm') + logo('word', 'wm')
+        mark = logo('lockup', 'lu')
         out = ROOT / 'public/og'
         async def shot(name, html):
             await pg.set_content(html, wait_until='load')
@@ -79,7 +79,7 @@ async def main():
             await pg.set_viewport_size({'width': size, 'height': size})
             inner = int(size * (1 - 2 * pad))
             bg = '#050506' if pad else 'transparent'
-            svg_full = svg.replace('<svg ', '<svg width="100%" height="100%" ')
+            svg_full = svg.replace('<svg ', '<svg width="100%" height="100%" ', 1)   # outer element only (the favicon nests an <svg>)
             await pg.set_content(f'<html><body style="margin:0;width:{size}px;height:{size}px;display:grid;place-items:center;background:{bg}">'
                                  f'<div style="width:{inner}px;height:{inner}px">{svg_full}</div></body></html>')
             await pg.screenshot(path=str(icons / f'{name}.png'), omit_background=not pad)

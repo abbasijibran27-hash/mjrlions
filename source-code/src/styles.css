@@ -107,7 +107,7 @@ main{position:relative;z-index:2;overflow-x:clip}
 .hdr-in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:78px;max-width:1480px;margin:0 auto;padding:0 clamp(18px,3vw,40px)}
 .hdr.solid{background:rgba(6,6,8,.92);border-bottom:1px solid var(--line2)}
 .brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.brand .lion-mark{height:46px;width:auto;aspect-ratio:430/376}.brand .word-mark{height:22px;width:auto;aspect-ratio:823/150}
+.brand .logo-lockup{height:66px;width:auto;aspect-ratio:835/620;display:block}
 .brand-t{display:flex;flex-direction:column;line-height:1}
 .brand-t b{font:700 15px/1 var(--fh);letter-spacing:.08em}
 .brand-t span{font:600 8.5px/1 var(--fl);letter-spacing:.46em;color:var(--gold);margin-top:5px}
@@ -149,7 +149,7 @@ main{position:relative;z-index:2;overflow-x:clip}
   .burger{display:block}
   .hdr-track{display:inline-flex;margin-left:auto;padding:.8em 1.1em;font-size:9.5px;letter-spacing:.16em}
   .hdr-in{gap:10px;height:70px}
-  .brand .lion-mark{height:40px}.brand .word-mark{height:19px}
+  .brand .logo-lockup{height:58px}
   .brand-t span{display:block}
 }
 @media (max-width:380px){.hdr-track{display:none}}

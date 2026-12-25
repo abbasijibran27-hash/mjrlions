@@ -20,7 +20,7 @@ function logo(here) {
   const ctx = { window: {} };
   vm.runInNewContext(readFileSync(resolve(here, 'src/visuals.js'), 'utf8'), ctx);
   const V = ctx.window.VIS;
-  return V.logoSVG('lion', 'class="lm" aria-hidden="true"') + V.logoSVG('word', 'class="wm" role="img" aria-label="MJR Lions"');
+  return V.logoSVG('lockup', 'class="lu" role="img" aria-label="MJR Lions — Your Success Our Pride"');
 }
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -99,7 +99,7 @@ a{color:#f1d9a0}a:hover{color:#fff}
 .bar{position:sticky;top:0;z-index:5;background:rgba(5,5,6,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(214,178,110,.16)}
 .bar .wrap{display:flex;align-items:center;gap:22px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;color:#f4f1ea;text-decoration:none;font:700 15px/1.1 Sora,Poppins,sans-serif;letter-spacing:.06em}
-.logo .lm{height:38px;width:auto;aspect-ratio:430/376}.logo .wm{height:18px;width:auto;aspect-ratio:823/150}.logo small{display:block;font:600 9px/1.2 Poppins,sans-serif;letter-spacing:.4em;color:#d6b26e}
+.logo .lu{height:56px;width:auto;aspect-ratio:835/620;display:block}.logo small{display:block;font:600 9px/1.2 Poppins,sans-serif;letter-spacing:.4em;color:#d6b26e}
 .nav{display:flex;gap:20px;margin-left:auto}.nav a{color:#a6a199;text-decoration:none;font-size:14px;font-weight:500}.nav a:hover,.nav a.on{color:#f4f1ea}
 .cta{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:linear-gradient(100deg,#b08a45,#f1d9a0 55%,#c9a45c);color:#141210!important;font:600 13.5px/1 Poppins,sans-serif;text-decoration:none;white-space:nowrap}
 .ghost{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(214,178,110,.45);color:#f4f1ea;font:600 13.5px/1 Poppins,sans-serif;text-decoration:none}

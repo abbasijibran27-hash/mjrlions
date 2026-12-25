@@ -165,7 +165,7 @@ const SEED_POSTS = [{
 }, {
   id: 'official-launch-2026', type: 'news', title: 'We\u2019re Officially Live \u2014 MJR Lion\u2019s Is Now Open for Business',
   body: 'Today is a proud day for us. MJR Lion\u2019s is officially launched, and our team is ready to take on your projects.\n\nWe help startups, e-commerce brands and small-to-mid businesses in the United Kingdom, the United States and beyond grow online \u2014 with websites, social media management, paid ads on Meta, TikTok and Google, video editing, UGC and AI videos, graphic design, content writing and lead generation.\n\nHow to get started:\n1. Visit our Pricing page and choose the service \u2014 or the All-in-One program \u2014 that fits your goals.\n2. Tap \u201cStart Project\u201d, pick one or more services and tell us about your business.\n3. Our team replies within 24 hours with a clear plan and quote.\n\nEvery member of our team carries an official employee code, so you can verify who you are speaking to on our Team page before you share any details or make a payment.\n\nThank you to everyone who has supported us on the way here. Your success is our pride \u2014 let\u2019s build something worth remembering.',
-  photo: '/media/mjr-lions-launch-0a71a631.jpg', w: 1200, h: 675,
+  photo: '/media/mjr-lions-launch-f6404153.jpg', w: 1200, h: 675,
   cta: 'See Pricing & Book', ctaHref: '/pricing', author: 'MJR (Mr. Jibran)', atitle: 'Founder', role: 'owner', at: Date.UTC(2026, 11, 13, 10, 20)
 }, {
   id: 'official-portfolio-2026', type: 'news', title: 'MJR Lion\u2019s Official Portfolio \u2014 Edition 2026',
