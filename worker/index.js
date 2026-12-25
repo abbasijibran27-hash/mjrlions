@@ -602,13 +602,28 @@ async function teamLayout(env) {
   await env.UPDATES.put('team-layout', JSON.stringify(out), { expirationTtl: 3600 });
   await env.UPDATES.delete('team-layout:request');
 }
+/* Owner tool: import a new member without putting their data in the public repo. The record is shipped as an
+   AES-GCM encrypted asset; KV "team-import" holds {code, file, key} for one cron run. The Worker decrypts it,
+   seals it into team:<code> with the MJR_SECRET-derived key, and deletes the import entry (and with it the key). */
+async function teamImport(env) {
+  const job = await env.UPDATES.get('team-import', 'json');
+  if (!job || !/^MJR-TM-\d{5,6}$/.test(job.code || '') || !/^m\/[a-f0-9]{32}\.bin$/.test(job.file || '')) return;
+  const res = await env.ASSETS.fetch(new Request('https://mjrlionsagency.com/' + job.file));
+  if (!res.ok) return;
+  const buf = new Uint8Array(await res.arrayBuffer());
+  const key = await crypto.subtle.importKey('raw', b64(job.key), 'AES-GCM', false, ['decrypt']);
+  const rec = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12))));
+  if (!rec || !rec.name) return;
+  await putSealed(env, 'team:' + job.code, rec);
+  await env.UPDATES.delete('team-import');
+}
 /* ---------------------------------------------------------------- router */
 export default {
   async scheduled(event, env, ctx) {
     if (!kvOK(env)) return;
     ctx.waitUntil(Promise.all([
       event.cron === DAILY_CRON ? indexNow(env).catch(e => console.log('indexnow', String(e))) : null,
-      sealTeam(env).catch(e => console.log('team-seal', String(e))),
+      teamImport(env).then(() => sealTeam(env)).catch(e => console.log('team-import/seal', String(e))),
       teamLayout(env).catch(e => console.log('team-layout', String(e))),
     ]));
   },
