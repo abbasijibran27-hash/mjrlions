@@ -72,6 +72,9 @@
 /services/ai-content-creation
   Cache-Control: no-cache
 
+/services/influencer-marketing
+  Cache-Control: no-cache
+
 /pricing
   Cache-Control: no-cache
 

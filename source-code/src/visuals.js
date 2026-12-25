@@ -98,7 +98,15 @@
       <rect x="226" y="80" width="80" height="50" rx="9" fill="#0d0d11" stroke="${B}"/>${lines(236, 92, [48, 56, 36], 9, W2)}
       <rect x="226" y="140" width="80" height="44" rx="9" fill="#0d0d11" stroke="${GD}"/>
       ${[0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${234 + i * 10}" y="150" width="7" height="7" rx="1.5" fill="${i < 5 ? 'rgba(214,178,110,.6)' : W2}"/><rect x="${234 + i * 10}" y="161" width="7" height="7" rx="1.5" fill="${i < 3 ? 'rgba(214,178,110,.6)' : W2}"/>`).join('')}
-      <path d="M18 100h28" stroke="${G}" stroke-dasharray="2 3"/>`)
+      <path d="M18 100h28" stroke="${G}" stroke-dasharray="2 3"/>`),
+    influencer: svg(`
+      <rect x="22" y="10" width="104" height="180" rx="18" fill="url(#g-panel)" stroke="url(#g-gold)" stroke-width="1.2"/>
+      <circle cx="74" cy="62" r="20" stroke="${G2}" stroke-width="1.3"/><path d="M40 132c3-26 16-40 34-40s31 14 34 40" stroke="${G2}" stroke-width="1.3"/>
+      <path d="M100 30l2.6 5.4 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.9z" fill="url(#g-gold)"/>
+      <path d="M48 150c-4-7 4-12 8-6 4-6 12-1 8 6l-8 8z" fill="${G}"/>${lines(72, 148, [36, 24], 8, W1)}
+      <rect x="34" y="170" width="80" height="10" rx="5" fill="url(#g-gold)"/>
+      <path d="M126 100 C 160 100, 168 40, 196 40 M126 100 H196 M126 100 C 160 100, 168 160, 196 160" stroke="${GL}" stroke-dasharray="3 4"/>
+      ${[0, 1, 2].map(i => `<rect x="196" y="${22 + i * 60}" width="110" height="38" rx="9" fill="#0d0d11" stroke="${i === 1 ? 'url(#g-gold)' : GD}"/><circle cx="214" cy="${41 + i * 60}" r="9" fill="${i === 1 ? 'rgba(214,178,110,.5)' : BF}" stroke="${i === 1 ? G2 : B}"/><rect x="229" y="${33 + i * 60}" width="${58 - i * 8}" height="4" rx="2" fill="${W1}"/><rect x="229" y="${43 + i * 60}" width="${36 + i * 6}" height="5" rx="2.5" fill="${i === 1 ? 'url(#g-gold)' : 'rgba(214,178,110,.4)'}"/>`).join('')}`)
   };
 
   const ICON = {
@@ -112,6 +120,7 @@
     write: '<path d="M4 20h6l10-10-6-6L4 14z"/><path d="M13 5l6 6"/>',
     lead: '<path d="M3 4h18l-7 9v6l-4 2v-8z"/>',
     aicontent: '<circle cx="5" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="12" cy="12" r="2.5"/><circle cx="19" cy="7" r="2"/><circle cx="19" cy="17" r="2"/><path d="M7 7.8l3 2.8M7 16.2l3-2.8M14.3 10.9L17 8M14.3 13.1L17 16"/>',
+    influencer: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.6 3.2-5.5 6-5.5s5.2 1.9 6 5.5"/><path d="M18 3l.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3z"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
     phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"/>',
     alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',

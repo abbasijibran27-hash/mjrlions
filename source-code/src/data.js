@@ -159,6 +159,19 @@ window.SERVICES = [
     chip: 'Brand-trained AI',
     art: 'Professional AI creative workflow',
     price: 'AI Content Creation is $250 per content sprint'
+  },
+  {
+    id: 'influencer-marketing', no: '11', name: 'Influencer Marketing', icon: 'influencer',
+    desc: 'Micro-influencers and content creators in Pakistan, the UK and the US, matched to your brand. We find the right creators, agree the deal and run the campaign end to end.',
+    features: ['Creator search & vetting — real audience, engagement and past brand work', 'Micro-influencers with 100K–300K followers', 'Creators in Pakistan, the UK and the US', 'Deal negotiation & content briefs', 'Campaign management & posting schedule', 'Results report — views, engagement and clicks'],
+    benefits: ['Real people recommending your brand to audiences that trust them', 'Smaller creators often cost less per post than big names', 'One team handles creators, deals and reporting'],
+    process: ['Brief & goals', 'Creator shortlist', 'Deal & content brief', 'Content goes live', 'Report & next round'],
+    timeline: 'Per campaign — timeline agreed with you before we start',
+    tech: ['TikTok', 'Instagram', 'YouTube', 'Facebook'],
+    wins: [], // add real campaign results here later
+    chip: 'Micro-influencers',
+    art: 'Content creator filming a product review on a phone',
+    price: 'Influencer Marketing is quoted per campaign — creator fees plus our management fee'
   }
 ];
 
@@ -172,16 +185,20 @@ const HOW_LONG = {
   'ugc-production': 'Depending on your choice — contract-based or project-wise, with fast-turnaround production once creators are matched.',
   'content-writing': 'We work per-piece or on a monthly retainer — whichever fits your publishing rhythm.',
   'lead-generation': 'Setup takes about 2 weeks, followed by ongoing management and optimization.',
-  'ai-content-creation': 'Each content sprint takes 3–7 days, from voice training to published, measured content.'
+  'ai-content-creation': 'Each content sprint takes 3–7 days, from voice training to published, measured content.',
+  'influencer-marketing': 'It is planned per campaign. Once we have your brief, we shortlist creators, agree the deals and content, and confirm the posting dates with you before anything goes live.'
 };
 const FAQ_NAME = {
   'web-development': 'website development', 'social-media-management': 'social media', 'performance-marketing': 'performance marketing',
   'graphic-design': 'graphic design', 'video-editing': 'video editing', 'ai-videos': 'AI videos', 'ugc-production': 'UGC production',
-  'content-writing': 'content writing', 'lead-generation': 'lead generation', 'ai-content-creation': 'AI content creation'
+  'content-writing': 'content writing', 'lead-generation': 'lead generation', 'ai-content-creation': 'AI content creation', 'influencer-marketing': 'influencer marketing'
 };
 window.SERVICES.forEach(s => {
   const inc = `Everything listed under Features — ${s.features.join(', ').replace(/, ([^,]*)$/, ' and $1')}. ` + (s.price ? `${s.price}.` : 'Pricing is scoped per content sprint — tell us your volume and channels and we will quote.');
   s.faqs = faq(FAQ_NAME[s.id], HOW_LONG[s.id], inc, s.tech.slice(0, 4).join(', '));
+  if (s.id === 'influencer-marketing') s.faqs.splice(2, 0,
+    { q: "I'm an influencer or content creator — can I work with you?", a: 'Yes. We work with creators in Pakistan, the UK and the US, including smaller accounts with 100K–300K followers. Send your profile links and audience details through our Contact page, and we will reach out when a brand campaign fits your audience.' },
+    { q: 'Who pays the creators?', a: 'You do, through us. Each quote shows the creator fees and our management fee, and nothing goes ahead until you approve the creators and the price.' });
 });
 
 window.PRICING = [
@@ -194,7 +211,8 @@ window.PRICING = [
   { name: 'Paid Ads', d: 'TikTok Ads · Facebook Ads · Instagram Ads · Google Ads', p: '$300–$349', unit: '/ month', note: 'Price covers our monthly management fee only — ad spend is paid separately.', svc: 'performance-marketing' },
   { name: 'Web Development', d: 'Per project · bespoke, fast, conversion-built sites', p: '$499–$699', svc: 'web-development' },
   { name: 'Content Creation / Writing', d: 'Per month · SEO-native copy, scripts, newsletters', p: '$499–$599', svc: 'content-writing' },
-  { name: 'AI Content Creation', d: 'Per content sprint · posts, scripts, hooks, blog copy', p: '$250', svc: 'ai-content-creation' }
+  { name: 'AI Content Creation', d: 'Per content sprint · posts, scripts, hooks, blog copy', p: '$250', svc: 'ai-content-creation' },
+  { name: 'Influencer Marketing', d: 'Per campaign · micro-influencers in Pakistan, the UK & the US', p: 'Custom quote', note: 'Creator fees depend on the creators you choose. Our management fee is agreed with you before the campaign starts.', svc: 'influencer-marketing' }
 ];
 
 window.CONTACT = {
@@ -217,10 +235,10 @@ window.CONTACT = {
 // ---------------------------------------------------------------- SEO: one title + description per page (used by the build for each page's <head> and by the app for the tab title)
 window.SEO = {
   site: 'https://mjrlionsagency.com',
-  updated: '2026-12-15',            // date of the last real change to the main pages (used as <lastmod> in sitemap.xml)
+  updated: '2026-12-25',            // date of the last real change to the main pages (used as <lastmod> in sitemap.xml)
   pages: {
     home: { title: 'MJR Lion Agency | Digital Marketing Agency for UK & US Brands', desc: 'Social media, paid ads, websites, video editing, AI content and lead generation for startups, e-commerce brands and small businesses in the UK and US.' },
-    services: { title: 'Our Services: Social Media, Ads, Web & Video | MJR Lion Agency', desc: 'Ten services under one roof: web development, social media, paid ads, graphic design, video editing, AI videos, UGC, content writing and lead generation.' },
+    services: { title: 'Our Services: Social Media, Ads, Web & Video | MJR Lion Agency', desc: 'Eleven services under one roof: web, social media, paid ads, design, video editing, AI videos, UGC, content writing, lead generation and influencer marketing.' },
     pricing: { title: 'Pricing & Packages | MJR Lion Agency', desc: 'Clear prices for single services, from video editing to social media management, plus All-in-One programs for businesses that want everything handled.' },
     team: { title: 'Meet the Team & Verify a Member | MJR Lion Agency', desc: 'Meet the people behind MJR Lion Agency and verify any team member with their official employee code before you share details or make a payment.' },
     updates: { title: 'News, Offers & Updates | MJR Lion Agency', desc: 'Latest news, offers and announcements from MJR Lion Agency, including our official portfolio video and launch updates for UK and US businesses.' },
@@ -240,6 +258,7 @@ window.SEO = {
     'ugc-production': { title: 'UGC Video Ads Production | MJR Lion Agency', desc: 'Creator-led UGC ads that feel native and convert: briefs, vetted creators and platform-ready variants for TikTok, Reels and Meta. UGC ads from $200 per batch.' },
     'content-writing': { title: 'Content Writing & Copywriting Services | MJR Lion Agency', desc: 'SEO blog posts, website copy, product descriptions, scripts and newsletters written in your brand voice for UK & US brands. Content writing from $499 per month.' },
     'lead-generation': { title: 'Lead Generation Services for B2B & B2C | MJR Lion Agency', desc: 'Outbound sequences, landing pages, CRM automation and lead scoring that bring qualified leads. Lead generation from $100 per month.' },
-    'ai-content-creation': { title: 'AI Content Creation Services | MJR Lion Agency', desc: 'Brand-trained AI content for posts, scripts, hooks and blog copy, refined by human editors. AI content creation from $250 per content sprint.' }
+    'ai-content-creation': { title: 'AI Content Creation Services | MJR Lion Agency', desc: 'Brand-trained AI content for posts, scripts, hooks and blog copy, refined by human editors. AI content creation from $250 per content sprint.' },
+    'influencer-marketing': { title: 'Influencer Marketing: UK, US & Pakistan | MJR Lion Agency', desc: 'We match your brand with vetted micro-influencers and creators in the UK, US and Pakistan, agree the deals and run the campaign. Quoted per campaign.' }
   }
 };
