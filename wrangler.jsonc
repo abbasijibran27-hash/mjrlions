@@ -14,5 +14,7 @@
   // Wrangler creates this KV namespace automatically on the first deploy.
   "kv_namespaces": [
     { "binding": "UPDATES" }
-  ]
+  ],
+  // Once a day: tell IndexNow (Bing and others) about changed pages — see indexNow() in worker/index.js
+  "triggers": { "crons": ["23 4 * * *"] }
 }

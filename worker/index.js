@@ -524,8 +524,38 @@ async function inbox(request, env, me, id) {
   }
   return json({ ok: false, error: 'method' }, 405);
 }
+/* ---------------------------------------------------------------- IndexNow
+   Once a day (cron in wrangler.jsonc) the Worker reads the public sitemap and, when it has changed
+   since the last run, sends its page addresses to IndexNow (Bing, Yandex, Seznam, Naver and the
+   services built on them). Only public page URLs leave the site — never form or customer data.
+   The key is public by design and is also served as /<key>.txt. Google does not use IndexNow. */
+const INDEXNOW_KEY = '82383d327fa410b9c5493a648e82c19e';
+async function indexNow(env) {
+  if (!kvOK(env)) return { ok: false, error: 'storage_not_configured' };
+  const site = 'https://mjrlionsagency.com';
+  const res = await env.ASSETS.fetch(new Request(site + '/sitemap.xml'));
+  if (!res.ok) return { ok: false, error: 'sitemap_' + res.status };
+  const xml = await res.text();
+  const urls = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => m[1]).filter(u => u.startsWith(site + '/')).slice(0, 10000);
+  if (!urls.length) return { ok: false, error: 'no_urls' };
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(xml));
+  const hash = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const last = await env.UPDATES.get('indexnow', 'json').catch(() => null);
+  if (last && last.hash === hash && last.status >= 200 && last.status < 300) return { ok: true, skipped: true };
+  const r = await fetch('https://api.indexnow.org/indexnow', {
+    method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' },
+    body: JSON.stringify({ host: 'mjrlionsagency.com', key: INDEXNOW_KEY, keyLocation: site + '/' + INDEXNOW_KEY + '.txt', urlList: urls }),
+    signal: AbortSignal.timeout(10000),
+  });
+  const rec = { hash, status: r.status, urls: urls.length, at: new Date().toISOString() };
+  await env.UPDATES.put('indexnow', JSON.stringify(rec));
+  return { ok: r.ok, ...rec };
+}
 /* ---------------------------------------------------------------- router */
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(indexNow(env).catch(e => console.log('indexnow', String(e))));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url), p = url.pathname, M = request.method;
     if (!p.startsWith('/api/')) return env.ASSETS.fetch(request);
@@ -549,6 +579,7 @@ export default {
       if (!kvOK(env)) return json({ ok: false, error: 'storage_not_configured' }, 503);
       const me = await auth(request, env);
       if (!me) return json({ ok: false, error: 'unauthorized' }, 401);
+      if (p === '/api/admin/indexnow' && M === 'GET') return json({ ok: true, last: await env.UPDATES.get('indexnow', 'json') });
       if (p === '/api/admin/me') return json({ ok: true, me: { u: me.u, name: me.n, role: me.r, title: me.t } });
       if (p === '/api/admin/password' && M === 'POST') return await changePassword(request, env, me);
       if (p === '/api/admin/username' && M === 'POST') return await changeUsername(request, env, me);
