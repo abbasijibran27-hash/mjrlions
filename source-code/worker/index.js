@@ -56,8 +56,8 @@ const ipOf = r => r.headers.get('cf-connecting-ip') || 'unknown';
 function normalise(raw, prefix) {
   let c = String(raw || '').toUpperCase().replace(/[\s_()[\]{}]+/g, '').replace(/[–—]/g, '-').slice(0, 24);
   const bare = prefix.replace(/-/g, '');
-  if (/^\d{5}$/.test(c)) c = prefix + c;
-  if (c.startsWith(bare) && /^\d{5}$/.test(c.slice(bare.length))) c = prefix + c.slice(bare.length);
+  if (/^\d{5,6}$/.test(c)) c = prefix + c;
+  if (c.startsWith(bare) && /^\d{5,6}$/.test(c.slice(bare.length))) c = prefix + c.slice(bare.length);
   return c;
 }
 async function lookup(request, env, kind) {
@@ -68,7 +68,7 @@ async function lookup(request, env, kind) {
   let code;
   if (kind === 'team') {
     code = normalise(body.code, 'MJR-TM-');
-    if (!/^MJR-TM-\d{5}$/.test(code)) return json({ ok: false, error: 'format' }, 400);
+    if (!/^MJR-TM-\d{5,6}$/.test(code)) return json({ ok: false, error: 'format' }, 400);
   } else {
     code = projId(body.id);
     if (!code) return json({ ok: false, error: 'format' }, 400);
@@ -83,6 +83,7 @@ async function lookup(request, env, kind) {
     let db; try { db = await load(env); } catch { return json({ ok: false, error: 'not_configured' }, 503); }
     rec = db[kind][code] || null;
   }
+  if (!rec && kind === 'team' && kvOK(env)) rec = await kvMember(env, code);
   if (!rec) { failed('v:' + ip); return json({ ok: false, error: 'not_found' }, 404); }
   return json({ ok: true, data: rec });
 }
@@ -529,6 +530,7 @@ async function inbox(request, env, me, id) {
    since the last run, sends its page addresses to IndexNow (Bing, Yandex, Seznam, Naver and the
    services built on them). Only public page URLs leave the site — never form or customer data.
    The key is public by design and is also served as /<key>.txt. Google does not use IndexNow. */
+const DAILY_CRON = '23 4 * * *';
 const INDEXNOW_KEY = '82383d327fa410b9c5493a648e82c19e';
 async function indexNow(env) {
   if (!kvOK(env)) return { ok: false, error: 'storage_not_configured' };
@@ -551,10 +553,64 @@ async function indexNow(env) {
   await env.UPDATES.put('indexnow', JSON.stringify(rec));
   return { ok: r.ok, ...rec };
 }
+/* ---------------------------------------------------------------- team members added after the vault
+   Stored in KV as  team:<code>. A record written in plain JSON (from the Cloudflare dashboard/API) is
+   sealed with the MJR_SECRET-derived key the first time the Worker sees it, so at rest it is unreadable. */
+async function kvMember(env, code) {
+  const raw = await env.UPDATES.get('team:' + code);
+  if (!raw) return null;
+  const rec = await unseal(env, raw);
+  if (!rec || !rec.name) return null;
+  if (!raw.startsWith('e1.') && env.MJR_SECRET) await putSealed(env, 'team:' + code, rec);
+  return rec;
+}
+async function sealTeam(env) {
+  let cursor;
+  do {
+    const page = await env.UPDATES.list({ prefix: 'team:', cursor });
+    for (const k of page.keys) { if (/^team:MJR-TM-\d{5,6}$/.test(k.name)) await kvMember(env, k.name.slice(5)); }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+}
+// width/height of a data-URL image (webp/png/jpeg), for the layout summary below
+function imgInfo(src) {
+  const m = /^data:image\/(\w+);base64,(.*)$/.exec(src || ''); if (!m) return null;
+  const b = b64(m[2]), u16 = i => b[i] | b[i + 1] << 8, be16 = i => b[i] << 8 | b[i + 1];
+  let w = 0, h = 0;
+  if (m[1] === 'webp') {
+    const t = String.fromCharCode(...b.slice(12, 16));
+    if (t === 'VP8 ') { w = u16(26) & 0x3fff; h = u16(28) & 0x3fff; }
+    else if (t === 'VP8L') { const v = b[21] | b[22] << 8 | b[23] << 16 | b[24] << 24; w = (v & 0x3fff) + 1; h = (v >> 14 & 0x3fff) + 1; }
+    else if (t === 'VP8X') { w = 1 + (b[24] | b[25] << 8 | b[26] << 16); h = 1 + (b[27] | b[28] << 8 | b[29] << 16); }
+  } else if (m[1] === 'png') { w = (b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19]) >>> 0; h = (b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23]) >>> 0; }
+  else if (m[1] === 'jpeg' || m[1] === 'jpg') { for (let i = 2; i < b.length - 9;) { if (b[i] !== 0xff) { i++; continue; } const t = b[i + 1]; if (t >= 0xc0 && t <= 0xc3) { h = be16(i + 5); w = be16(i + 7); break; } i += 2 + be16(i + 2); } }
+  return { type: m[1], bytes: b.length, w, h };
+}
+/* Owner tool: when KV holds "team-layout:request", the next cron run writes "team-layout" — the order and
+   kind of each member's profile sections and photo size, so new members can follow the same layout.
+   It holds no codes and no profile text, and it deletes itself after one hour. */
+async function teamLayout(env) {
+  if (!(await env.UPDATES.get('team-layout:request'))) return;
+  const db = await load(env);
+  const shape = it => typeof it === 'string' ? 's' : { sub: (it.sub || []).length };
+  const out = Object.values(db.team || {}).map(p => ({
+    key: p.key, mono: p.mono, name: String(p.name || '').split(' ')[0], dept: p.dept, role: p.role,
+    fields: Object.keys(p), intro: (p.intro || []).map(x => String(x).split(/\s+/).length),
+    sections: (p.sections || []).map(x => ({ t: x.t, list: x.list ? x.list.map(shape) : undefined, paras: x.paras ? x.paras.length : undefined, chips: x.chips ? x.chips.length : undefined, other: Object.keys(x).filter(k => !['t', 'list', 'paras', 'chips'].includes(k)) })),
+    reel: (p.reel || []).length, photo: imgInfo(p.photo),
+  }));
+  await env.UPDATES.put('team-layout', JSON.stringify(out), { expirationTtl: 3600 });
+  await env.UPDATES.delete('team-layout:request');
+}
 /* ---------------------------------------------------------------- router */
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(indexNow(env).catch(e => console.log('indexnow', String(e))));
+    if (!kvOK(env)) return;
+    ctx.waitUntil(Promise.all([
+      event.cron === DAILY_CRON ? indexNow(env).catch(e => console.log('indexnow', String(e))) : null,
+      sealTeam(env).catch(e => console.log('team-seal', String(e))),
+      teamLayout(env).catch(e => console.log('team-layout', String(e))),
+    ]));
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url), p = url.pathname, M = request.method;
