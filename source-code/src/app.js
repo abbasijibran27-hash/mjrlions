@@ -7,6 +7,45 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CFG = window.SITE_CONFIG, VIS = window.VIS;
+
+  /* ---------- prices in the visitor's currency: UK → £, Pakistan → Rs, everyone else → $ (prices are set in US$) */
+  const CUR = { code: 'USD', rates: { USD: 1, GBP: 0.745, PKR: 280.5 } };
+  const CUR_META = { USD: { sym: '$', loc: 'en-US' }, GBP: { sym: '£', loc: 'en-GB' }, PKR: { sym: 'Rs ', loc: 'en-US' } };
+  const CUR_BY_COUNTRY = { GB: 'GBP', JE: 'GBP', GG: 'GBP', IM: 'GBP', PK: 'PKR' };
+  function fmtMoney(usd, code) {
+    code = code || CUR.code;
+    let v = usd * (CUR.rates[code] || 1);
+    if (code === 'GBP') v = v >= 20 ? Math.round(v / 5) * 5 : Math.round(v);          // £370, not £371.76
+    else if (code === 'PKR') v = v >= 10000 ? Math.round(v / 500) * 500 : Math.round(v / 100) * 100;  // Rs 139,500
+    else v = Math.round(v);
+    return CUR_META[code].sym + v.toLocaleString(CUR_META[code].loc);
+  }
+  // wraps every $amount in already-escaped HTML so it can be re-shown in another currency at any time
+  const money = html => String(html).replace(/\$(\d[\d,]*)/g, (m, n) => { const usd = +n.replace(/,/g, ''); return `<span class="mny" data-usd="${usd}">${fmtMoney(usd)}</span>`; })
+    .replace(/<\/span>–<span/g, '</span>–<wbr><span');                       // long ranges (Rs 140,000–Rs 196,000) may wrap after the dash
+  function applyCurrency() {
+    $$('.mny').forEach(e => { e.textContent = fmtMoney(+e.dataset.usd); });
+    $$('[data-cur]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cur === CUR.code)));
+    $$('.cur-note').forEach(n => { n.hidden = CUR.code === 'USD'; });
+    document.documentElement.dataset.cur = CUR.code;
+  }
+  function setCurrency(code, save) {
+    if (!CUR_META[code]) return;
+    CUR.code = code;
+    if (save) try { localStorage.setItem('mjr-cur', code); } catch (e) { }
+    applyCurrency();
+  }
+  (async () => {
+    let saved = null; try { saved = localStorage.getItem('mjr-cur'); } catch (e) { }
+    if (saved && CUR_META[saved]) setCurrency(saved);
+    try {
+      const r = await fetch('/api/fx', { cache: 'no-store' }), j = await r.json();
+      if (j && j.rates) ['GBP', 'PKR'].forEach(k => { if (+j.rates[k] > 0) CUR.rates[k] = +j.rates[k]; });
+      if (!saved || !CUR_META[saved]) CUR.code = CUR_BY_COUNTRY[j && j.country] || 'USD';
+    } catch (e) { }
+    applyCurrency();
+  })();
+  document.addEventListener('click', e => { const b = e.target.closest('[data-cur]'); if (b) setCurrency(b.dataset.cur, true); });
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = window.matchMedia('(pointer: fine)').matches;
   // router state — declared first so nothing can touch it before it exists
@@ -191,7 +230,7 @@
     const s = SVC[id], m = $('#pickModal'); if (!s || !m) return;
     const pr = PRICING.find(x => x.svc === id), price = pr ? pr.p + (pr.d ? ' · ' + pr.d.split(' · ')[0].toLowerCase() : '') : '';
     $('#pickBody').innerHTML = `<div class="pick-img">${viz(s)}</div>
-      <div class="pick-txt"><div class="label">Service ${s.no}</div><h3 id="pickTitle">${esc(s.name)}</h3><p class="muted">${esc(s.desc.split('. ')[0].replace(/\.+$/, ''))}.</p>${price ? `<div class="pick-price"><b>${esc(price)}</b></div>` : ''}</div>
+      <div class="pick-txt"><div class="label">Service ${s.no}</div><h3 id="pickTitle">${esc(s.name)}</h3><p class="muted">${esc(s.desc.split('. ')[0].replace(/\.+$/, ''))}.</p>${price ? `<div class="pick-price"><b>${money(esc(price))}</b></div>` : ''}</div>
       <div class="pick-go"><a class="btn btn-ghost" href="/services/${s.id}" data-explore="${s.id}" data-close>Explore Now <span class="arr">→</span></a><a class="btn btn-gold" href="/project" data-svc="${s.id}" data-close>Start Project <span class="arr">→</span></a></div>`;
     markLoaded($('#pickBody'));
     lastFocus = document.activeElement;
@@ -213,7 +252,7 @@
     if (o.push && location.pathname !== '/services/' + id) history.pushState({ sheet: 1 }, '', '/services/' + id);
     document.title = (window.SEO && SEO.services[id] ? SEO.services[id].title : s.name + ' | MJR Lion Agency');
     lastFocus = document.activeElement;
-    const faqs = `<div class="faq">${s.faqs.map(f => accItem('Q', esc(f.q), esc(f.a))).join('')}</div>`;
+    const faqs = `<div class="faq">${s.faqs.map(f => accItem('Q', esc(f.q), money(esc(f.a)))).join('')}</div>`;
     sheetPanel.innerHTML = `
       <button class="sheet-close" type="button" data-close aria-label="Close"></button>
       <div class="sd-head">
@@ -269,7 +308,7 @@
       <div class="pn z1">${String(i + 1).padStart(2, '0')} · Individual</div>
       <h3 class="z2">${esc(p.name)}</h3>
       <div class="pd z1">${esc(p.d)}</div>
-      <div class="pr gold z2">${esc(p.p)}${p.unit ? `<small>${esc(p.unit)}</small>` : ''}</div>
+      <div class="pr gold z2">${money(esc(p.p))}${p.unit ? `<small>${esc(p.unit)}</small>` : ''}</div>
       ${p.note ? `<div class="note z1"><b>Note:</b> ${esc(p.note)}</div>` : ''}
       <a class="btn btn-ghost btn-sm z2" href="/project" data-svc="${p.svc}" data-mag>Start Project <span class="arr">→</span></a>
     </article>`).join('');

@@ -935,3 +935,15 @@ textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
 .tk-act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 @media (max-width:620px){.tk-ed{grid-template-columns:1fr}.tk-top{flex-direction:column}}
 .pj-form .fld small{display:block;margin-top:6px}
+
+/* currency switcher (Pricing) */
+.cur-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:-6px 0 26px}
+.cur-sw{display:inline-flex;padding:4px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.03)}
+.cur-sw button{font:600 11.5px/1 var(--fl);letter-spacing:.12em;color:var(--muted);padding:10px 14px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.cur-sw button[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0b0b0c}
+.cur-sw button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.cur-note{flex-basis:100%;margin:0;color:var(--dim);font-size:13px;line-height:1.55}
+.cur-note a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.mny{white-space:nowrap}
+html[data-cur="PKR"] .p-card .pr{font-size:clamp(1.4rem,5.4vw,1.95rem)}
+html[data-cur="PKR"] .plan .pbig{font-size:clamp(1.9rem,6.5vw,2.8rem)}

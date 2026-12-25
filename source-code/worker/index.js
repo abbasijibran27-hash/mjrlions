@@ -127,6 +127,32 @@ async function auth(request, env) {
 
 /* ---------------------------------------------------------------- KV helpers */
 const kvOK = env => !!(env.UPDATES && env.UPDATES.get);
+
+/* Prices are set in US$. For visitors in the UK (£) and Pakistan (Rs) the site converts them at the day's rate.
+   Rates come from ExchangeRate-API's free open endpoint (updated daily; attribution shown on the Pricing page),
+   cached in KV for 12 hours, with safe fallbacks if the service is unreachable. */
+const FX_FALLBACK = { USD: 1, GBP: 0.745, PKR: 280.5 };
+const FX_SANE = { GBP: [0.5, 1.2], PKR: [150, 500] };
+async function fxRates(env) {
+  const cached = kvOK(env) ? await env.UPDATES.get('fx', 'json') : null;
+  if (cached && Date.now() - cached.at < 12 * 3600e3) return cached;
+  try {
+    const r = await fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(3500), cf: { cacheTtl: 3600 } });
+    const j = await r.json();
+    if (j && j.result === 'success' && j.rates) {
+      const rates = { USD: 1 };
+      for (const [k, [lo, hi]] of Object.entries(FX_SANE)) { const v = +j.rates[k]; rates[k] = v >= lo && v <= hi ? v : (cached ? cached.rates[k] : FX_FALLBACK[k]); }
+      const out = { rates, at: Date.now(), source: 'exchangerate-api' };
+      if (kvOK(env)) await env.UPDATES.put('fx', JSON.stringify(out));
+      return out;
+    }
+  } catch (e) { /* keep the last good rates */ }
+  return cached || { rates: FX_FALLBACK, at: 0, source: 'fallback' };
+}
+async function fx(request, env) {
+  const f = await fxRates(env);
+  return json({ ok: true, country: (request.cf && request.cf.country) || '', rates: f.rates, updated: f.at ? new Date(f.at).toISOString() : null });
+}
 async function admins(env) { return (await env.UPDATES.get('admins', 'json')) || []; }
 async function feed(env) { return (await env.UPDATES.get('feed', 'json')) || []; }
 /* official posts that ship with the site (video files live in ./website/media). Owner/admins can delete them like any post. */
@@ -516,6 +542,7 @@ export default {
       }
       if (p.startsWith('/api/video/') && (M === 'GET' || M === 'HEAD')) return await video(request, env, p.slice(11));
       if (p === '/api/admin/login' && M === 'POST') return await login(request, env);
+      if (p === '/api/fx' && M === 'GET') return await fx(request, env);
       if (p === '/api/contact' && M === 'POST') return await contact(request, env);
 
       // everything below needs a valid owner/admin session
