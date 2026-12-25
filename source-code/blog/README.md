@@ -12,7 +12,7 @@ seo_title: …        (optional, max 60 chars: the title Google shows; use it wh
 description: …      (under 160 chars; shown on Google)
 date: YYYY-MM-DD    (publish date; future dates stay hidden until that day)
 region: UK | US
-service: <one of: web-development, social-media-management, performance-marketing, graphic-design, video-editing, ai-videos, ugc-production, content-writing, lead-generation, ai-content-creation>
+service: <one of: web-development, social-media-management, performance-marketing, graphic-design, video-editing, ai-videos, ugc-production, content-writing, lead-generation, ai-content-creation, influencer-marketing>
 keyword: <main search phrase>
 ---
 ```

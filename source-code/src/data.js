@@ -162,14 +162,14 @@ window.SERVICES = [
   },
   {
     id: 'influencer-marketing', no: '11', name: 'Influencer Marketing', icon: 'influencer',
-    desc: 'Micro-influencers and content creators in Pakistan, the UK and the US, matched to your brand. We find the right creators, agree the deal and run the campaign end to end.',
-    features: ['Creator search & vetting — real audience, engagement and past brand work', 'Micro-influencers with 100K–300K followers', 'Creators in Pakistan, the UK and the US', 'Deal negotiation & content briefs', 'Campaign management & posting schedule', 'Results report — views, engagement and clicks'],
+    desc: 'Micro and mid-tier influencers in Pakistan, the UK and the US, matched to your brand. We find the right creators, agree the deal and run the campaign end to end.',
+    features: ['Creator search & vetting — real audience, engagement and past brand work', 'Mid-tier creators with 100K–300K followers, plus smaller micro-influencers', 'Creators in Pakistan, the UK and the US', 'Deal negotiation & content briefs', 'Campaign management & posting schedule', 'Results report — views, engagement and clicks'],
     benefits: ['Real people recommending your brand to audiences that trust them', 'Smaller creators often cost less per post than big names', 'One team handles creators, deals and reporting'],
     process: ['Brief & goals', 'Creator shortlist', 'Deal & content brief', 'Content goes live', 'Report & next round'],
     timeline: 'Per campaign — timeline agreed with you before we start',
     tech: ['TikTok', 'Instagram', 'YouTube', 'Facebook'],
     wins: [], // add real campaign results here later
-    chip: 'Micro-influencers',
+    chip: 'Micro & mid-tier',
     art: 'Content creator filming a product review on a phone',
     price: 'Influencer Marketing is quoted per campaign — creator fees plus our management fee'
   }
@@ -197,7 +197,7 @@ window.SERVICES.forEach(s => {
   const inc = `Everything listed under Features — ${s.features.join(', ').replace(/, ([^,]*)$/, ' and $1')}. ` + (s.price ? `${s.price}.` : 'Pricing is scoped per content sprint — tell us your volume and channels and we will quote.');
   s.faqs = faq(FAQ_NAME[s.id], HOW_LONG[s.id], inc, s.tech.slice(0, 4).join(', '));
   if (s.id === 'influencer-marketing') s.faqs.splice(2, 0,
-    { q: "I'm an influencer or content creator — can I work with you?", a: 'Yes. We work with creators in Pakistan, the UK and the US, including smaller accounts with 100K–300K followers. Send your profile links and audience details through our Contact page, and we will reach out when a brand campaign fits your audience.' },
+    { q: "I'm an influencer or content creator — can I work with you?", a: 'Yes. We work with creators in Pakistan, the UK and the US, from micro-influencers to mid-tier accounts with 100K–300K followers. Send your profile links and audience details through our Contact page, and we will reach out when a brand campaign fits your audience.' },
     { q: 'Who pays the creators?', a: 'You do, through us. Each quote shows the creator fees and our management fee, and nothing goes ahead until you approve the creators and the price.' });
 });
 
@@ -212,7 +212,7 @@ window.PRICING = [
   { name: 'Web Development', d: 'Per project · bespoke, fast, conversion-built sites', p: '$499–$699', svc: 'web-development' },
   { name: 'Content Creation / Writing', d: 'Per month · SEO-native copy, scripts, newsletters', p: '$499–$599', svc: 'content-writing' },
   { name: 'AI Content Creation', d: 'Per content sprint · posts, scripts, hooks, blog copy', p: '$250', svc: 'ai-content-creation' },
-  { name: 'Influencer Marketing', d: 'Per campaign · micro-influencers in Pakistan, the UK & the US', p: 'Custom quote', note: 'Creator fees depend on the creators you choose. Our management fee is agreed with you before the campaign starts.', svc: 'influencer-marketing' }
+  { name: 'Influencer Marketing', d: 'Per campaign · creators in Pakistan, the UK & the US', p: 'Custom quote', note: 'Creator fees depend on the creators you choose. Our management fee is agreed with you before the campaign starts.', svc: 'influencer-marketing' }
 ];
 
 window.CONTACT = {
@@ -259,6 +259,6 @@ window.SEO = {
     'content-writing': { title: 'Content Writing & Copywriting Services | MJR Lion Agency', desc: 'SEO blog posts, website copy, product descriptions, scripts and newsletters written in your brand voice for UK & US brands. Content writing from $499 per month.' },
     'lead-generation': { title: 'Lead Generation Services for B2B & B2C | MJR Lion Agency', desc: 'Outbound sequences, landing pages, CRM automation and lead scoring that bring qualified leads. Lead generation from $100 per month.' },
     'ai-content-creation': { title: 'AI Content Creation Services | MJR Lion Agency', desc: 'Brand-trained AI content for posts, scripts, hooks and blog copy, refined by human editors. AI content creation from $250 per content sprint.' },
-    'influencer-marketing': { title: 'Influencer Marketing: UK, US & Pakistan | MJR Lion Agency', desc: 'We match your brand with vetted micro-influencers and creators in the UK, US and Pakistan, agree the deals and run the campaign. Quoted per campaign.' }
+    'influencer-marketing': { title: 'Influencer Marketing: UK, US & Pakistan | MJR Lion Agency', desc: 'We match your brand with vetted micro and mid-tier influencers in the UK, US and Pakistan, agree the deals and run the campaign. Quoted per campaign.' }
   }
 };

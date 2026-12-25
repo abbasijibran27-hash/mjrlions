@@ -15,10 +15,11 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [x] US | Facebook ads for local businesses: a step-by-step setup guide | Facebook ads for local business | performance-marketing → facebook-ads-for-local-businesses
 - [x] UK | Website must-haves for UK small businesses (GDPR, cookies, speed and trust) | small business website UK | web-development → website-must-haves-uk-small-business
 - [x] US | TikTok marketing for small businesses: how to start from zero | TikTok marketing for small business | social-media-management → tiktok-marketing-for-small-business
+- [x] UK | Influencer marketing in the UK: rules, costs and how to find the right creators | influencer marketing UK | influencer-marketing → influencer-marketing-uk-guide
+- [x] US | Lead generation for small businesses: 9 channels that bring real enquiries | lead generation for small business | lead-generation → lead-generation-for-small-business
+- [x] UK | Brand identity on a budget: logo, colours and fonts for UK start-ups | brand identity for startups UK | graphic-design → brand-identity-on-a-budget-uk
 
 ## Next
-- [ ] UK | Brand identity on a budget: logo, colours and fonts for UK start-ups | brand identity for startups UK | graphic-design
-- [ ] US | Lead generation for small businesses: 9 channels that bring real enquiries | lead generation for small business | lead-generation
 - [ ] UK | How to write product descriptions that sell (with UK examples) | product description writing | content-writing
 - [ ] US | AI video ads: when they work, when they don't, and how to use them well | AI video ads | ai-videos
 - [ ] UK | Google Ads for UK tradespeople: keywords, budgets and common mistakes | Google Ads for tradesmen UK | performance-marketing
@@ -35,7 +36,6 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [ ] US | Email marketing for e-commerce: the 5 automated emails every store needs | ecommerce email automation | lead-generation
 - [ ] UK | How much should a UK small business spend on marketing? | marketing budget small business UK | performance-marketing
 - [ ] US | Product photography at home vs. professional: what's worth it for e-commerce | ecommerce product photography | graphic-design
-- [ ] UK | Influencer marketing in the UK: rules, costs and how to find the right creators | influencer marketing UK | ugc-production
 - [ ] US | Meta ad creative that converts: 10 formats to test | Facebook ad creative ideas | performance-marketing
 - [ ] UK | Blogging for SEO: how UK businesses can win Google traffic with articles | blogging for SEO UK | content-writing
 - [ ] US | AI avatars and spokesperson videos for brands: a practical guide | AI spokesperson video | ai-videos
@@ -49,3 +49,4 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [ ] US | Chatbots and AI automation for small business customer service | AI automation small business | ai-content-creation
 - [ ] UK | Writing a homepage that converts: structure and examples | homepage copywriting | content-writing
 - [ ] US | Pinterest marketing for e-commerce brands in the US | Pinterest marketing ecommerce | social-media-management
+- [ ] US | Micro-influencers for US small businesses: finding creators and following FTC disclosure rules | micro influencer marketing US | influencer-marketing
