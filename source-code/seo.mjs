@@ -57,6 +57,16 @@ function graph(W, r) {
   if (r.name === 'services') {
     g.push({ '@type': 'ItemList', name: 'MJR Lion Agency services', itemListElement: W.SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: site + '/services/' + s.id })) });
   }
+  if (r.name === 'pricing') {                                         // each published price as an Offer (min–max in USD)
+    const offers = (W.PRICING || []).map(p => {
+      const n = (p.p || '').match(/\d[\d,]*/g) || []; if (!n.length) return null;
+      const lo = n[0].replace(/,/g, ''), hi = (n[1] || n[0]).replace(/,/g, '');
+      return { '@type': 'Offer', name: p.name, description: [p.d, p.note].filter(Boolean).join(' '), url: site + '/pricing', availability: 'https://schema.org/InStock',
+        priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'USD', minPrice: lo, maxPrice: hi, ...(p.unit ? { description: p.unit.replace(/^\/\s*/, 'per ') } : {}) },
+        itemOffered: { '@type': 'Service', name: p.name, provider: { '@id': site + '/#org' }, ...(p.svc ? { url: site + '/services/' + p.svc } : {}) } };
+    }).filter(Boolean);
+    if (offers.length) g.push({ '@type': 'OfferCatalog', '@id': url + '#prices', name: 'MJR Lion Agency services and prices', itemListElement: offers });
+  }
   if (r.svc) {
     const s = r.svc, m = /\$(\d[\d,]*)\D+\$?(\d[\d,]*)/.exec(s.price || '');
     const service = { '@type': 'Service', '@id': url + '#service', name: s.name, serviceType: s.name, description: r.desc, url, provider: { '@id': site + '/#org' }, areaServed: org.areaServed };

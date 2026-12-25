@@ -1,6 +1,6 @@
 ---
 title: Terms of Use
-description: The terms for using the MJR Lion Agency website, including prices, quotes, team verification and our content.
+description: The terms for using the MJR Lion Agency website, including how our prices and quotes work, team member verification, links and the use of our content.
 date: 2026-12-13
 ---
 **Last updated: 13 December 2026**
