@@ -8,26 +8,24 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CFG = window.SITE_CONFIG, VIS = window.VIS;
 
-  /* ---------- prices in the visitor's currency: UK → £, Pakistan → Rs, everyone else → $ (prices are set in US$) */
-  const CUR = { code: 'USD', rates: { USD: 1, GBP: 0.745, PKR: 280.5 } };
-  const CUR_META = { USD: { sym: '$', loc: 'en-US' }, GBP: { sym: '£', loc: 'en-GB' }, PKR: { sym: 'Rs ', loc: 'en-US' } };
-  const CUR_BY_COUNTRY = { GB: 'GBP', JE: 'GBP', GG: 'GBP', IM: 'GBP', PK: 'PKR' };
+  /* ---------- prices in the visitor's currency: UK → £, everyone else → $ (prices are set in US$) */
+  const CUR = { code: 'USD', rates: { USD: 1, GBP: 0.745 } };
+  const CUR_META = { USD: { sym: '$', loc: 'en-US' }, GBP: { sym: '£', loc: 'en-GB' } };
+  const CUR_BY_COUNTRY = { GB: 'GBP', JE: 'GBP', GG: 'GBP', IM: 'GBP' };
   function fmtMoney(usd, code) {
     code = code || CUR.code;
     let v = usd * (CUR.rates[code] || 1);
     if (code === 'GBP') v = v >= 20 ? Math.round(v / 5) * 5 : Math.round(v);          // £370, not £371.76
-    else if (code === 'PKR') v = v >= 10000 ? Math.round(v / 500) * 500 : Math.round(v / 100) * 100;  // Rs 139,500
     else v = Math.round(v);
     return CUR_META[code].sym + v.toLocaleString(CUR_META[code].loc);
   }
   // wraps every $amount in already-escaped HTML so it can be re-shown in another currency at any time
   const money = html => String(html).replace(/\$(\d[\d,]*)/g, (m, n) => { const usd = +n.replace(/,/g, ''); return `<span class="mny" data-usd="${usd}">${fmtMoney(usd)}</span>`; })
-    .replace(/<\/span>–<span/g, '</span>–<wbr><span');                       // long ranges (Rs 140,000–Rs 196,000) may wrap after the dash
+    .replace(/<\/span>–<span/g, '</span>–<wbr><span');                       // a long range may wrap after the dash on small phones
   function applyCurrency() {
     $$('.mny').forEach(e => { e.textContent = fmtMoney(+e.dataset.usd); });
-    $$('[data-cur]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cur === CUR.code)));
+    $$('button[data-cur]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cur === CUR.code)));
     $$('.cur-note').forEach(n => { n.hidden = CUR.code === 'USD'; });
-    document.documentElement.dataset.cur = CUR.code;
   }
   function setCurrency(code, save) {
     if (!CUR_META[code]) return;
@@ -40,12 +38,12 @@
     if (saved && CUR_META[saved]) setCurrency(saved);
     try {
       const r = await fetch('/api/fx', { cache: 'no-store' }), j = await r.json();
-      if (j && j.rates) ['GBP', 'PKR'].forEach(k => { if (+j.rates[k] > 0) CUR.rates[k] = +j.rates[k]; });
+      if (j && j.rates && +j.rates.GBP > 0) CUR.rates.GBP = +j.rates.GBP;
       if (!saved || !CUR_META[saved]) CUR.code = CUR_BY_COUNTRY[j && j.country] || 'USD';
     } catch (e) { }
     applyCurrency();
   })();
-  document.addEventListener('click', e => { const b = e.target.closest('[data-cur]'); if (b) setCurrency(b.dataset.cur, true); });
+  document.addEventListener('click', e => { const b = e.target.closest('button[data-cur]'); if (b) setCurrency(b.dataset.cur, true); });
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = window.matchMedia('(pointer: fine)').matches;
   // router state — declared first so nothing can touch it before it exists

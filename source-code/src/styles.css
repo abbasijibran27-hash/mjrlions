@@ -945,5 +945,3 @@ textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
 .cur-note{flex-basis:100%;margin:0;color:var(--dim);font-size:13px;line-height:1.55}
 .cur-note a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .mny{white-space:nowrap}
-html[data-cur="PKR"] .p-card .pr{font-size:clamp(1.4rem,5.4vw,1.95rem)}
-html[data-cur="PKR"] .plan .pbig{font-size:clamp(1.9rem,6.5vw,2.8rem)}

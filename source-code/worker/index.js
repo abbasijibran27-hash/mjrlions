@@ -128,11 +128,11 @@ async function auth(request, env) {
 /* ---------------------------------------------------------------- KV helpers */
 const kvOK = env => !!(env.UPDATES && env.UPDATES.get);
 
-/* Prices are set in US$. For visitors in the UK (£) and Pakistan (Rs) the site converts them at the day's rate.
+/* Prices are set in US$. For visitors in the UK (£) the site converts them at the day's rate.
    Rates come from ExchangeRate-API's free open endpoint (updated daily; attribution shown on the Pricing page),
    cached in KV for 12 hours, with safe fallbacks if the service is unreachable. */
-const FX_FALLBACK = { USD: 1, GBP: 0.745, PKR: 280.5 };
-const FX_SANE = { GBP: [0.5, 1.2], PKR: [150, 500] };
+const FX_FALLBACK = { USD: 1, GBP: 0.745 };
+const FX_SANE = { GBP: [0.5, 1.2] };
 async function fxRates(env) {
   const cached = kvOK(env) ? await env.UPDATES.get('fx', 'json') : null;
   if (cached && Date.now() - cached.at < 12 * 3600e3) return cached;

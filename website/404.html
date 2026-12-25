@@ -962,8 +962,6 @@ textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
 .cur-note{flex-basis:100%;margin:0;color:var(--dim);font-size:13px;line-height:1.55}
 .cur-note a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .mny{white-space:nowrap}
-html[data-cur="PKR"] .p-card .pr{font-size:clamp(1.4rem,5.4vw,1.95rem)}
-html[data-cur="PKR"] .plan .pbig{font-size:clamp(1.9rem,6.5vw,2.8rem)}
 </style>
 <script>window.BLOG=[{"slug":"facebook-ads-for-local-businesses","title":"Facebook Ads for Local Businesses: A Step-by-Step Setup Guide","service":"performance-marketing","date":"2026-12-24"},{"slug":"tiktok-marketing-for-small-business","title":"TikTok Marketing for Small Businesses: How to Start From Zero","service":"social-media-management","date":"2026-12-24"},{"slug":"website-must-haves-uk-small-business","title":"Website Must-Haves for UK Small Businesses: Legal Details, Cookies, Speed and Trust","service":"web-development","date":"2026-12-24"},{"slug":"how-to-choose-a-digital-marketing-agency-uk","title":"How to Choose a Digital Marketing Agency in the UK: 12 Questions to Ask Before You Sign","service":"social-media-management","date":"2026-12-13"},{"slug":"instagram-reels-plan-uk-small-business","title":"Instagram Reels for UK Small Businesses: A Simple Weekly Content Plan","service":"video-editing","date":"2026-12-13"},{"slug":"meta-ads-vs-tiktok-ads-vs-google-ads","title":"Meta Ads vs TikTok Ads vs Google Ads: Which Is Right for Your Small Business?","service":"performance-marketing","date":"2026-12-13"},{"slug":"small-business-website-cost-us","title":"How Much Does a Small Business Website Cost in the US? What You Actually Pay For","service":"web-development","date":"2026-12-13"},{"slug":"ugc-ads-for-ecommerce-brands","title":"UGC Ads Explained: How Small E-commerce Brands Use Creator Videos to Sell More","service":"ugc-production","date":"2026-12-13"},{"slug":"what-does-social-media-management-include-uk","title":"What Does Social Media Management Include? A Guide for UK Small Businesses","service":"social-media-management","date":"2026-12-13"}]</script>
 </head>
@@ -1142,7 +1140,7 @@ html[data-cur="PKR"] .plan .pbig{font-size:clamp(1.9rem,6.5vw,2.8rem)}
     <div class="wrap">
       <div class="sec-head"><div class="label">Individual Services Plan</div><h2 class="h-md split">Pick exactly what your brand needs.</h2></div>
       <div class="cur-bar" data-r><span class="label">Currency</span>
-        <div class="cur-sw" role="group" aria-label="Show prices in"><button type="button" data-cur="USD" aria-pressed="true">$ USD</button><button type="button" data-cur="GBP" aria-pressed="false">£ GBP</button><button type="button" data-cur="PKR" aria-pressed="false">Rs PKR</button></div>
+        <div class="cur-sw" role="group" aria-label="Show prices in"><button type="button" data-cur="USD" aria-pressed="true">$ USD</button><button type="button" data-cur="GBP" aria-pressed="false">£ GBP</button></div>
         <p class="cur-note" hidden>Converted from US$ at today’s exchange rate and rounded — your final quote is confirmed in your currency. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates by Exchange Rate API</a></p>
       </div>
       <div class="price-grid" id="priceGrid"><article class="price-card"><h3>Video Editing</h3><p>Per project · cinematic color, sound and motion</p><p><strong>$120–$200</strong></p><a href="/services/video-editing">About Video Editing</a> · <a href="/project">Start a project</a></article><article class="price-card"><h3>AI Video Editing</h3><p>Per video · avatars, product demos, AI b-roll</p><p><strong>$150–$180</strong></p><a href="/services/ai-videos">About AI Video Editing</a> · <a href="/project">Start a project</a></article><article class="price-card"><h3>UGC Ads Creation</h3><p>Per creator batch · scripted, native, platform-ready</p><p><strong>$200–$250</strong></p><a href="/services/ugc-production">About UGC Ads Creation</a> · <a href="/project">Start a project</a></article><article class="price-card"><h3>Graphic Design</h3><p>Per project · identity, decks, ad creative</p><p><strong>$120–$250</strong></p><a href="/services/graphic-design">About Graphic Design</a> · <a href="/project">Start a project</a></article><article class="price-card"><h3>Social Media Management</h3><p>Per month · strategy, content, community, reporting</p><p><strong>$499–$599</strong></p><a href="/services/social-media-management">About Social Media Management</a> · <a href="/project">Start a project</a></article><article class="price-card"><h3>Lead Generation</h3><p>Per month · outbound engines, CRM automation</p><p><strong>$100–$180</strong></p><a href="/services/lead-generation">About Lead Generation</a> · <a href="/project">Start a project</a></article><article class="price-card"><h3>Paid Ads</h3><p>TikTok Ads · Facebook Ads · Instagram Ads · Google Ads</p><p><strong>$300–$349</strong></p><a href="/services/performance-marketing">About Paid Ads</a> · <a href="/project">Start a project</a></article><article class="price-card"><h3>Web Development</h3><p>Per project · bespoke, fast, conversion-built sites</p><p><strong>$499–$699</strong></p><a href="/services/web-development">About Web Development</a> · <a href="/project">Start a project</a></article><article class="price-card"><h3>Content Creation / Writing</h3><p>Per month · SEO-native copy, scripts, newsletters</p><p><strong>$499–$599</strong></p><a href="/services/content-writing">About Content Creation / Writing</a> · <a href="/project">Start a project</a></article><article class="price-card"><h3>AI Content Creation</h3><p>Per content sprint · posts, scripts, hooks, blog copy</p><p><strong>$250</strong></p><a href="/services/ai-content-creation">About AI Content Creation</a> · <a href="/project">Start a project</a></article></div>
@@ -2475,26 +2473,24 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CFG = window.SITE_CONFIG, VIS = window.VIS;
 
-  /* ---------- prices in the visitor's currency: UK → £, Pakistan → Rs, everyone else → $ (prices are set in US$) */
-  const CUR = { code: 'USD', rates: { USD: 1, GBP: 0.745, PKR: 280.5 } };
-  const CUR_META = { USD: { sym: '$', loc: 'en-US' }, GBP: { sym: '£', loc: 'en-GB' }, PKR: { sym: 'Rs ', loc: 'en-US' } };
-  const CUR_BY_COUNTRY = { GB: 'GBP', JE: 'GBP', GG: 'GBP', IM: 'GBP', PK: 'PKR' };
+  /* ---------- prices in the visitor's currency: UK → £, everyone else → $ (prices are set in US$) */
+  const CUR = { code: 'USD', rates: { USD: 1, GBP: 0.745 } };
+  const CUR_META = { USD: { sym: '$', loc: 'en-US' }, GBP: { sym: '£', loc: 'en-GB' } };
+  const CUR_BY_COUNTRY = { GB: 'GBP', JE: 'GBP', GG: 'GBP', IM: 'GBP' };
   function fmtMoney(usd, code) {
     code = code || CUR.code;
     let v = usd * (CUR.rates[code] || 1);
     if (code === 'GBP') v = v >= 20 ? Math.round(v / 5) * 5 : Math.round(v);          // £370, not £371.76
-    else if (code === 'PKR') v = v >= 10000 ? Math.round(v / 500) * 500 : Math.round(v / 100) * 100;  // Rs 139,500
     else v = Math.round(v);
     return CUR_META[code].sym + v.toLocaleString(CUR_META[code].loc);
   }
   // wraps every $amount in already-escaped HTML so it can be re-shown in another currency at any time
   const money = html => String(html).replace(/\$(\d[\d,]*)/g, (m, n) => { const usd = +n.replace(/,/g, ''); return `<span class="mny" data-usd="${usd}">${fmtMoney(usd)}</span>`; })
-    .replace(/<\/span>–<span/g, '</span>–<wbr><span');                       // long ranges (Rs 140,000–Rs 196,000) may wrap after the dash
+    .replace(/<\/span>–<span/g, '</span>–<wbr><span');                       // a long range may wrap after the dash on small phones
   function applyCurrency() {
     $$('.mny').forEach(e => { e.textContent = fmtMoney(+e.dataset.usd); });
-    $$('[data-cur]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cur === CUR.code)));
+    $$('button[data-cur]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cur === CUR.code)));
     $$('.cur-note').forEach(n => { n.hidden = CUR.code === 'USD'; });
-    document.documentElement.dataset.cur = CUR.code;
   }
   function setCurrency(code, save) {
     if (!CUR_META[code]) return;
@@ -2507,12 +2503,12 @@ void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); float a = smooths
     if (saved && CUR_META[saved]) setCurrency(saved);
     try {
       const r = await fetch('/api/fx', { cache: 'no-store' }), j = await r.json();
-      if (j && j.rates) ['GBP', 'PKR'].forEach(k => { if (+j.rates[k] > 0) CUR.rates[k] = +j.rates[k]; });
+      if (j && j.rates && +j.rates.GBP > 0) CUR.rates.GBP = +j.rates.GBP;
       if (!saved || !CUR_META[saved]) CUR.code = CUR_BY_COUNTRY[j && j.country] || 'USD';
     } catch (e) { }
     applyCurrency();
   })();
-  document.addEventListener('click', e => { const b = e.target.closest('[data-cur]'); if (b) setCurrency(b.dataset.cur, true); });
+  document.addEventListener('click', e => { const b = e.target.closest('button[data-cur]'); if (b) setCurrency(b.dataset.cur, true); });
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = window.matchMedia('(pointer: fine)').matches;
   // router state — declared first so nothing can touch it before it exists
