@@ -61,11 +61,13 @@ function graph(W, r) {
     const offers = (W.PRICING || []).map(p => {
       const n = (p.p || '').match(/\d[\d,]*/g) || []; if (!n.length) return null;
       const lo = n[0].replace(/,/g, ''), hi = (n[1] || n[0]).replace(/,/g, '');
-      return { '@type': 'Offer', name: p.name, description: [p.d, p.note].filter(Boolean).join(' '), url: site + '/pricing', availability: 'https://schema.org/InStock',
+      return { '@type': 'Offer', '@id': url + '#offer-' + (p.svc || p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')), seller: { '@id': site + '/#org' }, name: p.name, description: [p.d, p.note].filter(Boolean).join(' '), url: site + '/pricing', availability: 'https://schema.org/InStock',
         priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'USD', minPrice: lo, maxPrice: hi, ...(p.unit ? { description: p.unit.replace(/^\/\s*/, 'per ') } : {}) },
         itemOffered: { '@type': 'Service', name: p.name, provider: { '@id': site + '/#org' }, ...(p.svc ? { url: site + '/services/' + p.svc } : {}) } };
     }).filter(Boolean);
-    if (offers.length) g.push({ '@type': 'OfferCatalog', '@id': url + '#prices', name: 'MJR Lion Agency services and prices', itemListElement: offers });
+    // Offers sit at the top level of the graph (checkers that read only top-level types see them),
+    // and the catalog lists them by reference.
+    if (offers.length) g.push(...offers, { '@type': 'OfferCatalog', '@id': url + '#prices', name: 'MJR Lion Agency services and prices', itemListElement: offers.map(o => ({ '@id': o['@id'] })) });
   }
   if (r.svc) {
     const s = r.svc, m = /\$(\d[\d,]*)\D+\$?(\d[\d,]*)/.exec(s.price || '');
