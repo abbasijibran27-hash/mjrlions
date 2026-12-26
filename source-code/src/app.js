@@ -251,12 +251,15 @@
     document.title = (window.SEO && SEO.services[id] ? SEO.services[id].title : s.name + ' | MJR Lion Agency');
     lastFocus = document.activeElement;
     const faqs = `<div class="faq">${s.faqs.map(f => accItem('Q', esc(f.q), money(esc(f.a)))).join('')}</div>`;
+    const md = t => money(esc(t)).replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, (m, a, h) => `<a href="${h}" data-close>${a}</a>`);
+    const guide = s.guide ? `<div class="sd-guide">${s.guide.intro.map(p => `<p>${md(p)}</p>`).join('')}${s.guide.sections.map(x => `<h3>${esc(x.h)}</h3>` + (x.p || []).map(p => `<p>${md(p)}</p>`).join('') + (x.list ? `<ul class="ticks">${x.list.map(l => `<li>${md(l)}</li>`).join('')}</ul>` : '')).join('')}</div>` : '';
+    const ht = document.querySelector('#page-services h1') ? 'h2' : 'h1';   // the service name is the page's main heading on /services/<id>
     sheetPanel.innerHTML = `
       <button class="sheet-close" type="button" data-close aria-label="Close"></button>
       <div class="sd-head">
         <div>
           <div class="label">Service ${s.no}</div>
-          <h2 class="h-lg">${esc(s.name)}</h2>
+          <${ht} class="h-lg">${esc(s.name)}</${ht}>
           <p class="lead">${esc(s.desc)}</p>
           <div class="sd-meta"><span class="chip gold">⏱ ${esc(s.timeline)}</span><span class="chip">${s.features.length} features</span><span class="chip">${s.process.length}-step process</span></div>
         </div>
@@ -264,6 +267,7 @@
       </div>
       <div class="sd-body">
         ${[
+          guide ? ['Overview', guide] : null,
           ['Features', `<ul class="ticks">${s.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`],
           ['Benefits', `<ul class="ticks">${s.benefits.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`],
           ['Process', `<ol class="steps">${s.process.map(p => `<li>${esc(p)}</li>`).join('')}</ol>`],

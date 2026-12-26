@@ -60,13 +60,30 @@ mkdirSync(resolve(out, 'website'), { recursive: true });
 cpSync(resolve(here, 'public'), resolve(out, 'website'), { recursive: true }); // robots, _headers, images/, icons/, og/, media/
 // one HTML file per page, each with its own SEO head (title, description, canonical, share tags, structured data)
 const W = loadData(read('src/data.js'));
+W.BLOG = listBlog(here);                                             // published articles (for "Related guides" links on service pages)
 const pages = routes(W);
+// The site is one app, so every page's HTML holds every section. Keep one <h1> per page: the active section's
+// heading (on /services/<id> the service name, added by the SSR sheet) — the other sections' headings become <h2>.
+function oneH1(src, r) {
+  const active = r.svc ? null : r.name;
+  let outHtml = '', i = 0;
+  for (const m of src.matchAll(/<h1(?=[\s>])/g)) {
+    if (m.index < i) continue;
+    const before = src.slice(0, m.index), sec = before.lastIndexOf('<section class="page"');
+    const name = sec < 0 ? null : (/data-page="([^"]+)"/.exec(src.slice(sec, sec + 200)) || [])[1];
+    if (!name || name === active) continue;
+    const close = src.indexOf('</h1>', m.index);
+    outHtml += src.slice(i, m.index) + '<h2' + src.slice(m.index + 3, close) + '</h2>';
+    i = close + 5;
+  }
+  return outHtml + src.slice(i);
+}
 html = html.replace('</head>', () => `<script>window.BLOG=${JSON.stringify(listBlog(here)).replace(/</g, '\\u003c')}</script>\n</head>`);
 if (!html.includes('<!--SEO-->')) throw new Error('src/index.html needs the <!--SEO--> marker in <head>');
 for (const r of pages) {
   const f = resolve(out, 'website', r.file);
   mkdirSync(dirname(f), { recursive: true });
-  writeFileSync(f, applySsr(html, ssr(W, r)).replace('<!--SEO-->', () => head(W, r)));
+  writeFileSync(f, applySsr(oneH1(html, r), ssr(W, r)).replace('<!--SEO-->', () => head(W, r)));
 }
 writeFileSync(resolve(out, 'website/404.html'), applySsr(html, ssr(W, { path: '/404' })).replace('<!--SEO-->', () => notFoundHead()));
 const today = new Date().toISOString().slice(0, 10);

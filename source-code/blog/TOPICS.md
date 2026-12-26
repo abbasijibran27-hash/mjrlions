@@ -18,6 +18,19 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [x] UK | Influencer marketing in the UK: rules, costs and how to find the right creators | influencer marketing UK | influencer-marketing → influencer-marketing-uk-guide
 - [x] US | Lead generation for small businesses: 9 channels that bring real enquiries | lead generation for small business | lead-generation → lead-generation-for-small-business
 - [x] UK | Brand identity on a budget: logo, colours and fonts for UK start-ups | brand identity for startups UK | graphic-design → brand-identity-on-a-budget-uk
+- [x] US | Social media content calendar: plan a month in one afternoon | social media content calendar (US 1,600/mo, UK 320/mo) | social-media-management → social-media-content-calendar
+- [x] UK | How much does website design cost in the UK? | website design cost uk (UK 480/mo) | web-development → website-design-cost-uk
+
+## Next — priority (keyword data from Rampify/DataForSEO, Dec 2026; monthly searches)
+- [ ] UK | Website design for tradespeople: what your site needs to win local jobs | website design for tradesmen (UK 320) | web-development
+- [ ] US | Social media management pricing: what small businesses pay and what's included | social media management pricing (US 390) | social-media-management
+- [ ] US | Micro-influencer marketing for small businesses: finding creators and FTC disclosure rules | micro influencer marketing (US 720) | influencer-marketing
+- [ ] US | Small business marketing ideas that don't need a big budget | small business marketing ideas (US 720) | social-media-management
+- [ ] UK | TikTok Shop for UK sellers: getting started | tiktok shop uk (UK 18,100) | performance-marketing
+- [ ] US | AI UGC ads: what they are, when they work and the rules | ai ugc ads (US 260), ai video ads (US 320) | ai-videos
+- [ ] US | Brand identity design: what it includes and what it costs | brand identity design (US 1,600, UK 260) | graphic-design
+- [ ] US | Chatbots for small business: what they can and can't do | chatbot for small business (US 720) | ai-content-creation
+- [ ] UK | Choosing a UGC agency in the UK: what to ask | ugc agency (UK 480) | ugc-production
 
 ## Next
 - [ ] UK | How to write product descriptions that sell (with UK examples) | product description writing | content-writing
@@ -27,7 +40,6 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [ ] UK | Shopify vs WooCommerce for UK e-commerce start-ups | Shopify vs WooCommerce UK | web-development
 - [ ] US | How to brief a content writer (template included) | content writing brief template | content-writing
 - [ ] UK | LinkedIn marketing for UK B2B companies: a practical playbook | LinkedIn marketing UK B2B | lead-generation
-- [ ] US | Social media content calendar: how to plan a month in one afternoon | social media content calendar | social-media-management
 - [ ] UK | How to use AI for content creation without sounding like a robot | AI content creation | ai-content-creation
 - [ ] US | Landing page checklist: 15 things that turn ad clicks into customers | landing page checklist | web-development
 - [ ] UK | Retargeting ads explained for UK online shops | retargeting ads UK | performance-marketing
@@ -45,8 +57,5 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [ ] US | Video editing for ads vs. organic content: what's different | video editing for ads | video-editing
 - [ ] UK | Packaging and label design tips for UK product brands | packaging design UK | graphic-design
 - [ ] US | How to repurpose one video into 10 pieces of content | repurpose video content | video-editing
-- [ ] UK | TikTok Shop for UK sellers: getting started | TikTok Shop UK | performance-marketing
-- [ ] US | Chatbots and AI automation for small business customer service | AI automation small business | ai-content-creation
 - [ ] UK | Writing a homepage that converts: structure and examples | homepage copywriting | content-writing
 - [ ] US | Pinterest marketing for e-commerce brands in the US | Pinterest marketing ecommerce | social-media-management
-- [ ] US | Micro-influencers for US small businesses: finding creators and following FTC disclosure rules | micro influencer marketing US | influencer-marketing

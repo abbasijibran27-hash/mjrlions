@@ -149,13 +149,17 @@ export function ssr(W, r) {
   out.cGrid = contact + `<div><span>Start a project</span><a href="/project">Send us your brief</a></div><div><span>Complaints</span><a href="/complaint">File a complaint</a></div>`;
   if (r.svc) {
     const s = r.svc;
-    out.sheetPanel = `<article class="ssr-svc"><h2>${esc(s.name)}</h2><p>${esc(s.desc)}</p>` +
+    const md = t => esc(t).replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
+    const g = s.guide, related = (W.BLOG || []).filter(b => b.service === s.id);
+    out.sheetPanel = `<article class="ssr-svc"><h1>${esc(s.name)}</h1><p>${esc(s.desc)}</p>` +
+      (g ? g.intro.map(p => `<p>${md(p)}</p>`).join('') + g.sections.map(x => `<h2>${esc(x.h)}</h2>` + (x.p || []).map(p => `<p>${md(p)}</p>`).join('') + (x.list ? `<ul>${x.list.map(l => `<li>${md(l)}</li>`).join('')}</ul>` : '')).join('') : '') +
       `<h3>What's included</h3><ul>${(s.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>` +
       ((s.benefits || []).length ? `<h3>Why it matters</h3><ul>${s.benefits.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '') +
       ((s.process || []).length ? `<h3>How we work</h3><ol>${s.process.map(f => `<li>${esc(f)}</li>`).join('')}</ol>` : '') +
       ((s.tech || []).length ? `<h3>Tools</h3><p>${s.tech.map(esc).join(', ')}</p>` : '') +
       `<h3>Pricing</h3><p>${esc(s.price || 'Custom quote')}. ${esc(s.timeline || '')}</p>` +
       ((s.faqs || []).length ? `<h3>Frequently asked questions</h3>${s.faqs.map(f => `<h4>${esc(f.q)}</h4><p>${esc(f.a)}</p>`).join('')}` : '') +
+      (related.length ? `<h3>Related guides</h3><ul>${related.map(b => `<li><a href="/blog/${esc(b.slug)}">${esc(b.title)}</a></li>`).join('')}</ul>` : '') +
       `<p><a href="/project">Start a ${esc(s.name.toLowerCase())} project</a> · <a href="/pricing">See all prices</a> · <a href="/services">All services</a></p></article>`;
   }
   return out;
