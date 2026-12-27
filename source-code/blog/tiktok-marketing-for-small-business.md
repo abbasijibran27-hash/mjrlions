@@ -102,6 +102,8 @@ Our [social media management](/services/social-media-management) service covers 
 
 Want help getting your business started on TikTok? [Start a project](/project) and we will reply within 24 hours.
 
+**Further reading:** to keep posting consistently, use our guide to [building a social media content calendar in one afternoon](/blog/social-media-content-calendar).
+
 ## FAQs
 
 ### Is TikTok worth it for a small business?

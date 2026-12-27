@@ -20,11 +20,11 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [x] UK | Brand identity on a budget: logo, colours and fonts for UK start-ups | brand identity for startups UK | graphic-design → brand-identity-on-a-budget-uk
 - [x] US | Social media content calendar: plan a month in one afternoon | social media content calendar (US 1,600/mo, UK 320/mo) | social-media-management → social-media-content-calendar
 - [x] UK | How much does website design cost in the UK? | website design cost uk (UK 480/mo) | web-development → website-design-cost-uk
+- [x] UK | Website design for tradespeople: what your site needs to win local jobs | website design for tradesmen (UK 320) | web-development → website-design-for-tradespeople-uk
+- [x] US | Social media management pricing: what small businesses pay and what's included | social media management pricing (US 390) | social-media-management → social-media-management-pricing
+- [x] US | Micro-influencer marketing for small businesses: finding creators and FTC disclosure rules | micro influencer marketing (US 720) | influencer-marketing → micro-influencer-marketing-small-business
 
 ## Next — priority (keyword data from Rampify/DataForSEO, Dec 2026; monthly searches)
-- [ ] UK | Website design for tradespeople: what your site needs to win local jobs | website design for tradesmen (UK 320) | web-development
-- [ ] US | Social media management pricing: what small businesses pay and what's included | social media management pricing (US 390) | social-media-management
-- [ ] US | Micro-influencer marketing for small businesses: finding creators and FTC disclosure rules | micro influencer marketing (US 720) | influencer-marketing
 - [ ] US | Small business marketing ideas that don't need a big budget | small business marketing ideas (US 720) | social-media-management
 - [ ] UK | TikTok Shop for UK sellers: getting started | tiktok shop uk (UK 18,100) | performance-marketing
 - [ ] US | AI UGC ads: what they are, when they work and the rules | ai ugc ads (US 260), ai video ads (US 320) | ai-videos

@@ -83,6 +83,8 @@ Our [website development](/services/web-development) projects are priced from $4
 
 Tell us what your business needs and [start a project](/project). We will reply within 24 hours with a clear plan and quote.
 
+**Further reading:** once your site is live, our guide to [lead generation for small businesses](/blog/lead-generation-for-small-business) explains how to turn visitors into inquiries.
+
 ## FAQs
 
 ### What is the cheapest way to get a small business website?

@@ -99,6 +99,8 @@ Running ads yourself is possible, but it takes time to learn each platform, prod
 
 Ready to talk about your goals? [Start a project](/project) and we will reply within 24 hours with a recommended platform and plan.
 
+**Further reading:** if you choose Meta, our step-by-step guide to [Facebook ads for local businesses](/blog/facebook-ads-for-local-businesses) walks through the setup.
+
 ## FAQs
 
 ### Is Google Ads better than Facebook Ads for small businesses?

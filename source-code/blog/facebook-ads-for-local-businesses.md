@@ -106,6 +106,8 @@ Our [paid ads management](/services/performance-marketing) covers Facebook, Inst
 
 Tell us about your business and your area, and [start a project](/project). We will reply within 24 hours with a clear plan.
 
+**Further reading:** ads are one of several ways to win new customers. Our guide to [lead generation for small businesses](/blog/lead-generation-for-small-business) covers nine channels and how to track which ones bring paying customers.
+
 ## FAQs
 
 ### How much should a local business spend on Facebook ads?

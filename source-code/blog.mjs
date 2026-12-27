@@ -188,7 +188,7 @@ export function listBlog(here) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter(f => /^[a-z0-9-]+\.md$/.test(f)).map(f => {
     const { fm } = front(readFileSync(resolve(dir, f), 'utf8'), f);
-    return { slug: f.replace(/\.md$/, ''), title: fm.title, service: fm.service || '', date: fm.date };
+    return { slug: f.replace(/\.md$/, ''), title: fm.title, service: fm.service || '', date: fm.date, description: fm.description || '' };
   }).filter(b => b.date <= today).sort((a, b) => b.date.localeCompare(a.date));
 }
 
@@ -214,7 +214,9 @@ export function buildBlog({ here, out, W }) {
     const s = p.fm.service ? SVC[p.fm.service] : null, og = s ? s.id : 'mjr-lion-agency';
     const base = p.fm.seo_title || p.fm.title;                       // seo_title = shorter <title> for Google (≤60 chars); title stays the H1
     const url = site + p.path, title = base.length > 42 ? base : base + ' | MJR Lion Agency';
-    const related = posts.filter(x => x !== p).slice(0, 3);
+    // most relevant first: same service, then same country, then newest
+    const score = x => (x.fm.service && x.fm.service === p.fm.service ? 4 : 0) + (x.fm.region === p.fm.region ? 1 : 0);
+    const related = posts.filter(x => x !== p).map((x, i) => [x, score(x), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, 3).map(r => r[0]);
     const g = [org,
       { '@type': 'BlogPosting', '@id': url + '#post', headline: p.fm.title, description: p.fm.description, datePublished: p.fm.date, dateModified: p.fm.updated || p.fm.date,
         author: { '@type': 'Organization', name: 'MJR Lion Agency Team', url: site + '/team' }, publisher: { '@id': site + '/#org' }, image: site + '/og/' + og + '.jpg',

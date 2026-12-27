@@ -89,6 +89,8 @@ Our [UGC production](/services/ugc-production) service handles the whole process
 
 Want UGC ads for your products? [Start a project](/project) and we will reply within 24 hours.
 
+**Further reading:** want creators to post to their own audiences as well? See our guide to [micro-influencer marketing for small businesses](/blog/micro-influencer-marketing-small-business), including the FTC's disclosure rules.
+
 ## FAQs
 
 ### How long should a UGC ad be?

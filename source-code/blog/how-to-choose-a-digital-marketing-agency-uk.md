@@ -79,6 +79,8 @@ Once you have spoken to two or three agencies, compare them on four things: the 
 
 If you would like to put these questions to us, [start a project](/project) and our team will reply within 24 hours with a clear plan for your business. You can also explore our [social media management](/services/social-media-management) and [paid ads](/services/performance-marketing) services first.
 
+**Further reading:** before you compare agencies, it helps to know typical costs: see [how much website design costs in the UK](/blog/website-design-cost-uk) and our guide to [brand identity on a budget](/blog/brand-identity-on-a-budget-uk).
+
 ## FAQs
 
 ### How much does a digital marketing agency cost in the UK?

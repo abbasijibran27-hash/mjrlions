@@ -78,6 +78,8 @@ function oneH1(src, r) {
   }
   return outHtml + src.slice(i);
 }
+{ const latest = listBlog(here).slice(0, 3), e = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  html = html.replace('<!--HOME_GUIDES-->', () => `<ul>${latest.map(b => `<li><a href="/blog/${b.slug}"><b>${e(b.title)}</b><span>${e(b.description || '')}</span></a></li>`).join('')}</ul>`); }
 html = html.replace('</head>', () => `<script>window.BLOG=${JSON.stringify(listBlog(here)).replace(/</g, '\\u003c')}</script>\n</head>`);
 if (!html.includes('<!--SEO-->')) throw new Error('src/index.html needs the <!--SEO--> marker in <head>');
 for (const r of pages) {

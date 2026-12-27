@@ -123,6 +123,8 @@ Our [web development](/services/web-development) team builds fast, mobile-first 
 
 Ready for a website that works as hard as you do? [Start a project](/project) and we will reply within 24 hours.
 
+**Further reading:** planning a new site? See [how much website design costs in the UK](/blog/website-design-cost-uk), and if you work in a trade, [what a tradesperson's website needs to win local jobs](/blog/website-design-for-tradespeople-uk).
+
 ## FAQs
 
 ### Does my small business website need a cookie banner?
