@@ -37,8 +37,8 @@ function graph(W, r) {
   const emails = (C.emails || []).map(e => typeof e === 'string' ? { l: '', v: e } : e).filter(e => e.v.includes('@'));
   const em = k => (emails.find(e => e.l.toLowerCase().includes(k)) || emails[0] || {}).v;
   const org = {
-    '@type': 'Organization', '@id': site + '/#org', name: 'MJR Lion Agency',
-    alternateName: ['MJR LION AGENCY', 'MJR Lion’s', 'MJR Lions'], url: site + '/', logo: site + '/icons/icon-512.png',
+    '@type': 'Organization', '@id': site + '/#org', name: 'MJR Lion’s',
+    alternateName: ['MJR Lions', 'MJR Lion Agency'], url: site + '/', logo: site + '/icons/icon-512.png',
     slogan: 'Your Success Our Pride', email: em('service'), telephone: (C.helpline || [])[0],
     areaServed: [{ '@type': 'Country', name: 'United Kingdom' }, { '@type': 'Country', name: 'United States' }],
     sameAs: (C.social || []).map(s => s.url).filter(Boolean),
@@ -47,7 +47,7 @@ function graph(W, r) {
       { '@type': 'ContactPoint', contactType: 'complaints', email: em('complaint'), telephone: (C.complaints || [])[0], availableLanguage: ['English', 'Urdu'] }
     ]
   };
-  const g = [org, { '@type': 'WebSite', '@id': site + '/#website', url: site + '/', name: 'MJR Lion Agency', alternateName: ['MJR Lion’s', 'MJR Lions'], publisher: { '@id': site + '/#org' }, inLanguage: 'en' }];
+  const g = [org, { '@type': 'WebSite', '@id': site + '/#website', url: site + '/', name: 'MJR Lion’s', alternateName: ['MJR Lions', 'MJR Lion Agency'], publisher: { '@id': site + '/#org' }, inLanguage: 'en' }];
   const pageNode = { '@type': 'WebPage', '@id': url + '#page', url, name: r.title, description: r.desc, isPartOf: { '@id': site + '/#website' }, about: { '@id': site + '/#org' }, inLanguage: 'en' };
   if (r.crumbs.length) {
     pageNode.breadcrumb = { '@id': url + '#crumbs' };
@@ -55,7 +55,7 @@ function graph(W, r) {
   }
   g.push(pageNode);
   if (r.name === 'services') {
-    g.push({ '@type': 'ItemList', name: 'MJR Lion Agency services', itemListElement: W.SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: site + '/services/' + s.id })) });
+    g.push({ '@type': 'ItemList', name: 'MJR Lion’s services', itemListElement: W.SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: site + '/services/' + s.id })) });
   }
   if (r.name === 'pricing') {                                         // each published price as an Offer (min–max in USD)
     const offers = (W.PRICING || []).map(p => {
@@ -67,7 +67,7 @@ function graph(W, r) {
     }).filter(Boolean);
     // Offers sit at the top level of the graph (checkers that read only top-level types see them),
     // and the catalog lists them by reference.
-    if (offers.length) g.push(...offers, { '@type': 'OfferCatalog', '@id': url + '#prices', name: 'MJR Lion Agency services and prices', itemListElement: offers.map(o => ({ '@id': o['@id'] })) });
+    if (offers.length) g.push(...offers, { '@type': 'OfferCatalog', '@id': url + '#prices', name: 'MJR Lion’s services and prices', itemListElement: offers.map(o => ({ '@id': o['@id'] })) });
   }
   if (r.svc) {
     const s = r.svc, m = /\$(\d[\d,]*)\D+\$?(\d[\d,]*)/.exec(s.price || '');
@@ -91,7 +91,7 @@ export function head(W, r) {
     r.noindex ? '' : `<link rel="canonical" href="${url}">`,
     `<meta name="robots" content="${robots}">`,
     `<meta property="og:type" content="website">`,
-    `<meta property="og:site_name" content="MJR Lion Agency">`,
+    `<meta property="og:site_name" content="MJR Lion’s">`,
     `<meta property="og:locale" content="en_GB">`,
     `<meta property="og:title" content="${esc(r.title)}">`,
     `<meta property="og:description" content="${esc(r.desc)}">`,
@@ -99,7 +99,7 @@ export function head(W, r) {
     `<meta property="og:image" content="${img}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
-    `<meta property="og:image:alt" content="${esc(r.svc ? r.svc.name + ' — MJR Lion Agency' : 'MJR Lion Agency — Your Success Our Pride')}">`,
+    `<meta property="og:image:alt" content="${esc(r.svc ? r.svc.name + ' — MJR Lion’s' : 'MJR Lion’s — Your Success Our Pride')}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(r.title)}">`,
     `<meta name="twitter:description" content="${esc(r.desc)}">`,
@@ -114,8 +114,8 @@ export function head(W, r) {
 
 export function notFoundHead() {
   return [
-    '<title>Page Not Found | MJR Lion Agency</title>',
-    '<meta name="description" content="This page does not exist. Visit MJR Lion Agency’s home page to explore our services.">',
+    '<title>Page Not Found | MJR Lion’s</title>',
+    '<meta name="description" content="This page does not exist. Visit the MJR Lion’s home page to explore our services.">',
     '<meta name="robots" content="noindex,nofollow">',
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     '<link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png">',
@@ -168,7 +168,8 @@ export function ssr(W, r) {
 export function applySsr(html, parts) {
   for (const [id, inner] of Object.entries(parts)) {
     const re = new RegExp(`(id="${id}"[^>]*>)(</div>)`);
-    if (!re.test(html)) throw new Error(`SSR: container #${id} not found or not empty in src/index.html`);
+    if (!html.includes(`id="${id}"`)) continue;                        // that section is not part of this page
+    if (!re.test(html)) throw new Error(`SSR: container #${id} is not empty in src/index.html`);
     html = html.replace(re, (m, a, b) => a + inner + b);
   }
   return html;
@@ -178,9 +179,9 @@ export function applySsr(html, parts) {
 export function llms(W, posts) {
   const site = W.SEO.site, C = W.CONTACT;
   const emails = (C.emails || []).map(e => typeof e === 'string' ? { l: 'Email', v: e } : e).filter(e => e.v.includes('@'));
-  return `# MJR Lion Agency
+  return `# MJR Lion’s
 
-> MJR Lion Agency (also written MJR Lion's) is a digital marketing agency for startups, e-commerce brands and small-to-mid businesses in the United Kingdom and the United States. Tagline: "Your Success Our Pride".
+> MJR Lion’s is a digital marketing agency for startups, e-commerce brands and small-to-mid businesses in the United Kingdom and the United States. Tagline: "Your Success Our Pride".
 
 ## Services
 ${W.SERVICES.map(s => `- [${s.name}](${site}/services/${s.id}): ${s.desc} ${s.price ? '(' + s.price + ')' : ''}`).join('\n')}

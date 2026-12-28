@@ -77,7 +77,7 @@ A new site should launch with the basics in place: clean page addresses, page ti
 - **Ask what's included after launch.** Updates, fixes and support should be clear before you sign.
 - **Compare like for like.** A quote that includes copywriting, SEO setup and a mobile-optimized design is not the same as one that doesn't.
 
-## Website development at MJR Lion Agency
+## Website development at MJR Lion’s
 
 Our [website development](/services/web-development) projects are priced from $499 to $699 per project, as listed on our [pricing page](/pricing), and include responsive design, SEO foundations and a site built to turn visitors into enquiries. If you also need ads to bring traffic to your new site, our [paid ads team](/services/performance-marketing) can help.
 

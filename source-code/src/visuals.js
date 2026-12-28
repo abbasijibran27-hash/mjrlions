@@ -152,12 +152,12 @@
   // "MJR Lions" lettering
   function wordMark(cls) {
     const b = LOGO.word.box;
-    return `<svg class="word-mark ${cls || ''}" viewBox="0 0 ${b[2]} ${b[3]}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MJR Lions">${useOf('word')}</svg>`;
+    return `<svg class="word-mark ${cls || ''}" viewBox="0 0 ${b[2]} ${b[3]}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MJR Lion’s">${useOf('word')}</svg>`;
   }
   // the full logo as designed: lion, "MJR Lions", "Your Success Our Pride"
   function logoLockup(cls) {
     const [X, Y, W, H] = LOCKUP, at = k => useOf(k, LOGO[k].box[0] - X, LOGO[k].box[1] - Y);
-    return `<svg class="logo-lockup ${cls || ''}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MJR Lions — Your Success Our Pride">${at('lion')}${at('word')}${at('tag')}</svg>`;
+    return `<svg class="logo-lockup ${cls || ''}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MJR Lion’s — Your Success Our Pride">${at('lion')}${at('word')}${at('tag')}</svg>`;
   }
   // self-contained SVG (own gradient + paths): kind = 'lion' | 'word' | 'lockup'
   function logoSVG(kind, attrs) {

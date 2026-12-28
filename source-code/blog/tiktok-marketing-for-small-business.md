@@ -96,7 +96,7 @@ If you sell physical products, also look at **TikTok Shop**, which lets people b
 - Talking only about yourself instead of your customer's problem
 - Ignoring comments, which are free market research
 
-## TikTok marketing with MJR Lion Agency
+## TikTok marketing with MJR Lion’s
 
 Our [social media management](/services/social-media-management) service covers strategy, content, posting, community replies and reporting, from $499–$599 per month as listed on our [pricing page](/pricing). We also edit short-form videos through our [video editing](/services/video-editing) service, create [UGC ads](/services/ugc-production), and run TikTok campaigns through our [paid ads management](/services/performance-marketing) at $300–$349 per month, with ad spend paid separately to TikTok.
 

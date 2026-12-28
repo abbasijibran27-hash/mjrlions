@@ -23,7 +23,7 @@
 <div id="intro" role="presentation">
   <div class="i-inner">
     <div class="i-small">Welcome to</div>
-    <div class="i-big" id="introBig" aria-label="MJR LION AGENCY"></div>
+    <div class="i-big" id="introBig" aria-label="MJR Lion’s"></div>
     <div class="i-sweep"></div>
     <div class="i-line"></div>
     <div class="i-tag">Your Success Our Pride</div>
@@ -41,6 +41,7 @@
     var h = document.getElementById('hdr'); if (h) h.classList.remove('pre');
     var p = document.getElementById('page-' + (location.pathname.split('/')[1] || 'home')) || document.getElementById('page-home');
     if (p) p.classList.add('active');
+    else if (document.querySelector('.ssr-svc')) document.getElementById('sheet').classList.add('open');
     document.querySelectorAll('[data-r],.split').forEach(function (e) { e.classList.add('in'); });
   }
   window.addEventListener('error', function () { setTimeout(rescue, 60); });
@@ -52,7 +53,7 @@
 <!-- ============ HEADER ============ -->
 <header class="hdr pre" id="hdr">
   <div class="hdr-in">
-    <a href="/" class="brand" aria-label="MJR Lions — Home"><span id="logoMark"><span class="sr">MJR Lions</span></span></a>
+    <a href="/" class="brand" aria-label="MJR Lion’s — Home"><span id="logoMark"><span class="sr">MJR Lion’s</span></span></a>
     <nav class="nav" aria-label="Primary">
       <a href="/" data-nav="home">Home</a>
       <a href="/services" data-nav="services">Our Services</a>
@@ -74,7 +75,7 @@
   <a href="/updates" data-nav="updates" style="--i:4"><small>05</small>Updates</a>
   <a href="/contact" data-nav="contact" style="--i:5"><small>06</small>Contact Us</a>
   <a href="/track" data-nav="track" style="--i:6"><small>07</small>Track Project</a>
-  <div class="m-foot">MJR LION AGENCY — Your Success Our Pride</div>
+  <div class="m-foot">MJR Lion’s — Your Success Our Pride</div>
 </nav>
 
 
@@ -85,13 +86,13 @@
   <div class="hero">
     <div class="wrap">
       <div class="hero-copy">
-        <div class="hero-kicker label" data-r style="--d:0s">MJR LION AGENCY — Your Success Our Pride</div>
+        <div class="hero-kicker label" data-r style="--d:0s">MJR Lion’s — Your Success Our Pride</div>
         <h1 class="h-xl">
           <span class="lw" data-r style="--d:.06s"><span class="ln">Ideas That Move Brands.</span></span>
           <span class="lw" data-r style="--d:.12s"><span class="ln gold">Digital That Moves People.</span></span>
         </h1>
         <div class="hl" data-r style="--d:.18s"><span class="dot"></span>Digital Marketing Agency · UK &amp; US</div>
-        <p class="lead" data-r style="--d:.24s">MJR LION helps ambitious businesses in the UK and US grow through premium websites, branding, AI-powered marketing, content creation and performance-driven digital strategies.</p>
+        <p class="lead" data-r style="--d:.24s">MJR Lion’s helps ambitious businesses in the UK and US grow through premium websites, branding, AI-powered marketing, content creation and performance-driven digital strategies.</p>
         <div class="hero-ctas" data-r style="--d:.3s">
           <a href="/pricing" class="btn btn-gold" data-mag>Start Your Project <span class="arr">→</span></a>
           <a href="/pricing" class="btn btn-ghost" data-mag>View Pricing</a>
@@ -122,7 +123,7 @@
     <div class="wrap why">
       <div data-r>
         <div class="label" style="margin-bottom:22px">Who we are</div>
-        <blockquote>MJR LION is a focused team of designers, video editors, writers, web developers, marketers and AI specialists. <em>No agency middlemen.</em> You work directly with the people doing your project.</blockquote>
+        <blockquote>MJR Lion’s is a focused team of designers, video editors, writers, web developers, marketers and AI specialists. <em>No agency middlemen.</em> You work directly with the people doing your project.</blockquote>
         <div style="margin-top:34px;display:flex;gap:14px;flex-wrap:wrap"><a class="btn btn-ghost" href="/team" data-mag>Meet Our Team</a><a class="link-arrow" href="/services" style="align-self:center">Explore our services <i></i></a></div>
       </div>
       <div class="why-list">
@@ -142,7 +143,7 @@
       </div>
       <div class="seo-cols">
         <div data-r>
-          <p>MJR Lion Agency is a digital marketing agency for small businesses, start-ups and e-commerce brands in the UK and the US. We take on the marketing most owners don't have time for: <a href="/services/social-media-management">social media management</a>, <a href="/services/performance-marketing">Facebook, Instagram, TikTok and Google Ads</a>, <a href="/services/web-development">small business website design</a>, <a href="/services/graphic-design">branding</a>, <a href="/services/video-editing">video editing</a>, <a href="/services/ugc-production">UGC</a> and <a href="/services/ai-videos">AI videos</a>, <a href="/services/content-writing">content writing</a>, <a href="/services/lead-generation">lead generation</a> and <a href="/services/influencer-marketing">influencer marketing</a>.</p>
+          <p>MJR Lion’s is a digital marketing agency for small businesses, start-ups and e-commerce brands in the UK and the US. We take on the marketing most owners don't have time for: <a href="/services/social-media-management">social media management</a>, <a href="/services/performance-marketing">Facebook, Instagram, TikTok and Google Ads</a>, <a href="/services/web-development">small business website design</a>, <a href="/services/graphic-design">branding</a>, <a href="/services/video-editing">video editing</a>, <a href="/services/ugc-production">UGC</a> and <a href="/services/ai-videos">AI videos</a>, <a href="/services/content-writing">content writing</a>, <a href="/services/lead-generation">lead generation</a> and <a href="/services/influencer-marketing">influencer marketing</a>.</p>
           <p>Every price is published on our <a href="/pricing">pricing page</a>, shown in pounds for UK visitors and dollars for everyone else, so you know what a service costs before you get in touch. Every member of our team has an official code you can check on our <a href="/team">Team page</a>, and we reply to every enquiry within 24 hours.</p>
         </div>
         <div data-r style="--d:.08s">
@@ -183,7 +184,7 @@
     <div class="wrap" style="display:grid;justify-items:center">
       <div class="crumb label">Team Member Verification</div>
       <h1 class="h-xl split" style="max-width:none">MEET OUR <span class="gold">TEAM</span></h1>
-      <p class="lead" data-r style="--d:.3s;margin-left:auto;margin-right:auto">Every MJR LION team member carries a unique verification code. Enter the code you received from your MJR contact to confirm they are part of our team and view their verified profile.</p>
+      <p class="lead" data-r style="--d:.3s;margin-left:auto;margin-right:auto">Every MJR Lion’s team member carries a unique verification code. Enter the code you received from your MJR contact to confirm they are part of our team and view their verified profile.</p>
     </div>
   </div>
   <section class="sec" style="padding-top:0">
@@ -194,9 +195,9 @@
         <div class="v-field"><input id="vCode" name="code" placeholder="Enter Team Member Verification Code" maxlength="20" spellcheck="false" autocapitalize="characters" inputmode="text"><button class="btn btn-gold" type="submit" id="vBtn" data-mag>Verify</button></div>
         <div class="v-msg" id="vMsg" role="status" aria-live="polite"></div>
         <div class="v-quotes">
-          <figure><blockquote>A lion is strong alone. A pride is unstoppable.</blockquote><figcaption>MJR LION · Our Team</figcaption></figure>
-          <figure><blockquote>Every member brings a different strength. Together, we deliver one result: your success.</blockquote><figcaption>MJR LION · Our Team</figcaption></figure>
-          <figure><blockquote>Talent wins projects. Trust, teamwork and pride keep clients for life.</blockquote><figcaption>MJR LION · Our Team</figcaption></figure>
+          <figure><blockquote>A lion is strong alone. A pride is unstoppable.</blockquote><figcaption>MJR Lion’s · Our Team</figcaption></figure>
+          <figure><blockquote>Every member brings a different strength. Together, we deliver one result: your success.</blockquote><figcaption>MJR Lion’s · Our Team</figcaption></figure>
+          <figure><blockquote>Talent wins projects. Trust, teamwork and pride keep clients for life.</blockquote><figcaption>MJR Lion’s · Our Team</figcaption></figure>
         </div>
       </form>
       <div class="profile" id="profile" aria-live="polite"></div>
@@ -282,8 +283,8 @@
   <div class="page-hero">
     <div class="wrap">
       <div class="crumb label">Updates</div>
-      <h1 class="h-xl split">Latest from <span class="gold">MJR LION.</span></h1>
-      <p class="lead" data-r style="--d:.3s">Offers, partnerships, mergers and important announcements, shared directly by the MJR LION team.</p>
+      <h1 class="h-xl split">Latest from <span class="gold">MJR Lion’s.</span></h1>
+      <p class="lead" data-r style="--d:.3s">Offers, partnerships, mergers and important announcements, shared directly by the MJR Lion’s team.</p>
     </div>
   </div>
   <section class="sec" style="padding-top:0">
@@ -296,7 +297,7 @@
       <aside class="feed-side">
         <div class="side-box glass">
           <div class="label">Official channel</div>
-          <p>Every post here is published by the MJR LION owner or an authorised MJR admin.</p>
+          <p>Every post here is published by the MJR Lion’s owner or an authorised MJR admin.</p>
           <button class="btn btn-ghost btn-sm" type="button" id="adminBtn" hidden>Admin Panel</button>
         </div>
         <div class="side-box glass">
@@ -411,15 +412,15 @@
       <a href="/pricing" class="btn btn-gold" data-mag>Start Your Project <span class="arr">→</span></a>
     </div>
     <div class="ftr-top">
-      <div class="ftr-brand"><span id="ftrMark"></span><h3 class="sr">MJR Lions — Your Success Our Pride</h3><div class="soc" id="ftrSoc"></div></div>
+      <div class="ftr-brand"><span id="ftrMark"></span><h3 class="sr">MJR Lion’s — Your Success Our Pride</h3><div class="soc" id="ftrSoc"></div></div>
       <div><h4>Navigate</h4><nav aria-label="Footer">
         <a href="/">Home</a><a href="/services">Our Services</a><a href="/pricing">Pricing</a><a href="/team">Team Member</a>
         <a href="/updates">Updates</a><a href="/contact">Contact Us</a><a href="/project">Start a Project</a><a href="/complaint">Complaints</a><a href="/blog">Insights</a><a href="/track">Track Project</a>
       </nav></div>
       <div><h4>Reach us</h4><div class="cl" id="ftrContact"></div></div>
     </div>
-    <div class="ftr-word" aria-hidden="true">MJR LION</div>
-    <div class="ftr-bot"><span>© <span id="yr">2026</span> MJR LION AGENCY. All rights reserved. · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a></span><span>Premium Social Media Marketing &amp; Digital Growth Agency</span></div>
+    <div class="ftr-word" aria-hidden="true">MJR LION’S</div>
+    <div class="ftr-bot"><span>© <span id="yr">2026</span> MJR Lion’s. All rights reserved. · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a></span><span>Premium Social Media Marketing &amp; Digital Growth Agency</span></div>
   </div>
 </footer>
 
@@ -432,6 +433,6 @@
 <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-label="Admin"><div class="sheet-bg" data-close></div><div class="modal-panel admin-panel" id="adminPanel"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script>/*__SCRIPTS__*/</script>
+<script>/*APP*//*__SCRIPTS__*/</script>
 </body>
 </html>

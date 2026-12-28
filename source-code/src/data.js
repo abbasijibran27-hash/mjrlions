@@ -235,31 +235,31 @@ window.CONTACT = {
 // ---------------------------------------------------------------- SEO: one title + description per page (used by the build for each page's <head> and by the app for the tab title)
 window.SEO = {
   site: 'https://mjrlionsagency.com',
-  updated: '2026-12-26',            // date of the last real change to the main pages (used as <lastmod> in sitemap.xml)
+  updated: '2026-12-28',            // date of the last real change to the main pages (used as <lastmod> in sitemap.xml)
   pages: {
-    home: { title: 'MJR Lion Agency | Small Business Digital Marketing Agency', desc: 'Digital marketing agency for small businesses in the UK and US: social media, paid ads, websites, video, UGC, AI content, lead generation and influencers.' },
-    services: { title: 'Digital Marketing Services for Small Businesses | MJR Lion', desc: 'Eleven services under one roof: web, social media, paid ads, design, video editing, AI videos, UGC, content writing, lead generation and influencer marketing.' },
-    pricing: { title: 'Pricing: Social Media, Ads & Website Packages | MJR Lion', desc: 'Published prices: social media management from $499/month, ads management from $300/month, websites from $499, plus All-in-One programs.' },
-    team: { title: 'Meet the Team & Verify a Member | MJR Lion Agency', desc: 'Meet the people behind MJR Lion Agency and verify any team member with their official employee code before you share details or make a payment.' },
-    updates: { title: 'News, Offers & Updates | MJR Lion Agency', desc: 'Latest news, offers and announcements from MJR Lion Agency, including our official portfolio video and launch updates for UK and US businesses.' },
-    contact: { title: 'Contact MJR Lion Agency | Start a Project or Get Help', desc: 'Get in touch with MJR Lion Agency by email, phone or WhatsApp. Start a new project, ask a question or file a complaint — we reply within 24 hours.' },
-    project: { title: 'Start a Project | Get a Quote from MJR Lion Agency', desc: 'Tell us about your brand and the service you need — web, social media, ads, video or AI content — and get a plan and a clear quote within 24 hours.' },
-    complaint: { title: 'File a Complaint | MJR Lion Agency Customer Care', desc: 'Had a problem with our service? Send a complaint with your name, address and WhatsApp number, and our complaints team will contact you within 24 hours.' },
-    track: { title: 'Track Your Project | MJR Lion Agency', desc: 'Enter your project tracking ID to see live progress on your MJR Lion Agency project.', noindex: true },
-    portal: { title: 'Admin Portal | MJR Lion Agency', desc: 'Admin portal.', noindex: true }
+    home: { title: 'MJR Lion’s | Small Business Digital Marketing Agency', desc: 'Digital marketing agency for small businesses in the UK and US: social media, paid ads, websites, video, UGC, AI content, lead generation and influencers.' },
+    services: { title: 'Digital Marketing Services for Small Businesses | MJR Lion’s', desc: 'Eleven services under one roof: web, social media, paid ads, design, video editing, AI videos, UGC, content writing, lead generation and influencer marketing.' },
+    pricing: { title: 'Pricing: Social Media, Ads & Website Packages | MJR Lion’s', desc: 'Published prices: social media management from $499/month, ads management from $300/month, websites from $499, plus All-in-One programs.' },
+    team: { title: 'Meet the Team & Verify a Member | MJR Lion’s', desc: 'Meet the people behind MJR Lion’s and verify any team member with their official employee code before you share details or make a payment.' },
+    updates: { title: 'News, Offers & Updates | MJR Lion’s', desc: 'Latest news, offers and announcements from MJR Lion’s, including our official portfolio video and launch updates for UK and US businesses.' },
+    contact: { title: 'Contact MJR Lion’s | Start a Project or Get Help', desc: 'Get in touch with MJR Lion’s by email, phone or WhatsApp. Start a new project, ask a question or file a complaint — we reply within 24 hours.' },
+    project: { title: 'Start a Project | Get a Quote from MJR Lion’s', desc: 'Tell us about your brand and the service you need — web, social media, ads, video or AI content — and get a plan and a clear quote within 24 hours.' },
+    complaint: { title: 'File a Complaint | MJR Lion’s Customer Care', desc: 'Had a problem with our service? Send a complaint with your name, address and WhatsApp number, and our complaints team will contact you within 24 hours.' },
+    track: { title: 'Track Your Project | MJR Lion’s', desc: 'Enter your project tracking ID to see live progress on your MJR Lion’s project.', noindex: true },
+    portal: { title: 'Admin Portal | MJR Lion’s', desc: 'Admin portal.', noindex: true }
   },
   services: {
-    'web-development': { title: 'Website Development for UK & US Brands | MJR Lion Agency', desc: 'Fast, responsive websites with SEO foundations, built to turn visitors into customers. Website projects from $499. Get a quote within 24 hours.' },
-    'social-media-management': { title: 'Social Media Management for UK & US Brands | MJR Lion', desc: 'Strategy, 20–30 premium posts a month, community management and monthly reports for UK & US brands. Social media management from $499 per month.' },
-    'performance-marketing': { title: 'Paid Ads Management: Meta, TikTok & Google | MJR Lion', desc: 'Facebook, Instagram, TikTok and Google Ads with full-funnel campaigns and creative testing. Paid ads management from $300 per month plus ad spend.' },
-    'graphic-design': { title: 'Graphic Design & Branding Services | MJR Lion Agency', desc: 'Logos, brand identity, social and ad creative, decks and packaging that look premium everywhere. Graphic design projects from $120 for UK & US brands.' },
-    'video-editing': { title: 'Professional Video Editing for Ads & Reels | MJR Lion', desc: 'Cinematic edits for ads, reels and long-form: colour grading, sound design and motion graphics. Video editing from $120 per project.' },
-    'ai-videos': { title: 'AI Video Creation for Ads & Social Media | MJR Lion Agency', desc: 'AI-generated product demos, explainers and avatar videos for ads and social media, produced fast for UK & US brands. AI videos from $150 per video.' },
-    'ugc-production': { title: 'UGC Video Ads Production | MJR Lion Agency', desc: 'Creator-led UGC ads that feel native and convert: briefs, vetted creators and platform-ready variants for TikTok, Reels and Meta. UGC ads from $200 per batch.' },
-    'content-writing': { title: 'Content Writing & Copywriting Services | MJR Lion Agency', desc: 'SEO blog posts, website copy, product descriptions, scripts and newsletters written in your brand voice for UK & US brands. Content writing from $499 per month.' },
-    'lead-generation': { title: 'Lead Generation Services for B2B & B2C | MJR Lion Agency', desc: 'Outbound sequences, landing pages, CRM automation and lead scoring that bring qualified leads. Lead generation from $100 per month.' },
-    'ai-content-creation': { title: 'AI Content Creation Services | MJR Lion Agency', desc: 'Brand-trained AI content for posts, scripts, hooks and blog copy, refined by human editors. AI content creation from $250 per content sprint.' },
-    'influencer-marketing': { title: 'Influencer Marketing: UK, US & Pakistan | MJR Lion Agency', desc: 'We match your brand with vetted micro and mid-tier influencers in the UK, US and Pakistan, agree the deals and run the campaign. Quoted per campaign.' }
+    'web-development': { title: 'Website Development for UK & US Brands | MJR Lion’s', desc: 'Fast, responsive websites with SEO foundations, built to turn visitors into customers. Website projects from $499. Get a quote within 24 hours.' },
+    'social-media-management': { title: 'Social Media Management for UK & US Brands | MJR Lion’s', desc: 'Strategy, 20–30 premium posts a month, community management and monthly reports for UK & US brands. Social media management from $499 per month.' },
+    'performance-marketing': { title: 'Paid Ads Management: Meta, TikTok & Google | MJR Lion’s', desc: 'Facebook, Instagram, TikTok and Google Ads with full-funnel campaigns and creative testing. Paid ads management from $300 per month plus ad spend.' },
+    'graphic-design': { title: 'Graphic Design & Branding Services | MJR Lion’s', desc: 'Logos, brand identity, social and ad creative, decks and packaging that look premium everywhere. Graphic design projects from $120 for UK & US brands.' },
+    'video-editing': { title: 'Professional Video Editing for Ads & Reels | MJR Lion’s', desc: 'Cinematic edits for ads, reels and long-form: colour grading, sound design and motion graphics. Video editing from $120 per project.' },
+    'ai-videos': { title: 'AI Video Creation for Ads & Social Media | MJR Lion’s', desc: 'AI-generated product demos, explainers and avatar videos for ads and social media, produced fast for UK & US brands. AI videos from $150 per video.' },
+    'ugc-production': { title: 'UGC Video Ads Production | MJR Lion’s', desc: 'Creator-led UGC ads that feel native and convert: briefs, vetted creators and platform-ready variants for TikTok, Reels and Meta. UGC ads from $200 per batch.' },
+    'content-writing': { title: 'Content Writing & Copywriting Services | MJR Lion’s', desc: 'SEO blog posts, website copy, product descriptions, scripts and newsletters written in your brand voice for UK & US brands. Content writing from $499 per month.' },
+    'lead-generation': { title: 'Lead Generation Services for B2B & B2C | MJR Lion’s', desc: 'Outbound sequences, landing pages, CRM automation and lead scoring that bring qualified leads. Lead generation from $100 per month.' },
+    'ai-content-creation': { title: 'AI Content Creation Services | MJR Lion’s', desc: 'Brand-trained AI content for posts, scripts, hooks and blog copy, refined by human editors. AI content creation from $250 per content sprint.' },
+    'influencer-marketing': { title: 'Influencer Marketing: UK, US & Pakistan | MJR Lion’s', desc: 'We match your brand with vetted micro and mid-tier influencers in the UK, US and Pakistan, agree the deals and run the campaign. Quoted per campaign.' }
   }
 };
 
@@ -268,7 +268,7 @@ window.SEO = {
 // Each guide can also set the page's SEO title/description and add FAQs (they flow into the FAQ structured data).
 window.SVC_GUIDES = {
  "web-development": {
-  "title": "Small Business Website Design for UK & US | MJR Lion",
+  "title": "Small Business Website Design for UK & US | MJR Lion’s",
   "desc": "Small business website design for UK and US brands: fast, mobile-friendly sites with SEO foundations and clear calls to action. Projects from $499.",
   "intro": [
    "A small business website has one job: turn visitors into enquiries, bookings or sales. We design and build fast, mobile-friendly websites for start-ups, local service businesses and online shops in the UK and the US, with the basics Google looks for built in from day one."
@@ -315,7 +315,7 @@ window.SVC_GUIDES = {
   ]
  },
  "social-media-management": {
-  "title": "Social Media Management for Small Businesses | MJR Lion",
+  "title": "Social Media Management for Small Businesses | MJR Lion’s",
   "desc": "Social media management packages for small businesses in the UK and US: strategy, 20–30 posts a month, community management and reports. From $499/month.",
   "intro": [
    "Posting every day, replying to comments and keeping up with trends takes hours most business owners do not have. Our social media management service takes it off your plate: we plan, create and publish content for your brand on Instagram, Facebook, TikTok and LinkedIn, and report on what is working."
@@ -362,7 +362,7 @@ window.SVC_GUIDES = {
   ]
  },
  "performance-marketing": {
-  "title": "Facebook, Instagram & TikTok Ads Agency | MJR Lion",
+  "title": "Facebook, Instagram & TikTok Ads Agency | MJR Lion’s",
   "desc": "Paid ads management for small businesses: Facebook, Instagram, TikTok and Google Ads campaigns with creative testing and clear reports. From $300/month.",
   "intro": [
    "Paid ads can bring customers within days, or burn through a budget just as fast. We plan, launch and manage Facebook, Instagram, TikTok and Google Ads for small businesses and e-commerce brands in the UK and the US, with a focus on cost per lead and cost per sale rather than vanity metrics."
@@ -408,7 +408,7 @@ window.SVC_GUIDES = {
   ]
  },
  "graphic-design": {
-  "title": "Brand Identity Design & Logos for Start-ups | MJR Lion",
+  "title": "Brand Identity Design & Logos for Start-ups | MJR Lion’s",
   "desc": "Brand identity design for start-ups and small businesses: logos, colours, typography, guidelines and ad creative that look premium everywhere. From $120.",
   "intro": [
    "Your brand is often the first thing a customer judges. We design brand identities for start-ups and small businesses in the UK and the US: logos, colour palettes, typography, social media templates and ad creative that look consistent and professional everywhere."
@@ -455,7 +455,7 @@ window.SVC_GUIDES = {
   ]
  },
  "video-editing": {
-  "title": "Video Editing Services for Ads, Reels & YouTube | MJR Lion",
+  "title": "Video Editing Services for Ads, Reels & YouTube | MJR Lion’s",
   "desc": "Professional video editing services for businesses and creators: ads, Reels, TikToks and YouTube videos with colour, sound and motion graphics. From $120.",
   "intro": [
    "Good editing decides whether people keep watching. Our video editing services turn your raw footage into scroll-stopping ads, Reels, TikToks, YouTube videos and brand films, with colour grading, sound design, captions and motion graphics."
@@ -502,7 +502,7 @@ window.SVC_GUIDES = {
   ]
  },
  "ai-videos": {
-  "title": "AI Video Production & AI Video Ads | MJR Lion Agency",
+  "title": "AI Video Production & AI Video Ads | MJR Lion’s",
   "desc": "AI video production for brands: AI product videos, explainers, avatar videos and AI video ads, produced quickly for UK and US businesses. From $150.",
   "intro": [
    "AI video tools can now produce product demos, explainers and ad variations in a fraction of the time of a traditional shoot. We combine AI generation with human editing to create AI product videos, AI video ads and avatar videos that still look like your brand."
@@ -549,7 +549,7 @@ window.SVC_GUIDES = {
   ]
  },
  "ugc-production": {
-  "title": "UGC Agency for UK & US Brands: UGC Video Ads | MJR Lion",
+  "title": "UGC Agency for UK & US Brands: UGC Video Ads | MJR Lion’s",
   "desc": "UGC agency for e-commerce and small brands: creator-led UGC video ads with briefs, vetted creators and platform-ready variants. UGC ads from $200 per batch.",
   "intro": [
    "UGC (user-generated content) ads feel like a real person recommending your product, which is why they often outperform polished studio ads on TikTok and Instagram. As a UGC agency, we match your brand with creators, write the briefs and deliver ready-to-run UGC video ads."
@@ -596,7 +596,7 @@ window.SVC_GUIDES = {
   ]
  },
  "content-writing": {
-  "title": "Content Writing Services: SEO Blogs & Copy | MJR Lion",
+  "title": "Content Writing Services: SEO Blogs & Copy | MJR Lion’s",
   "desc": "Content writing services for small businesses: SEO blog posts, website copy, product descriptions and scripts in your brand voice. From $499/month.",
   "intro": [
    "Words still sell. Our content writing services cover SEO blog posts, website copy, product descriptions, ad scripts and newsletters, written for real customers first and search engines second, in British or American English as your market needs."
@@ -643,7 +643,7 @@ window.SVC_GUIDES = {
   ]
  },
  "lead-generation": {
-  "title": "Lead Generation Services for Small Businesses | MJR Lion",
+  "title": "Lead Generation Services for Small Businesses | MJR Lion’s",
   "desc": "Lead generation services for UK and US small businesses: outbound email, landing pages, CRM automation and lead scoring. From $100 per month.",
   "intro": [
    "Lead generation is the system that keeps qualified enquiries coming in, so your sales depend less on luck and word of mouth. We build and run lead generation for small businesses and B2B companies in the UK and the US: targeted outbound, landing pages that convert, and a CRM that makes sure no lead is forgotten."
@@ -690,7 +690,7 @@ window.SVC_GUIDES = {
   ]
  },
  "ai-content-creation": {
-  "title": "AI Content Creation Services for Brands | MJR Lion Agency",
+  "title": "AI Content Creation Services for Brands | MJR Lion’s",
   "desc": "AI content creation services: brand-trained AI content for posts, scripts, hooks and blog copy, refined by human editors. From $250 per content sprint.",
   "intro": [
    "AI can produce content quickly, but unedited AI content often sounds generic. Our AI content creation service combines AI tools trained on your brand voice with human editors, so you get weeks of posts, scripts, hooks and blog drafts in days, without sounding like a robot."
@@ -737,7 +737,7 @@ window.SVC_GUIDES = {
   ]
  },
  "influencer-marketing": {
-  "title": "Influencer Marketing Agency for UK, US & Pakistan | MJR Lion",
+  "title": "Influencer Marketing Agency for UK, US & Pakistan | MJR Lion’s",
   "desc": "Influencer marketing agency for small brands: we find vetted micro and mid-tier creators in the UK, US and Pakistan, agree deals and run campaigns.",
   "intro": [
    "Influencer marketing puts your product in front of audiences that already trust the creator. We are an influencer marketing agency for small and growing brands: we find the right micro and mid-tier creators in the UK, the US and Pakistan, agree the deals and content, and manage the campaign from brief to report."

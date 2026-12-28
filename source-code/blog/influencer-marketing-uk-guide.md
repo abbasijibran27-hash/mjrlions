@@ -90,7 +90,7 @@ Give each creator their own discount code or tracked link, so you can see which 
 - Judging a campaign on a single post.
 - Leaving disclosure to chance.
 
-## Influencer marketing with MJR Lion Agency
+## Influencer marketing with MJR Lion’s
 
 Our [influencer marketing service](/services/influencer-marketing) matches your brand with micro and mid-tier creators in the UK, the US and Pakistan. We shortlist and vet creators, agree the deals and content briefs, manage posting and report on the results. Every campaign is quoted individually, with creator fees and our management fee shown separately, and nothing goes ahead until you approve the creators and the price.
 

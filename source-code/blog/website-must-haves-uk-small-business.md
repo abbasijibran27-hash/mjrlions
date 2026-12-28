@@ -117,7 +117,7 @@ Once the legal basics are in place, focus on what makes people choose you:
 - Accessible headings, labels, contrast and alt text
 - HTTPS, real photos and genuine reviews
 
-## Websites by MJR Lion Agency
+## Websites by MJR Lion’s
 
 Our [web development](/services/web-development) team builds fast, mobile-first websites with SEO foundations and clear calls to action, priced from $499 to $699 per project as shown on our [pricing page](/pricing). We can also bring visitors to your new site with [social media management](/services/social-media-management) and paid ads.
 

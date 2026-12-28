@@ -3,8 +3,12 @@
    ========================================================================= */
 (function () {
   'use strict';
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  // Only the open page's section is in the document (each address keeps its own content for Google).
+  // The others wait in `stash`, and $ / $$ look there too, so everything below can be set up once at start.
+  const stash = document.createDocumentFragment();
+  { const t = document.createElement('template'); t.innerHTML = Object.values(window.SECTIONS || {}).join('\n'); stash.appendChild(document.importNode(t.content, true)); }
+  const $ = (s, r) => r ? r.querySelector(s) : document.querySelector(s) || stash.querySelector(s);
+  const $$ = (s, r) => r ? Array.from(r.querySelectorAll(s)) : [...document.querySelectorAll(s), ...stash.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CFG = window.SITE_CONFIG, VIS = window.VIS;
 
@@ -65,16 +69,16 @@
   if (!gl3d) { document.documentElement.classList.add('no-gl'); $('#fallback').innerHTML = VIS.lionMark('lm-bg'); }
 
   const PAGES = {
-    home: { shape: 'lion', title: 'MJR LION AGENCY — Premium Digital Agency | Your Success Our Pride' },
-    services: { shape: 'geodesic', title: 'Services — MJR LION AGENCY', tilt: .25 },
-    team: { shape: 'vault', title: 'Meet Our Team — Verification — MJR LION AGENCY', tilt: .1 },
-    project: { shape: 'orbits', title: 'Start a Project — MJR LION AGENCY', tilt: .2, nav: 'contact' },
-    complaint: { shape: 'galaxy', title: 'Complaints — MJR LION AGENCY', tilt: .15, nav: 'contact' },
-    updates: { shape: 'knot', title: 'Updates — MJR LION AGENCY', tilt: .3 },
-    portal: { shape: 'helix', title: 'Admin Portal — MJR LION AGENCY', tilt: .12 },
-    pricing: { shape: 'bars', title: 'Pricing — MJR LION AGENCY', tilt: .22 },
-    track: { shape: 'helix', title: 'Track Your Project — MJR LION AGENCY', tilt: .12 },
-    contact: { shape: 'globe', title: 'Contact Us — MJR LION AGENCY', tilt: .35 }
+    home: { shape: 'lion', title: 'MJR Lion’s — Premium Digital Agency | Your Success Our Pride' },
+    services: { shape: 'geodesic', title: 'Services — MJR Lion’s', tilt: .25 },
+    team: { shape: 'vault', title: 'Meet Our Team — Verification — MJR Lion’s', tilt: .1 },
+    project: { shape: 'orbits', title: 'Start a Project — MJR Lion’s', tilt: .2, nav: 'contact' },
+    complaint: { shape: 'galaxy', title: 'Complaints — MJR Lion’s', tilt: .15, nav: 'contact' },
+    updates: { shape: 'knot', title: 'Updates — MJR Lion’s', tilt: .3 },
+    portal: { shape: 'helix', title: 'Admin Portal — MJR Lion’s', tilt: .12 },
+    pricing: { shape: 'bars', title: 'Pricing — MJR Lion’s', tilt: .22 },
+    track: { shape: 'helix', title: 'Track Your Project — MJR Lion’s', tilt: .12 },
+    contact: { shape: 'globe', title: 'Contact Us — MJR Lion’s', tilt: .35 }
   };
   Object.keys(PAGES).forEach(n => { if (window.SEO && SEO.pages[n]) PAGES[n].title = SEO.pages[n].title; });   // tab titles match each page's SEO title
   function placement(name) {
@@ -156,7 +160,7 @@
     const pos = P && typeof P === 'object' ? (extra === 'v2' ? P.detail : P.card) : P;   // separate focus for card vs detail view
     let tag = '';
     if (img) {
-      const alt = `${svc.name} by MJR LION AGENCY`, st = pos ? ` style="object-position:${esc(pos)}"` : '';
+      const alt = `${svc.name} by MJR Lion’s`, st = pos ? ` style="object-position:${esc(pos)}"` : '';
       const sizes = extra === 'v2' ? '(max-width:860px) 92vw, 44vw' : '(max-width:760px) 62vw, (max-width:1100px) 46vw, 30vw';
       tag = /\.(webp|avif|jpe?g|png)(\?|$)/i.test(img)
         ? `<img src="${esc(img)}" alt="${esc(alt)}" loading="lazy" decoding="async"${st}>`
@@ -248,7 +252,7 @@
     const s = SVC[id]; if (!s) return;
     o = o || {};
     if (o.push && location.pathname !== '/services/' + id) history.pushState({ sheet: 1 }, '', '/services/' + id);
-    document.title = (window.SEO && SEO.services[id] ? SEO.services[id].title : s.name + ' | MJR Lion Agency');
+    document.title = (window.SEO && SEO.services[id] ? SEO.services[id].title : s.name + ' | MJR Lion’s');
     lastFocus = document.activeElement;
     const faqs = `<div class="faq">${s.faqs.map(f => accItem('Q', esc(f.q), money(esc(f.a)))).join('')}</div>`;
     const md = t => money(esc(t)).replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, (m, a, h) => `<a href="${h}" data-close>${a}</a>`);
@@ -288,6 +292,7 @@
   function closeOverlays(only, o) {
     const sheetWasOpen = sheet.classList.contains('open') && (!only || only === sheet);
     [sheet, $('#adminModal'), $('#bookModal'), $('#pickModal')].filter(Boolean).forEach(o => { if (!only || o === only) o.classList.remove('open'); });
+    if (sheetWasOpen && current) { const p = $('#page-' + current); if (!p.isConnected) { place(p); enhance(p); } }
     if (sheetWasOpen && !(o && o.silent) && /^\/services\/./.test(location.pathname)) {   // service detail closed → URL back to /services
       if (history.state && history.state.sheet) history.back(); else history.replaceState({}, '', '/services');
       if (current) document.title = PAGES[current].title;
@@ -337,7 +342,7 @@
   const socPill = s => `<a class="soc-pill" href="${esc(s.url)}" target="_blank" rel="noopener me" aria-label="${esc(s.name)} ${esc(s.handle || '')} (opens in a new tab)"><span class="soc-n">${esc(s.name)}</span>${s.handle ? `<span class="soc-h">${esc(s.handle)}</span>` : ''}<span class="arr" aria-hidden="true">↗</span></a>`;
   if (SOC.length) {
     const sr = $('#socRow'); sr.hidden = false;
-    sr.innerHTML = `<div class="label">Follow MJR Lion</div><div class="soc">${SOC.map(socPill).join('')}</div>`;
+    sr.innerHTML = `<div class="label">Follow MJR Lion’s</div><div class="soc">${SOC.map(socPill).join('')}</div>`;
     $('#ftrSoc').innerHTML = SOC.map(socPill).join('');
   }
   $('#vLockIco').innerHTML = VIS.icon('lock'); $('#tLockIco').innerHTML = VIS.icon('key');
@@ -486,9 +491,9 @@
     try { [rec] = await Promise.all([api('team', code), new Promise(r => setTimeout(r, reduced ? 0 : 700))]); }
     catch (err) { vault.classList.remove('scanning'); msg.className = 'v-msg err'; msg.textContent = API_ERR[err.message] || API_ERR.offline; return; }
     vault.classList.remove('scanning');
-    if (!rec) { $('#profile').classList.remove('show'); return fail(vState, input, msg, 'No team member matches this code. If someone is using the MJR LION name, please report it to our complaints line.'); }
+    if (!rec) { $('#profile').classList.remove('show'); return fail(vState, input, msg, 'No team member matches this code. If someone is using the MJR Lion’s name, please report it to our complaints line.'); }
     vState.fails = 0;
-    msg.className = 'v-msg ok'; msg.innerHTML = `${VIS.icon('shield').replace('<svg', '<svg style="width:18px;height:18px"')} Verified — ${esc(rec.name)} is an official MJR LION team member.`;
+    msg.className = 'v-msg ok'; msg.innerHTML = `${VIS.icon('shield').replace('<svg', '<svg style="width:18px;height:18px"')} Verified — ${esc(rec.name)} is an official MJR Lion’s team member.`;
     renderProfile(rec, code);
   });
   function renderProfile(p, code) {
@@ -599,14 +604,14 @@
   function postHTML(p) {
     return `<article class="post glass" data-id="${esc(p.id)}">
       <header class="post-h"><div class="post-av">${VIS.lionMark('pa-' + esc(p.id))}</div>
-        <div><div class="post-au">MJR LION AGENCY <i title="Official">✓</i></div><div class="post-meta">${esc(p.author || 'MJR LION')}${p.atitle ? ' · ' + esc(p.atitle) : ''} · <time datetime="${new Date(p.at).toISOString()}">${ago(p.at)}</time></div></div>
+        <div><div class="post-au">MJR Lion’s <i title="Official">✓</i></div><div class="post-meta">${esc(p.author || 'MJR Lion’s')}${p.atitle ? ' · ' + esc(p.atitle) : ''} · <time datetime="${new Date(p.at).toISOString()}">${ago(p.at)}</time></div></div>
         <span class="post-tag t-${esc(p.type)}">${esc(UT[p.type] || 'Update')}</span></header>
       ${p.title ? `<h3>${esc(p.title)}</h3>` : ''}
       ${p.body ? `<div class="post-body">${linkify(p.body)}</div>` : ''}
       ${p.img ? `<div class="post-img"><img src="/api/media/${esc(p.img)}" alt="${esc(p.title || UT[p.type] || 'Update')}" loading="lazy" decoding="async"${p.w && p.h ? ` width="${+p.w}" height="${+p.h}"` : ''}></div>` : ''}
       ${p.photo && /^\/media\/[\w.-]+$/.test(p.photo) ? `<div class="post-img"><img src="${esc(p.photo)}" alt="${esc(p.title || 'Update')}" loading="lazy" decoding="async"${p.w && p.h ? ` width="${+p.w}" height="${+p.h}"` : ''}></div>` : ''}
       ${p.video && /^\/(api\/video|media)\/[\w.-]+$/.test(p.video) ? `<div class="post-vid"><video src="${esc(p.video)}"${p.poster ? ` poster="${esc(p.poster)}"` : ''} controls muted playsinline loop preload="none"${p.w && p.h ? ` width="${+p.w}" height="${+p.h}"` : ''} aria-label="${esc(p.title || 'Video')}"></video></div>` : ''}
-      ${Array.isArray(p.quotes) && p.quotes.length ? `<div class="post-quotes">${p.quotes.map(q => `<blockquote><p>${esc(q)}</p><cite>MJR LION AGENCY</cite></blockquote>`).join('')}</div>` : ''}
+      ${Array.isArray(p.quotes) && p.quotes.length ? `<div class="post-quotes">${p.quotes.map(q => `<blockquote><p>${esc(q)}</p><cite>MJR Lion’s</cite></blockquote>`).join('')}</div>` : ''}
       ${p.cta ? `<div class="post-cta">${p.ctaHref && /^\/[a-z]+$/.test(p.ctaHref) ? `<a class="btn btn-gold btn-sm" href="${esc(p.ctaHref)}">` : `<a class="btn btn-gold btn-sm" href="/project" data-plan="">`}${esc(p.cta)} <span class="arr">→</span></a></div>` : ''}
       <footer class="post-f"><button type="button" data-share="${esc(p.id)}">${ICO_SHARE}Share</button>${US.me ? `<button type="button" class="del" data-del="${esc(p.id)}">${ICO_DEL}Delete</button>` : ''}</footer>
     </article>`;
@@ -635,7 +640,7 @@
     $('#adminBtn').hidden = !US.me; // admin controls are invisible to visitors
     if (!US.me) { compEl.innerHTML = ''; return; }
     compEl.innerHTML = `<form class="composer glass" id="cmForm" novalidate>
-      <div class="cm-top"><div class="post-av">${VIS.lionMark('pa-me')}</div><div><b>${esc(US.me.name)}</b><small>${esc(US.me.role === 'owner' ? 'Owner' : (US.me.title || 'Admin'))} · posting as MJR LION AGENCY</small></div>
+      <div class="cm-top"><div class="post-av">${VIS.lionMark('pa-me')}</div><div><b>${esc(US.me.name)}</b><small>${esc(US.me.role === 'owner' ? 'Owner' : (US.me.title || 'Admin'))} · posting as MJR Lion’s</small></div>
         <div class="cm-act"><button class="btn btn-ghost btn-sm" type="button" data-admin-open>Admin Panel</button></div></div>
       <div class="cm-row"><label class="sr" for="cmType">Category</label><select class="fi" id="cmType">${Object.entries(UT).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>
         <label class="sr" for="cmTitle">Title</label><input class="fi" id="cmTitle" maxlength="140" placeholder="Headline (optional)"></div>
@@ -682,7 +687,7 @@
   async function ensureMe() {
     if (!US.checked && US.token) { US.checked = true; const r = await uapi('/api/admin/me'); if (r.data.ok) US.me = r.data.me; else if (r.status === 401) logout(false); }
   }
-  const loginHTML = (px, title, sub) => `<div class="label">MJR LION · Admin</div><h3>${title}</h3><p class="muted" style="font-size:14px">${sub}</p>
+  const loginHTML = (px, title, sub) => `<div class="label">MJR Lion’s · Admin</div><h3>${title}</h3><p class="muted" style="font-size:14px">${sub}</p>
     <form id="${px}Form" autocomplete="on" style="display:grid;gap:10px"><label class="sr" for="${px}U">Username</label><input class="fi" id="${px}U" autocomplete="username" placeholder="Username" autocapitalize="none" spellcheck="false">
     <label class="sr" for="${px}P">Password</label><input class="fi" id="${px}P" type="password" autocomplete="current-password" placeholder="Password">
     <button class="btn btn-gold" type="submit">Log In</button><div class="v-msg" id="${px}Msg" role="status"></div></form>`;
@@ -719,7 +724,7 @@
     const sh = e.target.closest('[data-share]');
     if (sh) {
       const p = US.posts.find(x => x.id === sh.dataset.share), url = location.origin + '/updates';
-      try { if (navigator.share) { await navigator.share({ title: (p && p.title) || 'MJR LION AGENCY — Update', text: p ? (p.title || p.body || '').slice(0, 140) : '', url }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+      try { if (navigator.share) { await navigator.share({ title: (p && p.title) || 'MJR Lion’s — Update', text: p ? (p.title || p.body || '').slice(0, 140) : '', url }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
       try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (err) { toast(url); }
       return;
     }
@@ -741,7 +746,7 @@
   async function renderAdmin() {
     const close = '<button class="sheet-close" type="button" data-close aria-label="Close"></button>';
     if (!US.me) {
-      adminPanel.innerHTML = `${close}<div class="admin-body">${loginHTML('lg', 'Log in to post updates', 'Only the MJR LION owner and admins approved by the owner can post updates and manage projects.')}</div>`;
+      adminPanel.innerHTML = `${close}<div class="admin-body">${loginHTML('lg', 'Log in to post updates', 'Only the MJR Lion’s owner and admins approved by the owner can post updates and manage projects.')}</div>`;
       bindLogin('lg', () => { renderAdmin(); if (current === 'portal') renderPortal(); });
       return;
     }
@@ -824,7 +829,7 @@
   async function renderPortal() {
     await ensureMe();
     if (!US.me) {
-      portalEl.innerHTML = `<div class="vault glass" style="max-width:540px">${loginHTML('pl', 'Log in to manage projects', 'Only the MJR LION owner and approved admins can open the project portal.')}</div>`;
+      portalEl.innerHTML = `<div class="vault glass" style="max-width:540px">${loginHTML('pl', 'Log in to manage projects', 'Only the MJR Lion’s owner and approved admins can open the project portal.')}</div>`;
       bindLogin('pl', () => renderPortal());
       return;
     }
@@ -972,7 +977,7 @@
     const r = await uapi('/api/admin/inbox/' + encodeURIComponent(id));
     if (!r.data.ok) { body.innerHTML = `<div class="cm-msg err">${esc(errText(r))}</div>`; return; }
     const m = r.data.message; body.dataset.loaded = '1'; IBM[m.id] = m;
-    const subj = encodeURIComponent((m.type === 'complaint' ? 'Re: your complaint ' : 'Re: your inquiry ') + m.ref + ' — MJR LION AGENCY');
+    const subj = encodeURIComponent((m.type === 'complaint' ? 'Re: your complaint ' : 'Re: your inquiry ') + m.ref + ' — MJR Lion’s');
     body.innerHTML = `<div class="ib-meta">${[['Reference', m.ref], m.email ? ['Email', `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`, 1] : null, [m.type === 'complaint' ? 'WhatsApp' : 'Phone', m.phone ? `<a href="tel:${esc(m.phone.replace(/[^\d+]/g, ''))}">${esc(m.phone)}</a>` : '—', 1], m.whatsapp ? ['WhatsApp', `<a href="https://wa.me/${esc(m.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(m.whatsapp)}</a>`, 1] : null, m.address ? ['Address', m.address] : null, m.type === 'complaint' ? null : ['Company', m.company || '—'], m.brand ? ['Brand', m.brand] : null, [m.type === 'complaint' ? 'Service taken' : 'Services', m.service || '—'], m.project ? ['Project ID', m.project] : null, ['Received', new Date(m.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })], m.country ? ['Country', m.country] : null]
         .filter(Boolean).map(([k, v, raw]) => `<div><span>${k}</span>${raw ? v : esc(v)}</div>`).join('')}</div>
       <div class="ib-msg">${esc(m.message)}</div>
@@ -1082,10 +1087,10 @@
       if (PJ.tab === 'projects') renderProjects();
       if (id) { closeOverlays(sheet); toast('Project updated — the client sees it now'); if (PJ.tab === 'tracking') { const i = PJ.list.findIndex(x => x.id === saved.id); if (i >= 0) PJ.list[i] = { ...PJ.list[i], stage: saved.stage, assigned: saved.assigned }; drawTracking(); } return; }
       const link = location.origin + '/track';
-      const note = `Hello ${(pre && pre.greet) || saved.client},\nThank you for choosing MJR LION AGENCY. Your project${saved.service ? ' (' + saved.service + ')' : ''} is booked.\n\nTracking ID: ${saved.id}\nTrack your project anytime: ${link}\n\nMJR LION AGENCY — Your Success Our Pride`;
+      const note = `Hello ${(pre && pre.greet) || saved.client},\nThank you for choosing MJR Lion’s. Your project${saved.service ? ' (' + saved.service + ')' : ''} is booked.\n\nTracking ID: ${saved.id}\nTrack your project anytime: ${link}\n\nMJR Lion’s — Your Success Our Pride`;
       form.remove();
       $('#pjDone').innerHTML = `<div class="pj-done"><div class="label" style="color:var(--ok)">Project created</div><div>Share this tracking ID with <b>${esc(saved.client)}</b>:</div><div class="big">${esc(saved.id)}</div>
-        <div class="pj-actions"><button class="btn btn-gold btn-sm" type="button" id="cpMsg">Copy Message for Client</button><a class="btn btn-ghost btn-sm" href="https://wa.me/${pre && pre.wa ? pre.wa : ''}?text=${encodeURIComponent(note)}" target="_blank" rel="noopener">${pre && pre.wa ? 'Send to Client on WhatsApp' : 'Send on WhatsApp'}</a>${pre && pre.email ? `<a class="btn btn-ghost btn-sm" href="mailto:${esc(pre.email)}?subject=${encodeURIComponent('Your project tracking ID ' + saved.id + ' — MJR LION AGENCY')}&body=${encodeURIComponent(note)}">Send by Email</a>` : ''}<button class="btn btn-ghost btn-sm" type="button" id="cpId">Copy ID</button><button class="btn btn-ghost btn-sm" type="button" data-close>Done</button></div></div>`;
+        <div class="pj-actions"><button class="btn btn-gold btn-sm" type="button" id="cpMsg">Copy Message for Client</button><a class="btn btn-ghost btn-sm" href="https://wa.me/${pre && pre.wa ? pre.wa : ''}?text=${encodeURIComponent(note)}" target="_blank" rel="noopener">${pre && pre.wa ? 'Send to Client on WhatsApp' : 'Send on WhatsApp'}</a>${pre && pre.email ? `<a class="btn btn-ghost btn-sm" href="mailto:${esc(pre.email)}?subject=${encodeURIComponent('Your project tracking ID ' + saved.id + ' — MJR Lion’s')}&body=${encodeURIComponent(note)}">Send by Email</a>` : ''}<button class="btn btn-ghost btn-sm" type="button" id="cpId">Copy ID</button><button class="btn btn-ghost btn-sm" type="button" data-close>Done</button></div></div>`;
       const copy = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied'), () => toast('Select the text to copy it'));
       $('#cpMsg').onclick = () => copy(note); $('#cpId').onclick = () => copy(saved.id);
     };
@@ -1114,7 +1119,9 @@
   }
 
   /* ------------------------------------------------------------ router */
-  function route(name, first) {
+  function place(sec) { if (!sec.isConnected) $('#main').appendChild(sec); }
+  // `bare`: a visitor landing on /services/<id> sees only the service; the list behind it is added when the sheet closes
+  function route(name, first, bare) {
     if (!PAGES[name]) name = 'home';
     if (name === current) { if (!pendingScroll) scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); afterRoute(); return; }
     const prev = current ? $('#page-' + current) : null, next = $('#page-' + name);
@@ -1124,7 +1131,8 @@
     revealActiveNav();
     if (gl3d) gl3d.go(shapeFor(name), placement(name), { duration: name === 'home' ? 2.3 : 1.9 });
     const show = () => {
-      if (prev) prev.classList.remove('active', 'leave', 'enter');
+      if (prev) { prev.classList.remove('active', 'leave', 'enter'); stash.appendChild(prev); }
+      if (!bare) place(next);
       next.classList.add('active');
       if (!first && !reduced) { next.classList.remove('enter'); void next.offsetWidth; next.classList.add('enter'); }
       try { scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { scrollTo(0, 0); }
@@ -1156,8 +1164,8 @@
   }
   function applyRoute(r, first) {
     if (r.svc) {
-      if (current !== 'services') route('services', first);
-      const h = sheet.classList.contains('open') && sheetPanel.querySelector('h2');
+      if (current !== 'services') route('services', first, first);
+      const h = sheet.classList.contains('open') && sheetPanel.querySelector('.sd-head .h-lg');
       if (!h || h.textContent !== SVC[r.svc].name) openService(r.svc);
       return;
     }
@@ -1192,7 +1200,7 @@
 
   /* ------------------------------------------------------------ intro */
   const big = $('#introBig');
-  big.innerHTML = 'MJR LION AGENCY'.split('').map((ch, i) => ch === ' ' ? '<span class="sp"></span>' : `<span class="ch" style="--i:${i}">${ch}</span>`).join('');
+  big.innerHTML = 'MJR LION’S'.split('').map((ch, i) => ch === ' ' ? '<span class="sp"></span>' : `<span class="ch" style="--i:${i}">${ch}</span>`).join('');
   let introDone = false;
   function endIntro() {
     if (introDone) return; introDone = true;

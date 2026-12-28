@@ -71,7 +71,7 @@ If you are just starting, it can make sense to focus on one or two platforms wit
 
 ## Our social media management pricing
 
-At MJR Lion Agency, [social media management](/services/social-media-management) is **$499–$599 per month**, as published on our [pricing page](/pricing). That includes a content strategy, 20–30 posts, Reels and Stories a month, scheduling, community management and a monthly report. Ad spend is not included; if you want to run campaigns, our [paid ads management](/services/performance-marketing) is a separate service.
+At MJR Lion’s, [social media management](/services/social-media-management) is **$499–$599 per month**, as published on our [pricing page](/pricing). That includes a content strategy, 20–30 posts, Reels and Stories a month, scheduling, community management and a monthly report. Ad spend is not included; if you want to run campaigns, our [paid ads management](/services/performance-marketing) is a separate service.
 
 Tell us which platforms you use and what you want to achieve, and [start a project](/project). We reply within 24 hours with a clear plan.
 

@@ -100,7 +100,7 @@ Pause what clearly isn't working, keep what is, and test one new idea at a time.
 - Judging results after one or two days.
 - Letting someone else own your ad account.
 
-## Facebook and Instagram ads with MJR Lion Agency
+## Facebook and Instagram ads with MJR Lion’s
 
 Our [paid ads management](/services/performance-marketing) covers Facebook, Instagram, TikTok and Google Ads. As listed on our [pricing page](/pricing), management costs $300–$349 per month, and your ad spend is paid separately, directly to the platform, so you always see exactly where your money goes. If you need a landing page for your ads, our [web development](/services/web-development) team can build one.
 

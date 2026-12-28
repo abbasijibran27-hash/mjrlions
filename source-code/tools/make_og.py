@@ -68,7 +68,7 @@ async def main():
             h1 = ' '.join(words[:-1]) + (' ' if len(words) > 1 else '') + f"<em>{words[-1]}</em>"
             fs = '64px' if len(s['name']) <= 16 else ('54px' if len(s['name']) <= 18 else '50px')
             html = (CARD.replace('__PHOTO__', photo).replace('__STYLE__', f'--w:640px;--pw:560px;--fs:{fs}').replace('__MARK__', mark)
-                    .replace('__KICK__', 'Service · MJR Lion Agency').replace('__H1__', h1)
+                    .replace('__KICK__', 'Service · MJR Lion’s').replace('__H1__', h1)
                     .replace('__P__', 'For startups, e-commerce brands and small businesses in the UK &amp; US.')
                     .replace('__PILL__', pill))
             await shot(s['id'], html)

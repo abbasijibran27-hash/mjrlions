@@ -20,7 +20,7 @@ function logo(here) {
   const ctx = { window: {} };
   vm.runInNewContext(readFileSync(resolve(here, 'src/visuals.js'), 'utf8'), ctx);
   const V = ctx.window.VIS;
-  return V.logoSVG('lockup', 'class="lu" role="img" aria-label="MJR Lions — Your Success Our Pride"');
+  return V.logoSVG('lockup', 'class="lu" role="img" aria-label="MJR Lion’s — Your Success Our Pride"');
 }
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -156,25 +156,25 @@ function page({ site, title, desc, path, og, jsonld, body, fav, robots, on = 'bl
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="${robots || 'index,follow,max-image-preview:large,max-snippet:-1'}">
-<meta property="og:type" content="${type}"><meta property="og:site_name" content="MJR Lion Agency"><meta property="og:locale" content="en_GB">
+<meta property="og:type" content="${type}"><meta property="og:site_name" content="MJR Lion’s"><meta property="og:locale" content="en_GB">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
 <meta property="og:image" content="${site}/og/${og}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${site}/og/${og}.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<link rel="alternate" type="application/rss+xml" title="MJR Lion Agency — Insights" href="/blog/rss.xml">
+<link rel="alternate" type="application/rss+xml" title="MJR Lion’s — Insights" href="/blog/rss.xml">
 ${FONTS}
 <style>${CSS}</style>
 <script type="application/ld+json">${ld(jsonld)}</script>
 </head>
 <body>
 <header class="bar"><div class="wrap">
-  <a class="logo" href="/" aria-label="MJR Lions — Home">${fav}</a>
+  <a class="logo" href="/" aria-label="MJR Lion’s — Home">${fav}</a>
   <nav class="nav" aria-label="Main"><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/blog"${on === 'blog' ? ' class="on"' : ''}>Insights</a><a href="/team">Team</a><a href="/contact">Contact</a></nav>
   <a class="cta" href="/project">Start a Project →</a>
 </div></header>
 ${body}
 <footer class="foot"><div class="wrap">
-  <span>© ${new Date().getFullYear()} MJR Lion Agency · Your Success Our Pride</span>
+  <span>© ${new Date().getFullYear()} MJR Lion’s · Your Success Our Pride</span>
   <nav aria-label="Footer"><a href="/">Home</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/blog">Insights</a><a href="/project">Start a Project</a><a href="/complaint">Complaints</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 </div></footer>
 </body>
@@ -197,7 +197,7 @@ export function buildBlog({ here, out, W }) {
   if (!existsSync(dir)) return [];
   const site = W.SEO.site, SVC = Object.fromEntries(W.SERVICES.map(s => [s.id, s]));
   const fav = logo(here);
-  const org = { '@type': 'Organization', '@id': site + '/#org', name: 'MJR Lion Agency', url: site + '/', logo: site + '/icons/icon-512.png' };
+  const org = { '@type': 'Organization', '@id': site + '/#org', name: 'MJR Lion’s', url: site + '/', logo: site + '/icons/icon-512.png' };
   const posts = readdirSync(dir).filter(f => /^[a-z0-9-]+\.md$/.test(f)).map(f => {
     const { fm, body } = front(readFileSync(resolve(dir, f), 'utf8'), f);
     const slug = f.replace(/\.md$/, ''), r = md(body);
@@ -213,13 +213,13 @@ export function buildBlog({ here, out, W }) {
   for (const p of posts) {
     const s = p.fm.service ? SVC[p.fm.service] : null, og = s ? s.id : 'mjr-lion-agency';
     const base = p.fm.seo_title || p.fm.title;                       // seo_title = shorter <title> for Google (≤60 chars); title stays the H1
-    const url = site + p.path, title = base.length > 42 ? base : base + ' | MJR Lion Agency';
+    const url = site + p.path, title = base.length > 42 ? base : base + ' | MJR Lion’s';
     // most relevant first: same service, then same country, then newest
     const score = x => (x.fm.service && x.fm.service === p.fm.service ? 4 : 0) + (x.fm.region === p.fm.region ? 1 : 0);
     const related = posts.filter(x => x !== p).map((x, i) => [x, score(x), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, 3).map(r => r[0]);
     const g = [org,
       { '@type': 'BlogPosting', '@id': url + '#post', headline: p.fm.title, description: p.fm.description, datePublished: p.fm.date, dateModified: p.fm.updated || p.fm.date,
-        author: { '@type': 'Organization', name: 'MJR Lion Agency Team', url: site + '/team' }, publisher: { '@id': site + '/#org' }, image: site + '/og/' + og + '.jpg',
+        author: { '@type': 'Organization', name: 'MJR Lion’s Team', url: site + '/team' }, publisher: { '@id': site + '/#org' }, image: site + '/og/' + og + '.jpg',
         mainEntityOfPage: url, inLanguage: p.fm.region === 'US' ? 'en-US' : 'en-GB', keywords: p.fm.keyword || undefined, wordCount: p.words,
         about: s ? { '@type': 'Service', name: s.name, url: site + '/services/' + s.id } : undefined },
       { '@type': 'BreadcrumbList', itemListElement: [['Home', site + '/'], ['Insights', site + '/blog'], [p.fm.title, url]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) }];
@@ -230,7 +230,7 @@ export function buildBlog({ here, out, W }) {
     <div class="kicker">${p.fm.region === 'US' ? 'For US businesses' : p.fm.region === 'UK' ? 'For UK businesses' : 'Insights'}${s ? ' · ' + esc(s.name) : ''}</div>
     <h1>${esc(p.fm.title)}</h1>
     <p class="lede">${esc(p.fm.description)}</p>
-    <div class="meta"><span>By MJR Lion Agency Team</span><time datetime="${p.fm.date}">${fmt(p.fm.date)}</time><span>${p.mins} min read</span></div>
+    <div class="meta"><span>By MJR Lion’s Team</span><time datetime="${p.fm.date}">${fmt(p.fm.date)}</time><span>${p.mins} min read</span></div>
   </div>
   <div class="grid">
     <article>
@@ -259,15 +259,15 @@ ${p.html}
   <div class="cards">${posts.map(p => `<a class="card" href="${p.path}"><span class="k">${p.fm.region === 'US' ? 'US' : p.fm.region === 'UK' ? 'UK' : 'Guide'}${p.fm.service && SVC[p.fm.service] ? ' · ' + esc(SVC[p.fm.service].name) : ''}</span><h2>${esc(p.fm.title)}</h2><p>${esc(p.fm.description)}</p><span class="d">${fmt(p.fm.date)} · ${p.mins} min read</span></a>`).join('') || '<p>New articles are on the way.</p>'}</div>
 </main>`;
   const idxLd = { '@context': 'https://schema.org', '@graph': [org,
-    { '@type': 'Blog', '@id': site + '/blog#blog', name: 'MJR Lion Agency — Insights', url: site + '/blog', publisher: { '@id': site + '/#org' },
+    { '@type': 'Blog', '@id': site + '/blog#blog', name: 'MJR Lion’s — Insights', url: site + '/blog', publisher: { '@id': site + '/#org' },
       blogPost: posts.slice(0, 30).map(p => ({ '@type': 'BlogPosting', headline: p.fm.title, url: site + p.path, datePublished: p.fm.date })) },
     { '@type': 'BreadcrumbList', itemListElement: [['Home', site + '/'], ['Insights', site + '/blog']].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) }] };
-  writeFileSync(resolve(out, 'website/blog.html'), page({ site, title: 'Marketing Guides for UK & US Businesses | MJR Lion Agency', desc: 'Practical guides on social media, paid ads, websites, video and AI content for startups, e-commerce brands and small businesses in the UK and US.', path: '/blog', og: 'mjr-lion-agency', jsonld: idxLd, body: idxBody, fav }));
+  writeFileSync(resolve(out, 'website/blog.html'), page({ site, title: 'Marketing Guides for UK & US Businesses | MJR Lion’s', desc: 'Practical guides on social media, paid ads, websites, video and AI content for startups, e-commerce brands and small businesses in the UK and US.', path: '/blog', og: 'mjr-lion-agency', jsonld: idxLd, body: idxBody, fav }));
 
   // RSS
   const rfc = d => new Date(d + 'T09:00:00Z').toUTCString();
   writeFileSync(resolve(out, 'website/blog/rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>MJR Lion Agency — Insights</title><link>${site}/blog</link><description>Marketing guides for UK &amp; US businesses</description><language>en</language>
+<rss version="2.0"><channel><title>MJR Lion’s — Insights</title><link>${site}/blog</link><description>Marketing guides for UK &amp; US businesses</description><language>en</language>
 ${posts.slice(0, 30).map(p => `<item><title>${esc(p.fm.title)}</title><link>${site}${p.path}</link><guid>${site}${p.path}</guid><pubDate>${rfc(p.fm.date)}</pubDate><description>${esc(p.fm.description)}</description></item>`).join('\n')}
 </channel></rss>
 `);
@@ -284,16 +284,16 @@ export function buildLegal({ here, out, W }) {
     const { fm, body } = front(readFileSync(resolve(dir, f), 'utf8'), f);
     const slug = f.replace(/\.md$/, ''), r = md(body), path = '/' + slug;
     const jsonld = { '@context': 'https://schema.org', '@graph': [
-      { '@type': 'WebPage', '@id': site + path + '#page', url: site + path, name: fm.title, description: fm.description, dateModified: fm.date, publisher: { '@type': 'Organization', '@id': site + '/#org', name: 'MJR Lion Agency', url: site + '/' } },
+      { '@type': 'WebPage', '@id': site + path + '#page', url: site + path, name: fm.title, description: fm.description, dateModified: fm.date, publisher: { '@type': 'Organization', '@id': site + '/#org', name: 'MJR Lion’s', url: site + '/' } },
       { '@type': 'BreadcrumbList', itemListElement: [['Home', site + '/'], [fm.title, site + path]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) }] };
     const html = `<main class="wrap"><div class="legal">
   <div class="crumbs"><a href="/">Home</a> / ${esc(fm.title)}</div>
-  <div class="hero"><div class="kicker">MJR Lion Agency</div><h1>${esc(fm.title)}</h1></div>
+  <div class="hero"><div class="kicker">MJR Lion’s</div><h1>${esc(fm.title)}</h1></div>
   <article>
 ${r.html}
   </article>
 </div></main>`;
-    writeFileSync(resolve(out, 'website', slug + '.html'), page({ site, title: fm.title + ' | MJR Lion Agency', desc: fm.description, path, og: 'mjr-lion-agency', jsonld, body: html, fav, on: '', type: 'website' }));
+    writeFileSync(resolve(out, 'website', slug + '.html'), page({ site, title: fm.title + ' | MJR Lion’s', desc: fm.description, path, og: 'mjr-lion-agency', jsonld, body: html, fav, on: '', type: 'website' }));
     return { path, lastmod: fm.date };
   });
 }

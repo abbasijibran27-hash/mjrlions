@@ -1,4 +1,4 @@
-# MJR Lion Agency — Insights (blog) & daily SEO rules
+# MJR Lion’s — Insights (blog) & daily SEO rules
 
 Articles live here as `<slug>.md` (lowercase, hyphens). `node source-code/build.mjs .` (run from the repo root) turns them into
 `website/blog/<slug>.html`, updates `website/blog.html`, `website/blog/rss.xml` and `website/sitemap.xml`.
@@ -18,9 +18,10 @@ keyword: <main search phrase>
 ```
 
 ## Writing rules (people-first content — Google rewards helpful pages, not mass-produced ones)
+- The brand name is always written **MJR Lion’s** (never “MJR Lion”, “MJR Lions” or “MJR Lion Agency”).
 - 900–1,500 words, one clear search intent, practical steps a business owner can use today.
 - UK posts in British English (colour, organise, enquiry); US posts in American English.
-- Never invent statistics, studies, client results, reviews or case studies. MJR Lion Agency is new: no "we helped 100 brands" claims.
+- Never invent statistics, studies, client results, reviews or case studies. MJR Lion’s is new: no "we helped 100 brands" claims.
   Only state facts you are sure of; if a number is needed, cite a reputable source with a link.
 - Prices mentioned for MJR services must match `src/data.js` (SERVICES[].price). Prefer linking to /pricing.
 - Link naturally to the matching `/services/<id>` page, to `/project` (call to action) and, where relevant, `/team` (team verification) or `/complaint`.

@@ -21,7 +21,7 @@ A good agency can describe its first month in detail: an audit of your current c
 
 Many agencies sell with senior people and deliver with juniors or freelancers you never meet. Ask for the names and roles of the people who will plan, create and report on your work. A trustworthy agency will happily introduce them.
 
-> At MJR Lion Agency, every team member has an official employee code. You can [verify any team member](/team) on our website before you share details or make a payment.
+> At MJR Lion’s, every team member has an official employee code. You can [verify any team member](/team) on our website before you share details or make a payment.
 
 ## 3. How will we measure success?
 

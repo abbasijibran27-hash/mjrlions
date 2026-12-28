@@ -84,7 +84,7 @@ Agree one main goal before the campaign starts: awareness, website visits, sales
 - Skipping disclosure or leaving it to chance.
 - Judging the whole idea on a single post.
 
-## Micro-influencer campaigns with MJR Lion Agency
+## Micro-influencer campaigns with MJR Lion’s
 
 Our [influencer marketing service](/services/influencer-marketing) finds and vets micro and mid-tier creators in the US, the UK and Pakistan, agrees the deals and content briefs, builds disclosure into every brief, and reports on the results. Each campaign is quoted individually, with creator fees and our management fee shown separately.
 

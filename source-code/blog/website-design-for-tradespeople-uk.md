@@ -69,7 +69,7 @@ If your site has a contact form or uses analytics, you need a privacy policy, an
 - A slow site with huge images.
 - Outdated information, such as old phone numbers or services you no longer offer.
 
-## Websites for tradespeople from MJR Lion Agency
+## Websites for tradespeople from MJR Lion’s
 
 Our [web development service](/services/web-development) builds fast, mobile-friendly websites with click-to-call, quote forms, service and area pages, review and accreditation sections, and SEO foundations included. Website projects are $499–$699, shown in pounds on our [pricing page](/pricing) for UK visitors. For a full breakdown of what affects the price, read [how much website design costs in the UK](/blog/website-design-cost-uk).
 

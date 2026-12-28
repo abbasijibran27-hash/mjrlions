@@ -76,7 +76,7 @@ UK websites that collect personal data, for example through contact forms or ana
 
 Clear answers to these questions are worth more than a low headline price.
 
-## Website design with MJR Lion Agency
+## Website design with MJR Lion’s
 
 Our [web development service](/services/web-development) builds fast, mobile-friendly websites for small businesses, with SEO foundations, clear calls to action and analytics included. Website projects are $499–$699, and you can see the price in pounds on our [pricing page](/pricing) when you visit from the UK. Most projects take 2–6 weeks, depending on the number of pages and how quickly content is ready. Need words for your pages too? Our [content writing](/services/content-writing) team can help.
 

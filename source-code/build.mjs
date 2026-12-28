@@ -62,32 +62,32 @@ cpSync(resolve(here, 'public'), resolve(out, 'website'), { recursive: true }); /
 const W = loadData(read('src/data.js'));
 W.BLOG = listBlog(here);                                             // published articles (for "Related guides" links on service pages)
 const pages = routes(W);
-// The site is one app, so every page's HTML holds every section. Keep one <h1> per page: the active section's
-// heading (on /services/<id> the service name, added by the SSR sheet) — the other sections' headings become <h2>.
-function oneH1(src, r) {
-  const active = r.svc ? null : r.name;
-  let outHtml = '', i = 0;
-  for (const m of src.matchAll(/<h1(?=[\s>])/g)) {
-    if (m.index < i) continue;
-    const before = src.slice(0, m.index), sec = before.lastIndexOf('<section class="page"');
-    const name = sec < 0 ? null : (/data-page="([^"]+)"/.exec(src.slice(sec, sec + 200)) || [])[1];
-    if (!name || name === active) continue;
-    const close = src.indexOf('</h1>', m.index);
-    outHtml += src.slice(i, m.index) + '<h2' + src.slice(m.index + 3, close) + '</h2>';
-    i = close + 5;
-  }
-  return outHtml + src.slice(i);
+// Each page's HTML holds only its own section, so Google sees different content on every address. The other sections
+// travel as data (window.SECTIONS) and src/app.js puts one in place when the visitor moves to that page.
+// /services/<id> holds only the service article (in the sheet); the services list is added when the sheet is closed.
+function splitSections(src) {
+  const a = src.indexOf('<main id="main">') + '<main id="main">'.length, z = src.indexOf('</main>');
+  const body = src.slice(a, z), marks = [...body.matchAll(/^<section class="page" id="page-([a-z]+)"/gm)], list = {};
+  marks.forEach((m, i) => { list[m[1]] = body.slice(m.index, i + 1 < marks.length ? marks[i + 1].index : body.length).replace(/<!-- =+ [^>]*? =+ -->\s*$/, '').trim(); });
+  return { before: src.slice(0, a), after: src.slice(z), list };
+}
+function pageHtml(parts, own) {
+  const rest = Object.fromEntries(Object.entries(parts.list).filter(([n]) => n !== own));
+  const data = `<script>window.SECTIONS=${JSON.stringify(rest).replace(/</g, '\\u003c')}</script>\n`;
+  return parts.before + '\n' + (own ? parts.list[own] + '\n' : '') + parts.after.replace('<script>/*APP*/', () => data + '<script>');
 }
 { const latest = listBlog(here).slice(0, 3), e = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   html = html.replace('<!--HOME_GUIDES-->', () => `<ul>${latest.map(b => `<li><a href="/blog/${b.slug}"><b>${e(b.title)}</b><span>${e(b.description || '')}</span></a></li>`).join('')}</ul>`); }
 html = html.replace('</head>', () => `<script>window.BLOG=${JSON.stringify(listBlog(here)).replace(/</g, '\\u003c')}</script>\n</head>`);
 if (!html.includes('<!--SEO-->')) throw new Error('src/index.html needs the <!--SEO--> marker in <head>');
+const parts = splitSections(html);
+for (const r of pages) if (!r.svc && !parts.list[r.name]) throw new Error('src/index.html has no section for ' + r.name);
 for (const r of pages) {
   const f = resolve(out, 'website', r.file);
   mkdirSync(dirname(f), { recursive: true });
-  writeFileSync(f, applySsr(oneH1(html, r), ssr(W, r)).replace('<!--SEO-->', () => head(W, r)));
+  writeFileSync(f, applySsr(pageHtml(parts, r.svc ? null : r.name), ssr(W, r)).replace('<!--SEO-->', () => head(W, r)));
 }
-writeFileSync(resolve(out, 'website/404.html'), applySsr(html, ssr(W, { path: '/404' })).replace('<!--SEO-->', () => notFoundHead()));
+writeFileSync(resolve(out, 'website/404.html'), applySsr(pageHtml(parts, 'home'), ssr(W, { path: '/404' })).replace('<!--SEO-->', () => notFoundHead()));
 const today = new Date().toISOString().slice(0, 10);
 const blogPages = buildBlog({ here, out, W });                       // /blog + /blog/<article> (static, from source-code/blog/*.md)
 const legalPages = buildLegal({ here, out, W });                     // /privacy, /terms (from source-code/legal/*.md)

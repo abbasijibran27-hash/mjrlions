@@ -1,11 +1,11 @@
 ---
 title: Terms of Use
-description: The terms for using the MJR Lion Agency website, including how our prices and quotes work, team member verification, links and the use of our content.
+description: The terms for using the MJR Lion’s website, including how our prices and quotes work, team member verification, links and the use of our content.
 date: 2026-12-13
 ---
 **Last updated: 13 December 2026**
 
-These terms apply when you use mjrlionsagency.com, the website of MJR Lion Agency ("MJR Lion's", "we", "us"). By using the website, you agree to them.
+These terms apply when you use mjrlionsagency.com, the website of MJR Lion’s ("we", "us"). By using the website, you agree to them.
 
 ## Information on this website
 
@@ -22,11 +22,11 @@ Each project is governed by the scope and terms agreed with you in writing. Send
 
 ## Team verification
 
-Every member of our team has an official employee code. If someone contacts you claiming to work for MJR Lion Agency, check their code on our [Team page](/team) before you share any details or make any payment. If the code does not verify, please tell us through our [complaints page](/complaint).
+Every member of our team has an official employee code. If someone contacts you claiming to work for MJR Lion’s, check their code on our [Team page](/team) before you share any details or make any payment. If the code does not verify, please tell us through our [complaints page](/complaint).
 
 ## Our content
 
-The design, text, graphics, logos, videos and other content on this website belong to MJR Lion Agency or are used with permission. You may not copy, reuse or republish them without our written permission, except for sharing links to our pages.
+The design, text, graphics, logos, videos and other content on this website belong to MJR Lion’s or are used with permission. You may not copy, reuse or republish them without our written permission, except for sharing links to our pages.
 
 ## Acceptable use
 

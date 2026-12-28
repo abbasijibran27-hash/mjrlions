@@ -1,15 +1,15 @@
 ---
 title: Privacy Policy
-description: How MJR Lion Agency collects, uses and protects the personal information you share through our website, forms, email, phone and WhatsApp.
+description: How MJR Lion’s collects, uses and protects the personal information you share through our website, forms, email, phone and WhatsApp.
 date: 2026-12-13
 ---
 **Last updated: 13 December 2026**
 
-This policy explains what personal information MJR Lion Agency ("MJR Lion's", "we", "us") collects through mjrlionsagency.com and when you contact us, why we use it, who we share it with and the choices you have.
+This policy explains what personal information MJR Lion’s ("we", "us") collects through mjrlionsagency.com and when you contact us, why we use it, who we share it with and the choices you have.
 
 ## Who we are
 
-MJR Lion Agency is a digital marketing agency working with businesses in the United Kingdom, the United States and other countries. For any privacy question or request, email [info.inquirymjrservice@gmail.com](mailto:info.inquirymjrservice@gmail.com) or call +44 7888 670406.
+MJR Lion’s is a digital marketing agency working with businesses in the United Kingdom, the United States and other countries. For any privacy question or request, email [info.inquirymjrservice@gmail.com](mailto:info.inquirymjrservice@gmail.com) or call +44 7888 670406.
 
 ## What we collect
 

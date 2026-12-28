@@ -1,6 +1,6 @@
-# MJR Lion Agency
+# MJR Lion’s
 
-> MJR Lion Agency (also written MJR Lion's) is a digital marketing agency for startups, e-commerce brands and small-to-mid businesses in the United Kingdom and the United States. Tagline: "Your Success Our Pride".
+> MJR Lion’s is a digital marketing agency for startups, e-commerce brands and small-to-mid businesses in the United Kingdom and the United States. Tagline: "Your Success Our Pride".
 
 ## Services
 - [Web Development](https://mjrlionsagency.com/services/web-development): High-performance, cinematic websites engineered pixel-perfect. Framer-grade motion, edge-fast, conversion-tuned. (Web Development is $499–$699 per project)

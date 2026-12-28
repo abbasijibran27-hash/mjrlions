@@ -90,7 +90,7 @@ If after three months the report only shows follower counts and "impressions", a
 
 For a longer checklist, read our guide on [how to choose a digital marketing agency in the UK](/blog/how-to-choose-a-digital-marketing-agency-uk).
 
-## Social media management at MJR Lion Agency
+## Social media management at MJR Lion’s
 
 Our [social media management service](/services/social-media-management) covers strategy, a monthly content calendar, designed posts and short-form video, community management and a clear monthly report. Prices are listed openly on our [pricing page](/pricing), and you approve every month's content before it goes live.
 

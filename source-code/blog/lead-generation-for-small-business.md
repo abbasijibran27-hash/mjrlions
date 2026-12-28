@@ -74,7 +74,7 @@ To know which channels deserve more of your budget, you need to know where each 
 
 Cut what does not work, and put more behind what does.
 
-## Lead generation with MJR Lion Agency
+## Lead generation with MJR Lion’s
 
 Our [lead generation service](/services/lead-generation) sets up outbound sequences, landing pages, CRM automation and lead scoring, with ongoing management after a setup of about two weeks. As shown on our [pricing page](/pricing), lead generation is $100–$180 per month. Pair it with [paid ads management](/services/performance-marketing) or a conversion-focused [website](/services/web-development) if you need more traffic or a better place to send it.
 

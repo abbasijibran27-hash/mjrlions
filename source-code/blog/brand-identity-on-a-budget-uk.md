@@ -78,7 +78,7 @@ If you plan to build a long-term brand, consider registering a trade mark with t
 - Copying a big brand's look too closely, which can confuse customers and cause legal problems.
 - Changing your identity every few months before anyone has had a chance to recognise it.
 
-## Branding with MJR Lion Agency
+## Branding with MJR Lion’s
 
 Our [graphic design service](/services/graphic-design) covers brand strategy, logo and identity systems, typography and guidelines, plus templates you can use every day. You can see current prices, shown in pounds for UK visitors, on our [pricing page](/pricing). Once your identity is ready, we can carry it through to your [website](/services/web-development) and [social media](/services/social-media-management) so everything looks like one brand. For a checklist of what a UK website needs, read our guide to [website must-haves for UK small businesses](/blog/website-must-haves-uk-small-business).
 
