@@ -27,9 +27,11 @@ You pay for the content, not for the creator's followers. If you want creators t
 
 Choose the option that matches your time, not just your budget.
 
-- **Freelance creator:** best when you need one or two videos and can write the brief yourself.
-- **UGC platform:** best when you want to pick creators yourself and have time to manage them.
-- **UGC agency:** best when you need regular videos and want someone else to run the process.
+| Option | Best when | You handle |
+|---|---|---|
+| Freelance creator | You need one or two videos | Brief, contract, editing checks |
+| UGC platform | You want to pick creators yourself | Brief, creator choice, feedback |
+| UGC agency | You need regular videos and have little time | Approving scripts and final edits |
 
 ## How much does UGC cost in the UK?
 

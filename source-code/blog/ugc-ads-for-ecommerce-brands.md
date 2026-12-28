@@ -3,6 +3,7 @@ title: UGC Ads Explained: How Small E-commerce Brands Use Creator Videos to Sell
 seo_title: UGC Ads Explained for Small E-commerce Brands
 description: What UGC ads are, why shoppers trust them, and a step-by-step way for small e-commerce brands to brief creators, test videos and scale what works.
 date: 2026-12-13
+updated: 2026-12-28
 region: US
 service: ugc-production
 keyword: UGC ads for ecommerce
@@ -89,7 +90,7 @@ Our [UGC production](/services/ugc-production) service handles the whole process
 
 Want UGC ads for your products? [Start a project](/project) and we will reply within 24 hours.
 
-**Further reading:** want creators to post to their own audiences as well? See our guide to [micro-influencer marketing for small businesses](/blog/micro-influencer-marketing-small-business), including the FTC's disclosure rules.
+**Further reading:** want creators to post to their own audiences as well? See our guide to [micro-influencer marketing for small businesses](/blog/micro-influencer-marketing-small-business), including the FTC's disclosure rules. Comparing agencies in the UK? Use our [10 questions to ask a UGC agency](/blog/how-to-choose-a-ugc-agency-uk).
 
 ## FAQs
 
