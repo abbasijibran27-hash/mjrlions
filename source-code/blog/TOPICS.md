@@ -23,6 +23,7 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [x] UK | Website design for tradespeople: what your site needs to win local jobs | website design for tradesmen (UK 320) | web-development → website-design-for-tradespeople-uk
 - [x] US | Social media management pricing: what small businesses pay and what's included | social media management pricing (US 390) | social-media-management → social-media-management-pricing
 - [x] US | Micro-influencer marketing for small businesses: finding creators and FTC disclosure rules | micro influencer marketing (US 720) | influencer-marketing → micro-influencer-marketing-small-business
+- [x] UK | How to choose a UGC agency in the UK: 10 questions to ask | ugc agency (UK 480) | ugc-production → how-to-choose-a-ugc-agency-uk
 
 ## Next — priority (keyword data from Rampify/DataForSEO, Dec 2026; monthly searches)
 - [ ] US | Small business marketing ideas that don't need a big budget | small business marketing ideas (US 720) | social-media-management
@@ -30,7 +31,6 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [ ] US | AI UGC ads: what they are, when they work and the rules | ai ugc ads (US 260), ai video ads (US 320) | ai-videos
 - [ ] US | Brand identity design: what it includes and what it costs | brand identity design (US 1,600, UK 260) | graphic-design
 - [ ] US | Chatbots for small business: what they can and can't do | chatbot for small business (US 720) | ai-content-creation
-- [ ] UK | Choosing a UGC agency in the UK: what to ask | ugc agency (UK 480) | ugc-production
 
 ## Next
 - [ ] UK | How to write product descriptions that sell (with UK examples) | product description writing | content-writing

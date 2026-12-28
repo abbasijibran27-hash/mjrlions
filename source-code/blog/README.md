@@ -19,6 +19,14 @@ keyword: <main search phrase>
 
 ## Writing rules (people-first content — Google rewards helpful pages, not mass-produced ones)
 - The brand name is always written **MJR Lion’s** (never “MJR Lion”, “MJR Lions” or “MJR Lion Agency”).
+- The owner's 7 quality rules, for every article:
+  1. **Semantically optimised:** cover the related questions, terms and entities a searcher expects, not one keyword repeated.
+  2. **Skimmable:** answer in the first paragraph, clear headings, short paragraphs, lists.
+  3. **Better than the top competitors:** read the pages that rank now, then add something they lack (a checklist, scorecard, real sourced figures, local rules).
+  4. **Easy to read:** short sentences, plain words, jargon explained.
+  5. **Native language:** natural British English for UK posts, natural American English for US posts.
+  6. **No grammar or punctuation mistakes:** proofread the whole article before publishing.
+  7. **Active voice:** use passive only when there is no natural active form.
 - 900–1,500 words, one clear search intent, practical steps a business owner can use today.
 - UK posts in British English (colour, organise, enquiry); US posts in American English.
 - Never invent statistics, studies, client results, reviews or case studies. MJR Lion’s is new: no "we helped 100 brands" claims.
