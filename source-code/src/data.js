@@ -228,7 +228,8 @@ window.CONTACT = {
   social: [
     { name: 'Instagram', handle: '@mjrlionsagencyofficial', url: 'https://www.instagram.com/mjrlionsagencyofficial/' },
     { name: 'Facebook', handle: 'MJR Lions', url: 'https://www.facebook.com/profile.php?id=61597446906477' },
-    { name: 'LinkedIn', handle: 'MJR Lions', url: 'https://www.linkedin.com/in/mjr-lions-75972b456/' }
+    { name: 'LinkedIn', handle: 'MJR Lions', url: 'https://www.linkedin.com/in/mjr-lions-75972b456/' },
+    { name: 'Snapchat', handle: '@mjrlionagency', url: 'https://www.snapchat.com/add/mjrlionagency' }
   ]
 };
 
