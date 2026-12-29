@@ -24,17 +24,16 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [x] US | Social media management pricing: what small businesses pay and what's included | social media management pricing (US 390) | social-media-management → social-media-management-pricing
 - [x] US | Micro-influencer marketing for small businesses: finding creators and FTC disclosure rules | micro influencer marketing (US 720) | influencer-marketing → micro-influencer-marketing-small-business
 - [x] UK | How to choose a UGC agency in the UK: 10 questions to ask | ugc agency (UK 480) | ugc-production → how-to-choose-a-ugc-agency-uk
+- [x] US | AI UGC ads (also covers AI video ads): what they are, when they work and the US rules | ai ugc ads (US 260), ai video ads (US 320) | ai-videos → ai-ugc-ads-guide
 
 ## Next — priority (keyword data from Rampify/DataForSEO, Dec 2026; monthly searches)
 - [ ] US | Small business marketing ideas that don't need a big budget | small business marketing ideas (US 720) | social-media-management
 - [ ] UK | TikTok Shop for UK sellers: getting started | tiktok shop uk (UK 18,100) | performance-marketing
-- [ ] US | AI UGC ads: what they are, when they work and the rules | ai ugc ads (US 260), ai video ads (US 320) | ai-videos
 - [ ] US | Brand identity design: what it includes and what it costs | brand identity design (US 1,600, UK 260) | graphic-design
 - [ ] US | Chatbots for small business: what they can and can't do | chatbot for small business (US 720) | ai-content-creation
 
 ## Next
 - [ ] UK | How to write product descriptions that sell (with UK examples) | product description writing | content-writing
-- [ ] US | AI video ads: when they work, when they don't, and how to use them well | AI video ads | ai-videos
 - [ ] UK | Google Ads for UK tradespeople: keywords, budgets and common mistakes | Google Ads for tradesmen UK | performance-marketing
 - [ ] US | Short-form video editing tips that keep viewers watching | short form video editing | video-editing
 - [ ] UK | Shopify vs WooCommerce for UK e-commerce start-ups | Shopify vs WooCommerce UK | web-development
