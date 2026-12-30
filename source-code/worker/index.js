@@ -336,12 +336,25 @@ async function media(request, env, id, ctx) {
 /* ---------------------------------------------------------------- client projects (tracking portal) */
 const STATUSES = ['Booked', 'In Progress', 'Review', 'Revision', 'Finalization', 'Completed'];
 const ID_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function newProjectId() { const r = rand(8); let s = ''; for (let i = 0; i < 8; i++) s += ID_CHARS[r[i] % ID_CHARS.length]; return 'MJR-PRJ-' + s.slice(0, 4) + '-' + s.slice(4); }
+// Tracking IDs are numbers only: 12 random digits (shown to clients as 4821 7730 1956). Random, never in
+// sequence, so one client's ID can't be used to guess another's. The owner may also set his own 10–12 digits.
+function newProjectId() {
+  let s = '';
+  while (s.length < 12) for (const b of rand(16)) {
+    if (b >= 250 || s.length >= 12) continue;                              // 250+ skipped: keeps every digit equally likely
+    if (s === '' && b % 10 === 0) continue;                                // never starts with 0
+    s += b % 10;
+  }
+  return s;
+}
+const weakId = id => /^(\d)\1+$/.test(id) || '01234567890123456789'.includes(id) || '98765432109876543210'.includes(id);
 function projId(raw) {
+  const digits = String(raw || '').replace(/[\s\-.]/g, '');
+  if (/^\d{10,12}$/.test(digits)) return digits;
   let c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 30);
   if (c.startsWith('MJRPRJ')) c = c.slice(6);
-  if (/^\d{5}$/.test(c)) return 'MJR-PRJ-' + c;                         // legacy / demo IDs
-  if (/^[A-Z0-9]{8}$/.test(c)) return 'MJR-PRJ-' + c.slice(0, 4) + '-' + c.slice(4);
+  if (/^\d{5}$/.test(c)) return 'MJR-PRJ-' + c;                         // demo IDs (demo mode only)
+  if (/^[A-Z0-9]{8}$/.test(c)) return 'MJR-PRJ-' + c.slice(0, 4) + '-' + c.slice(4);   // earlier letter format, still readable
   return null;
 }
 const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
@@ -407,7 +420,7 @@ async function projects(request, env, me, id) {
     let nid;
     if (str(b.trackId, 40)) {                                              // the owner typed their own tracking ID
       nid = projId(b.trackId);
-      if (!nid || /^MJR-PRJ-\d{5}$/.test(nid)) return json({ ok: false, error: 'id_format' }, 400);
+      if (!nid || !/^\d{10,12}$/.test(nid) || weakId(nid)) return json({ ok: false, error: 'id_format' }, 400);
       if (await env.UPDATES.get('project:' + nid)) return json({ ok: false, error: 'id_taken' }, 409);
     } else {
       nid = newProjectId();
