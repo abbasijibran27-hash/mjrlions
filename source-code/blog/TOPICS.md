@@ -26,9 +26,9 @@ Format: `- [ ] REGION | Title idea | target keyword | service-id`
 - [x] UK | How to choose a UGC agency in the UK: 10 questions to ask | ugc agency (UK 480) | ugc-production → how-to-choose-a-ugc-agency-uk
 - [x] US | AI UGC ads (also covers AI video ads): what they are, when they work and the US rules | ai ugc ads (US 260), ai video ads (US 320) | ai-videos → ai-ugc-ads-guide
 - [x] UK | TikTok Shop UK: how to start selling (requirements, fees, UK rules, 30-day plan) | tiktok shop uk (UK 18,100), tiktok shop seller centre uk (140), how to sell on tiktok shop uk (110) | performance-marketing → tiktok-shop-uk-guide
+- [x] US | Small business marketing ideas that don't need a big budget (15 ideas, free to $500/mo, free listings, US rules, 30-day plan) | small business marketing ideas (US 720), free advertising for small business (390), how to market a small business (210) | social-media-management → small-business-marketing-ideas
 
 ## Next — priority (keyword data from Rampify/DataForSEO, Dec 2026; monthly searches)
-- [ ] US | Small business marketing ideas that don't need a big budget | small business marketing ideas (US 720) | social-media-management
 - [ ] US | Brand identity design: what it includes and what it costs | brand identity design (US 1,600, UK 260) | graphic-design
 - [ ] US | Chatbots for small business: what they can and can't do | chatbot for small business (US 720) | ai-content-creation
 
